@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en" data-page="power">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-RdDAsGdS8daxE6coHdaT5xJB1ire62hWR1LlXvhCpT4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV power electronics in 3D</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1a1c1e,#eceff1);--mut:light-dark(#5b636b,#a0a9b1);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f2f3f4,#1a1d21);--red:#E2000F;--act:#E2000F;--pas:light-dark(#3E5A78,#8EA7C2);--em:light-dark(#0E7C86,#3FB5BF);--mec:light-dark(#8A939B,#9AA3AB)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><script src="../app.js?v=59c8b25772"></script>
+
+<style>
+.band{background:var(--red);color:#fff;padding:26px 0 22px}
+.band h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;line-height:1.05;max-width:22ch}
+.band p{margin:10px 0 0;max-width:68ch;font-size:17px;opacity:.95}
+</style>
+<header class="band"><div class="wrap">
+<h1>Inverter vs X-in-1: the same building blocks, integrated differently</h1>
+<p>Learn it layer by layer in ten short lessons, each with a quiz. Then explore the 3D models: an inverter opened down to the chips, and five vehicle architectures to compare.</p>
+</div></header>
+
+<style>
+#learn{--redt:light-dark(#C4000D,#FF6B70);padding:30px 0 34px;border-bottom:1px solid var(--line)}
+#learn .lede{margin-bottom:18px}
+#learnbox{scroll-margin-top:8px}
+#learnbox h3{font-size:clamp(22px,2.8vw,28px);font-weight:800;line-height:1.15;margin:0 0 12px;max-width:32ch;outline:none}
+#learnbox h4{font-size:17px;font-weight:700;line-height:1.25;margin:0 0 6px}
+#learnbox p{margin:0 0 12px;max-width:66ch}#learnbox ul{margin:0 0 12px;padding-left:20px;max-width:66ch}#learnbox li{margin:5px 0}
+#learnbox .lfine{font-size:14px;color:var(--mut);margin:10px 0 0}.lfine a{color:inherit}
+#learnbox .lk{color:var(--redt);font-weight:700;font-size:15px;margin:0 0 6px}
+.lhome,.lsplit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+.lsplit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lside{background:var(--panel);padding:14px}.lside.in{max-width:460px;margin:0 0 16px}
+.lpic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;font:15px "Source Sans 3",Helvetica,Arial,sans-serif}.lpic text{fill:var(--ink)}.lpic .sm{font-size:14px}
+.slab[data-open]{cursor:pointer}.slab[data-open]:hover text,.slab[data-open]:focus-visible text{fill:var(--red);text-decoration:underline}.slab:focus{outline:none}
+.lprog i,.lbars i{display:block;height:10px;background:var(--line);margin-top:6px}.lprog u,.lbars u{display:block;height:100%;background:var(--red)}
+.lacts,.lnav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.lacts.col{flex-direction:column;align-items:flex-start}
+.lbtn{border:1px solid var(--ink);background:var(--bg);border-radius:4px;padding:10px 16px;min-height:46px;font-weight:700;text-align:left}
+.lbtn.pri{background:#C4000D;border-color:#C4000D;color:#fff}
+#learnbox .llist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}#learnbox .llist li{margin:0;border-bottom:1px solid var(--line)}
+.llist button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 4px;border:0;background:none;text-align:left}
+.llist button:hover b{text-decoration:underline}.llist b,.llist small{display:block;line-height:1.3}.llist small{color:var(--mut);font-size:14px}
+.llist em{font-style:normal;font-size:14px;font-weight:700;color:var(--mut)}.llist .ok em{color:var(--em)}
+.llist .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px}.llist .ok .n{background:#0E7C86;border-color:#0E7C86;color:#fff}
+.lfinal{background:var(--panel);padding:16px 18px;margin-top:18px}
+.ltop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:15px}.lback{border:0;background:none;padding:0;min-height:44px;font-weight:700;color:var(--ink)}
+.lsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px 0 24px}
+.lsteps button{border:0;border-top:5px solid var(--line);background:none;padding:8px 0;min-height:44px;font-size:14px;font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
+.lsteps .past{border-color:var(--ink)}.lsteps [aria-current]{border-color:var(--red);color:var(--ink);font-weight:800}
+.lbody{min-height:260px;font-size:17px}
+.lparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 26px}.lparts>div{border-top:3px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;align-items:flex-start}.lparts b{font-size:18px}#learnbox .lparts p{margin:4px 0 6px;font-size:16px}.lparts p b{font-size:inherit}
+.l3d{border:0;background:none;padding:0;min-height:44px;margin-top:auto;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--redt)}
+.llab{background:var(--panel);padding:18px}.llab label{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:10px}.llab output{font-weight:800;white-space:nowrap}.llab input{width:100%;height:44px;margin:0;accent-color:var(--red)}
+#labout{margin-top:8px;font-size:16px}.lbars{display:grid;gap:12px;margin:4px 0 12px}.lbars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.lbars i{grid-column:1/-1;height:18px}
+#learnbox .lsay{margin:10px 0 0}#learnbox .lsay.bad{border-left:4px solid var(--red);padding-left:12px}
+.lopts{display:grid;gap:8px;max-width:760px}.lopts button{border:1px solid var(--mut);background:var(--bg);border-radius:4px;padding:12px 14px;min-height:52px;text-align:left;color:var(--ink);line-height:1.35}.lopts button:not(:disabled):hover{border-color:var(--ink);background:var(--panel)}.lopts button:disabled{cursor:default}
+.lopts em{display:block;font-style:normal;font-size:14px;font-weight:700}.lopts .right{border:2px solid var(--em)}.lopts .right em{color:var(--em)}.lopts .wrong{border:2px solid var(--red)}.lopts .wrong em{color:var(--redt)}
+.lwhy{max-width:760px;margin-top:14px;padding:12px 16px;background:var(--panel)}#learnbox .lwhy p{margin:2px 0 0}.lwhy b{color:var(--redt)}.lwhy.ok b{color:var(--em)}
+#learnbox .lkey{background:var(--ink);color:var(--bg);padding:14px 16px;max-width:760px}
+#lret{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#C4000D;color:#fff;border:2px solid #fff;border-radius:24px;padding:10px 20px;min-height:48px;font-weight:700;white-space:nowrap}#lret[hidden]{display:none}
+.lexp{padding-top:28px;padding-bottom:4px}.lexp h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}.lexp p{margin:8px 0 0;color:var(--mut);font-size:17px;max-width:70ch}
+@media(max-width:800px){.lhome,.lsplit{grid-template-columns:minmax(0,1fr);gap:20px}.lhome .lside{order:2}.lhome .lpic,.lsplit .lside .lpic{max-width:320px}.lsteps button{font-size:13px}.lnav .pri{flex:1}}
+</style>
+<section class="sec" id="learn"><div class="wrap">
+<h2>Learn one layer at a time, from the chip outward</h2>
+<p class="lede">Each lesson takes about five minutes: what the layer is, its parts, where it is used, why its design matters, then five questions.</p>
+<div id="learnbox"></div>
+</div></section>
+<button type="button" id="lret" hidden>Back to the lesson</button>
+<div class="wrap lexp"><h2>Explore the hardware in 3D</h2><p>Drag to rotate, pinch to zoom, and tap any part or symbol. The schematic below the model follows your selection.</p></div>
+
+<style>
+.tabs{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);max-width:1240px;margin:0 auto}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;min-height:44px;border-radius:4px;font-weight:600;border:1px solid var(--line);display:flex;align-items:center}
+.tabs a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<nav class="tabs scroll" id="tabs" aria-label="Architecture variants">
+<a href="#board-deep-dive">Board deep dive</a>
+<a href="#traction-inverter">Traction inverter</a>
+<a href="#dc-dc">DC-DC converter</a>
+<a href="#pdu">PDU / BDU</a>
+<a href="#e-axle">3-in-1 e-axle</a>
+<a href="#x-in-1">X-in-1 power unit</a>
+</nav>
+
+<style>
+.stage{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);height:min(80vh,780px);border-bottom:1px solid var(--line)}
+.view{position:relative;background:var(--panel);overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;left:0;right:0;display:flex;gap:6px;padding:8px;align-items:center}
+.tools.top{top:0}.tools.bot{bottom:0;flex-wrap:wrap}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;min-height:40px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.exp{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:4px 12px;min-height:40px;font-size:14px;font-weight:600}
+.exp input{width:110px;accent-color:var(--red)}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);font-size:13px;font-weight:600;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);padding:2px 8px;border-radius:3px;white-space:nowrap}
+#selTag{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:4px;font-size:14px;font-weight:700;white-space:nowrap;display:none;border:0;max-width:80vw;overflow:hidden;text-overflow:ellipsis}
+#selTag small{font-weight:600;opacity:.8;margin-left:6px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:3px;display:none;white-space:nowrap}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:600;padding:20px;text-align:center}
+#panel{overflow-y:auto;padding:22px 22px 30px;border-left:1px solid var(--line)}
+@media(max-width:900px){.stage{display:block;height:auto}.view{height:66vh;min-height:400px}#panel{border-left:0;padding:20px 16px 28px}.exp input{width:64px}.tools.bot .chip,.exp{padding:4px 10px;font-size:13px;gap:5px}.tools{gap:5px;padding:6px}}
+</style>
+<main class="stage">
+<div class="view" id="view">
+<canvas id="cv" aria-label="3D model, drag to rotate"></canvas>
+<div id="tags"></div>
+<button id="selTag" type="button"></button>
+<div id="tip"></div>
+<div id="load">Loading the 3D engine…</div>
+<div class="tools top scroll" id="filters" role="group" aria-label="Filter by class">
+<button class="chip" data-f="all" aria-pressed="true">All parts</button>
+<button class="chip" data-f="a" aria-pressed="false"><span class="dot" style="background:var(--act)"></span>Active</button>
+<button class="chip" data-f="p" aria-pressed="false"><span class="dot" style="background:var(--pas)"></span>Passive</button>
+<button class="chip" data-f="e" aria-pressed="false"><span class="dot" style="background:var(--em)"></span>Electromechanical</button>
+<button class="chip" data-f="m" aria-pressed="false"><span class="dot" style="background:var(--mec)"></span>Mechanical</button>
+</div>
+<div class="tools bot">
+<label class="exp">Explode <input type="range" id="ex" min="0" max="1" step="0.01" value="0.85"></label>
+<button class="chip" id="mode" aria-pressed="false">Colour by class</button>
+<button class="chip" id="lbl" aria-pressed="true">Labels</button>
+<button class="chip" id="reset">Reset view</button>
+</div>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+
+<style>
+.circ{padding-top:36px}
+.ctabs,.paths{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.paths{flex-wrap:nowrap}
+.svgwrap{background:var(--panel);border:1px solid var(--line);margin-top:10px}
+#svgbox{display:block;width:100%;min-width:960px;height:auto;font:13px "Source Sans 3",Helvetica,Arial,sans-serif}
+#svgbox .w{fill:none;stroke:var(--ink);stroke-width:1.6}
+#svgbox .pl{fill:none;stroke:var(--ink);stroke-width:2.4}
+#svgbox .sym,#svgbox .ic{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+#svgbox .ol{fill:none;stroke:var(--ink);stroke-width:1.6}
+#svgbox .f{fill:var(--ink)}
+#svgbox .busl{stroke-width:5}
+#svgbox .sig{stroke:var(--mut);stroke-dasharray:5 4}
+#svgbox .dash{stroke-dasharray:4 4;stroke:var(--mut)}
+#svgbox .bar{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:9 6}
+#svgbox text{fill:var(--ink)}#svgbox .mut{fill:var(--mut)}#svgbox .red{fill:var(--red);font-weight:700}#svgbox .b{font-weight:700}#svgbox .big{font-size:20px;font-weight:800}
+#svgbox .s{cursor:pointer}#svgbox .hit{fill:transparent}
+#svgbox .s:hover .hit{fill:color-mix(in srgb,var(--red) 9%,transparent)}
+#svgbox .s.on .w,#svgbox .s.on .pl,#svgbox .s.on .sym,#svgbox .s.on .ic,#svgbox .s.on .ol{stroke:var(--red)}
+#svgbox .s.on .f,#svgbox .s.on text{fill:var(--red)}#svgbox .s.on .hit{fill:color-mix(in srgb,var(--red) 10%,transparent)}
+#svgbox .s.dim{opacity:.28}
+#cread{margin:14px 0 0;min-height:60px}
+#cread .rd{border-left:4px solid var(--red);padding:4px 0 4px 14px;max-width:900px}
+#cread .rd>b{font-size:19px}#cread p{margin:6px 0}.hint{color:var(--mut)}
+.cls.sm{font-size:13px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+</style>
+<section class="sec circ" id="circuit"><div class="wrap">
+<h2>Follow the energy and the signals through the boards</h2>
+<p class="lede" id="circLede"></p>
+<div class="ctabs" id="ctabs"></div>
+<div class="paths scroll" id="pathbar" aria-label="Circuit paths"></div>
+<div class="scroll svgwrap"><svg id="svgbox" viewBox="0 0 1000 650" role="img" aria-label="Interactive circuit schematic"></svg></div>
+<p class="sec-note" style="color:var(--mut);font-size:14px;margin:6px 0 0">On a phone, scroll the schematic sideways.</p>
+<div id="cread"></div>
+</div></section>
+
+<style>
+#panel .kick{color:var(--red);font-weight:700;font-size:14px;margin:0 0 6px}
+#panel h2{font-size:clamp(24px,3vw,30px);font-weight:800}
+#panel h3{font-size:15px;font-weight:700;color:var(--red);margin:20px 0 6px}
+#panel p{margin:8px 0}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 0}
+.specs div{background:var(--bg);padding:8px 10px}
+.specs dt{font-size:13px;color:var(--mut)}.specs dd{margin:0;font-weight:700}
+.stk{margin:0;padding-left:20px}.stk li{margin:3px 0}
+.drv{margin:0;padding-left:18px}.drv li{margin:3px 0}
+.grp h4{font-size:14px;color:var(--mut);font-weight:700;margin:14px 0 6px}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.pbtn{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 10px;min-height:40px;font-size:14px;display:inline-flex;align-items:center;gap:7px;text-align:left}
+.pbtn:hover{border-color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 4px;font-size:14px}
+.cls{display:inline-flex;align-items:center;gap:6px;font-weight:700;border:1px solid var(--line);padding:3px 10px;border-radius:20px}
+.imp{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-weight:600}
+.imp i{width:14px;height:8px;background:var(--line);display:inline-block}.imp i.on{background:var(--red)}
+.opts div{border-top:1px solid var(--line);padding:8px 0}
+.opts b{display:block}.opts span{color:var(--mut);font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.also{font-size:14px;color:var(--mut);margin-top:18px}
+.also button{border:0;background:none;color:var(--ink);text-decoration:underline;padding:4px;font-size:14px}
+.dec{background:var(--panel);border-left:4px solid var(--red);padding:10px 14px;margin:18px 0 4px}
+.dec b{color:var(--red)}.dec p{margin:4px 0 0}
+.steps{list-style:none;padding:0;margin:12px 0;counter-reset:st}
+.steps li{counter-increment:st;margin:0 0 6px}
+.steps button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:8px 10px;min-height:44px}
+.steps button::before{content:counter(st);grid-row:span 2;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.steps button:hover{border-color:var(--ink)}
+.steps span{color:var(--mut);font-size:15px}
+.steps.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}.steps.mini li{margin:0}
+.note{background:var(--ink);color:var(--bg);padding:10px 14px;font-size:15px;margin-top:10px}
+</style>
+
+<style>
+.sec{padding:44px 0 10px}
+.sec h2{font-size:clamp(26px,3.6vw,38px);font-weight:800;max-width:30ch}
+.sec .lede{color:var(--mut);max-width:70ch;margin:10px 0 22px;font-size:17px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:0 0 30px}
+.three h3{font-size:18px;font-weight:800;padding-top:10px;border-top:3px solid var(--ink)}
+.three h3.r{border-color:var(--red)}
+.three ul{padding-left:18px;margin:10px 0 0}.three li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+td:first-child{font-weight:700}
+.edge{font-weight:700;white-space:nowrap}.edge.x{color:var(--red)}
+.sowhat{background:var(--ink);color:var(--bg);padding:22px 24px;margin:28px 0 0}
+.sowhat h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.sowhat p{margin:6px 0;max-width:80ch}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:first-child{padding-inline-start:0;font-size:16px}.stack td:first-child::before{display:none}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<section class="sec" id="compare"><div class="wrap">
+<h2>X-in-1 trades flexibility for fewer boxes, cables and connectors</h2>
+<p class="lede">At board level, nothing exotic happens in an X-in-1: each converter keeps its own switches and magnetics. The savings come from what is shared around them, and so do the new risks.</p>
+<div class="three">
+<div><h3 class="r">Shared outright</h3><ul><li>Housing, sealing and EMC shield</li><li>Cold plate and coolant connections</li><li>HV DC input connector and EMI filter</li><li>LV connector, 12 V supply and CAN node</li></ul></div>
+<div><h3>Merged or consolidated</h3><ul><li>Several control boards into one domain controller</li><li>HV cables into an internal busbar backbone</li><li>Part of the DC-link and precharge budget</li><li>Optionally OBC and DC-DC magnetics (three-port transformer)</li></ul></div>
+<div><h3>Stays separate</h3><ul><li>Power switches of each converter</li><li>Gate drivers and current sensors</li><li>Transformers and inductors per stage</li><li>Each function's protection logic</li></ul></div>
+</div>
+<table class="stack">
+<thead><tr><th>Dimension</th><th>Standalone boxes</th><th>X-in-1 / integrated</th><th>Edge</th></tr></thead>
+<tbody>
+<tr><td>Volume and mass</td><td>Each box carries its own housing, cold plate, connectors and cables.</td><td>Shared housing and cooling. Claims of roughly 20 to 40% less volume are common, depending on scope.</td><td class="edge x">X-in-1</td></tr>
+<tr><td>BOM cost</td><td>Duplicated HV connectors, harnesses, housings and ECUs.</td><td>Removes several HV connector pairs, cable sets and at least one controller; adds a larger, more complex casting.</td><td class="edge x">X-in-1 at volume</td></tr>
+<tr><td>Efficiency and EMC</td><td>Long shielded HV and AC cables radiate and add loss.</td><td>Short internal busbars; but noisy stages sit side by side and couple internally.</td><td class="edge x">X-in-1, slight</td></tr>
+<tr><td>Thermal</td><td>Each box gets coolant matched to its needs.</td><td>One loop: the most temperature-sensitive stage sets inlet temperature and flow order.</td><td class="edge">Standalone</td></tr>
+<tr><td>Platform reuse</td><td>Mix and match power classes across vehicles.</td><td>Tied to one package, power class and vehicle architecture.</td><td class="edge">Standalone</td></tr>
+<tr><td>Service and warranty</td><td>Replace the failed box only.</td><td>A DC-DC fault can mean replacing the whole unit unless sub-assemblies are modular.</td><td class="edge">Standalone</td></tr>
+<tr><td>Safety and validation</td><td>Separate safety cases and test programmes.</td><td>Common-cause failures (shared supply, shared controller) and mixed ASIL on one board must be argued.</td><td class="edge">Standalone</td></tr>
+<tr><td>Supply chain</td><td>Best-in-class supplier per box, easier dual sourcing.</td><td>One system supplier: more leverage for them, more lock-in for the OEM.</td><td class="edge">Depends</td></tr>
+</tbody></table>
+<div class="sowhat"><h3>So what</h3>
+<p>Integrate when one high-volume platform justifies a dedicated package and cost per vehicle dominates, the pattern set by Chinese passenger EV makers.</p>
+<p>Stay modular when power ratings, packaging and volumes vary across many applications, as in commercial vehicles, off-highway and marine, where reuse and serviceability outweigh the integration saving.</p></div>
+</div></section>
+
+<style>
+.mix{display:grid;gap:12px;margin:8px 0 10px}
+.mix .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.mix .bar{display:flex;height:30px;background:var(--line)}
+.mix .bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-size:14px}
+.defs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:24px 0 0}
+.defs b{display:flex;gap:8px;align-items:center}.defs p{margin:6px 0 0;color:var(--mut);font-size:15px}
+footer{color:var(--mut);font-size:14px;padding:30px 0 40px}
+@media(max-width:760px){.mix .row{grid-template-columns:minmax(0,1fr);gap:4px}.defs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="sec" id="mix"><div class="wrap">
+<h2>Active parts carry the control and the cost; passives decide size, life and EMC</h2>
+<p class="lede">Unique part types in each model, by class. The PDU is almost entirely passive and electromechanical; converters and inverters concentrate active silicon.</p>
+<div class="mix" id="mixbars"></div>
+<div class="defs">
+<div><b><span class="dot" style="background:var(--act)"></span>Active</b><p>Needs power to work and controls, switches, amplifies or computes: MCUs, gate drivers, power switches, sensor ICs.</p></div>
+<div><b><span class="dot" style="background:var(--pas)"></span>Passive</b><p>Stores, filters, conducts or protects with no gain: capacitors, magnetics, resistors, busbars, fuses. TVS diodes sit here by behaviour.</p></div>
+<div><b><span class="dot" style="background:var(--em)"></span>Electromechanical</b><p>Moving parts driven electrically: contactors, relays and the e-machine.</p></div>
+<div><b><span class="dot" style="background:var(--mec)"></span>Mechanical / thermal</b><p>Housing, cold plates, cooling circuits and gearbox.</p></div>
+</div>
+</div></section>
+<footer><div class="wrap">Figures are typical ranges for orientation, not datasheet values. Personal study page: supplier and product names are public examples, not endorsements, and no supplier produced or approved this page. Geometry is schematic, not to scale.</div></footer>
+
+<script src="../vendor/three-147.min.js"></script>
+<script src="../vendor/orbit-147.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const K={a:["Active","var(--act)",0xE2000F],p:["Passive","var(--pas)",0x3E5A78],e:["Electromechanical","var(--em)",0x0E8C96],m:["Mechanical / thermal","var(--mec)",0x9AA3AB]};
+const BD={ctrl:"Control board (LV side)",gd:"Gate driver board",pwr:"Power stage",dcdc:"DC-DC power stage",obc:"Charger stage (OBC)",pdu:"HV distribution",motor:"E-machine and driveline",mech:"Mechanical and thermal"};
+const IMPW=["","Low","Low","Medium","High","Critical"];
+
+/* ---------- Component knowledge base ---------- */
+const C={
+pcb_ctrl:{n:"Control board PCB",b:"ctrl",k:"p",imp:3,
+role:"The substrate that carries the low-voltage brain: typically a 6 to 10 layer high-Tg FR-4 board holding the MCU, supplies, communication and sensor interfaces.",
+why:"Layout decides signal integrity, EMC and the integrity of the isolation barrier between the 12 V chassis domain and the HV domain. A weak stack-up shows up late as CISPR 25 failures or ADC noise that degrades torque accuracy.",
+nu:"The HV/LV boundary is a physical feature: a routed slot or keep-out (the dark line on the model) with creepage and clearance sized per IEC 60664-1. 800 V systems need roughly double the distances of 400 V. Conformal coating can reduce distances but adds a process and inspection step.",
+opt:[["High-Tg FR-4","Default: cheap, mature, fine for control electronics."],["High-CTI laminate","Better tracking resistance, allows tighter creepage at 800 V."],["Merged control + gate driver board","One board saves a connector and cost; harder to keep switching noise away from the MCU."],["Separate stacked boards","Control board reused across power classes; gate driver board tailored per module."]],
+spec:[["Layers","6-10"],["Isolation","Reinforced to HV side"],["Ambient","-40 to 105/125 C"]]},
+mcu:{n:"Microcontroller (MCU)",b:"ctrl",k:"a",imp:5,
+role:"Runs field-oriented control: reads phase currents and rotor angle, computes the voltage vector and generates six PWM signals every switching period. Also handles torque requests, derating, diagnostics and safe-state logic.",
+why:"Control quality sets torque accuracy, efficiency and noise, and the MCU carries most of the functional-safety case (typically ASIL C/D against unintended torque). Software built on one MCU family is expensive to port, so this choice locks a platform for years.",
+nu:"Lockstep cores catch computational faults; dedicated timer and ADC hardware (such as the GTM on AURIX) matters more than raw MHz. A hardware security module is now needed for secure boot and OTA under ISO/SAE 21434 and UN R155. 15+ year availability is a real selection criterion.",
+opt:[["Infineon AURIX TC3xx / TC4x","De facto standard in traction inverters: lockstep, rich timers, HSM. Mature tooling, premium price."],["NXP S32E / S32K3","Strong safety and security stack, growing in inverters and zonal ECUs."],["TI C2000 (F28P, F29)","Excellent real-time control peripherals; strong in DC-DC and OBC, rising in traction."],["Renesas RH850/U2B","Common with Japanese OEMs; some parts integrate resolver-to-digital conversion."],["ST Stellar SR6","Newer family with virtualisation, positioned for domain and X-in-1 control."]],
+spec:[["Control loop","8-20 kHz, PWM-synced"],["Safety","Up to ASIL D"],["Security","HSM, secure boot"],["Grade","AEC-Q100 Grade 1"]]},
+pmic:{n:"System basis chip / PMIC",b:"ctrl",k:"a",imp:4,
+role:"Turns the 12 V vehicle supply into clean rails (for example 5 V, 3.3 V and a ~1.25 V core) and supervises them with a window watchdog, voltage monitors and a fail-safe output.",
+why:"If the supply misbehaves, everything else does too. In a safety design the PMIC is the independent observer that can force the inverter into a safe state even when the MCU is stuck.",
+nu:"Must ride through cold-crank dips to about 3 V and load dumps per ISO 16750. Many PMICs are qualified as the safety companion to one MCU family, so the two are chosen together. The fail-safe output often gates PWM directly or triggers active short circuit.",
+opt:[["Infineon TLF35584","Companion to AURIX; ASIL D, multiple rails, watchdog."],["NXP FS26 / FS86","Companion to S32 families; safety SBC with CAN."],["TI TPS65381 class","Common with C2000 designs."],["Discrete LDOs + supervisor","Cheapest and flexible, but the safety argument must be built by hand."]],
+spec:[["Input","6-18 V, crank to ~3 V"],["Rails","3 to 6"],["Watchdog","Window or Q&A"]]},
+can:{n:"Communication transceivers",b:"ctrl",k:"a",imp:3,
+role:"Physical layer between MCU and vehicle network: receives torque or power commands, sends status, temperatures and fault codes, and carries diagnostics and software updates.",
+why:"Rarely a cost driver, but the wrong choice blocks features: OTA speed, wake-up behaviour and the move to zonal Ethernet architectures.",
+nu:"Each bus line needs ESD protection and often a common-mode choke to pass EMC. Partial networking lets the box sleep while the bus is busy, which matters for parked energy use. Some inverters add a private CAN to the BMS or motor for fast signals.",
+opt:[["CAN FD (2-5 Mbit/s)","Today's default for powertrain ECUs."],["CAN XL","10+ Mbit/s, bridges CAN and Ethernet; emerging."],["100BASE-T1 / 1000BASE-T1","Zonal and software-defined vehicle architectures; faster flashing."],["LIN","Only for small actuators such as pumps or valves."]],
+spec:[["Typical","2x CAN FD"],["ESD","IEC 61000-4-2, 8 kV+"]]},
+resolver:{n:"Rotor position sensing (resolver + interface)",b:"ctrl",k:"a",imp:4,
+role:"Measures rotor angle so current can be aligned with the magnet field. The interface generates resolver excitation (around 10 kHz) and demodulates the sine and cosine returns into an angle.",
+why:"Angle error turns directly into torque ripple, lost efficiency and noise. Loss of position is a safety-relevant fault, so the signal is monitored for plausibility.",
+nu:"Mounting offset is calibrated at end of line. At high speed, filter delay must be compensated or the effective angle lags. Inductive position sensors are taking share because they are smaller, lighter and cheaper than a wound resolver. Sensorless control works at speed but not at standstill.",
+opt:[["Resolver + dedicated RDC IC","Robust and proven; adds a chip (AD2S1210 class)."],["Resolver + MCU software RDC","Uses MCU ADC hardware and saves the RDC chip."],["Inductive position sensor","PCB-based coils; lower cost and mass (e.g. Renesas IPS2200, Melexis)."],["Sensorless (back-EMF / injection)","Backup mode or low-cost drives; weak at zero speed."]],
+spec:[["Excitation","~10 kHz, a few V rms"],["Accuracy","±0.1-0.5° el. after calibration"]]},
+sense:{n:"Signal conditioning and ADC front end",b:"ctrl",k:"a",imp:3,
+role:"Scales and filters analogue signals before the MCU samples them: phase currents, DC-link voltage, temperatures and supply monitors. HV signals cross the barrier through isolated amplifiers or sigma-delta modulators.",
+why:"Current measurement quality is torque quality. Offset and gain errors create torque ripple and wrong torque estimates, which feed the safety monitoring.",
+nu:"Sampling is synchronised to the PWM centre to dodge switching noise. Every filter adds phase delay to the current loop, so analogue design and control tuning are linked. Isolated sigma-delta modulators move the digital filter into the MCU and are very noise-immune.",
+opt:[["Op-amp + MCU SAR ADC","Lowest cost; fine for non-isolated signals."],["Isolated amplifier (AMC1311 class)","Measures HV DC-link voltage across the barrier."],["Isolated sigma-delta modulator","High resolution and noise immunity; needs MCU sinc filters."]],
+spec:[["Resolution","12-16 bit effective"],["Bandwidth","10s of kHz"]]},
+iso:{n:"Digital isolators (galvanic barrier)",b:"ctrl",k:"a",imp:5,
+role:"Carry PWM, fault and SPI signals between the 12 V chassis-referenced control side and the HV side without any conductive path.",
+why:"A personal-safety function: the barrier keeps 400-800 V away from low-voltage harnesses and people, and must not degrade over vehicle life.",
+nu:"Rated basic or reinforced; reinforced is usual between HV and chassis. The PCB must match with creepage, clearance and often a slot under the part. With SiC, common-mode transient immunity of 100 V/ns or more matters, or switching edges corrupt signals.",
+opt:[["Capacitive (TI ISO77xx class)","High speed and CMTI, long life."],["Magnetic / coreless transformer (ADI, Infineon)","Mature; some parts also pass power."],["Optocouplers","Legacy; LED ageing limits life at high temperature."],["Integrated in the gate driver","Most gate drivers include the barrier, cutting part count."]],
+spec:[["Isolation","Reinforced, 5 kV rms class"],["CMTI","≥100 V/ns for SiC"]]},
+mlcc:{n:"Decoupling capacitors (MLCC)",b:"ctrl",k:"p",imp:3,
+role:"Hundreds of small ceramic capacitors beside the ICs supply fast current pulses and short high-frequency noise to ground.",
+why:"Individually cheap, collectively decisive: poor decoupling causes resets, ADC noise and EMC failures, and a cracked MLCC can fail short across a supply.",
+nu:"Ceramic capacitance drops sharply with DC bias and temperature, so a nominal 10 µF part may deliver half. Board flex from screwing or vibration cracks them; flexible-termination parts and placement away from mounting holes help. MLCC shortages have hit automotive before.",
+opt:[["X7R / X7S","General-purpose decoupling."],["C0G / NP0","Stable for timing and filters, low capacitance."],["Flexible termination","Crack-resistant for high-vibration boards."],["Polymer capacitors","Bulk energy on supply rails, no DC-bias loss."]],
+spec:[["Count","Often 200-500 per board"],["Grade","AEC-Q200"]]},
+xtal:{n:"Clock source (crystal)",b:"ctrl",k:"p",imp:3,
+role:"Provides the precise clock for the MCU, PWM timing and CAN bit timing.",
+why:"CAN FD needs tight clock tolerance, and PWM timing accuracy affects dead time and current quality. Clock loss is a monitored safety fault.",
+nu:"Quartz is sensitive to shock on motor-mounted boxes. MCUs cross-check the clock against an internal oscillator. Load capacitors and layout around the crystal are classic start-up and EMC pitfalls.",
+opt:[["Quartz crystal","Cheapest; uses the MCU oscillator circuit."],["Oscillator module","Active, cleaner clock; costs more."],["MEMS oscillator","Very shock-robust; growing in automotive."]],
+spec:[["Tolerance","±50 ppm or better"],["Frequency","16-40 MHz typ."]]},
+tvs:{n:"TVS and protection diodes",b:"ctrl",k:"p",imp:3,
+role:"Clamp voltage spikes on supply and signal lines: load dump, handling ESD and transients coupled from the power stage.",
+why:"One ESD event or 12 V transient can destroy a transceiver or the MCU supply. Cheap insurance against field returns.",
+nu:"Technically semiconductors, but they behave passively (no control or gain), so they are usually grouped with passives. Sizing follows ISO 7637-2 and ISO 16750-2 pulses; centralised load-dump protection in the vehicle changes what each ECU must absorb.",
+opt:[["Unidirectional TVS (SMBJ/SMCJ)","Supply input protection."],["Low-capacitance ESD arrays","For CAN, Ethernet and sensor lines."],["Reverse-polarity MOSFET","Active alternative to a series diode, lower loss."]],
+spec:[["Standards","ISO 7637-2, ISO 16750-2"]]},
+res:{n:"Resistors and HV dividers",b:"ctrl",k:"p",imp:2,
+role:"Set bias points, pull-ups and filter corners. The blue string on the HV side is a divider that scales DC-link voltage down for measurement.",
+why:"Mostly low risk, except the HV divider: drift or failure gives a wrong DC-link reading and can mislead overvoltage protection.",
+nu:"HV dividers put several resistors in series to share voltage and meet creepage per part, and need pulse withstand. Precision and temperature coefficient matter in sensing paths. Anti-sulphur types are used in harsh environments.",
+opt:[["Thick film chip","Default and cheap."],["Thin film / precision","Low drift for measurement."],["High-voltage chip or MELF","For HV divider strings."],["Anti-sulphur","Polluted or off-highway environments."]],
+spec:[["Grade","AEC-Q200"]]},
+lvcon:{n:"LV signal connector",b:"ctrl",k:"p",imp:3,
+role:"Brings 12 V supply, wake, CAN, resolver signals, temperature sensors and the HVIL loop into the box.",
+why:"Connectors are a top field-failure source. Pin count, sealing and retention set robustness and assembly cost.",
+nu:"Sealing to IP6K9K or IP67; vibration class depends on mounting, and motor-mounted is much harsher. Integrated X-in-1 units need fewer LV connectors, part of their cost case.",
+opt:[["Sealed hybrid header (TE, Molex, Aptiv)","Standard automotive approach."],["Miniaturised terminals (MQS / NanoMQS)","Higher pin density."],["Separate vs integrated HVIL","HVIL can live in the HV connector instead."]],
+spec:[["Pins","~20-60"],["Sealing","IP67 / IP6K9K"]]},
+pcb_gd:{n:"Gate driver board",b:"gd",k:"p",imp:3,
+role:"Carries the isolated gate drivers and their bias supplies right next to the power module pins so the gate loops stay short.",
+why:"Layout here sets switching overshoot, ringing and EMC. A poor gate loop can cause false turn-on and shoot-through.",
+nu:"Each high-side driver floats on a node swinging hundreds of volts at 10-50+ V/ns, so parasitic coupling must be minimised. Kelvin source connections and symmetrical routing are essential when dies are paralleled. Often press-fit onto module pins.",
+opt:[["Separate gate driver board","Tailored per power module; control board stays generic."],["Merged with control board","Fewer connectors and lower cost; more noise management."],["Driver on the module","Emerging integrated power modules."]],
+spec:[["Interface","Press-fit or solder pins"],["Layers","4-8"]]},
+gd:{n:"Isolated gate driver ICs",b:"gd",k:"a",imp:5,
+role:"Turn the MCU's 3.3 V PWM into strong gate pulses across an isolation barrier (for example +15/-8 V for IGBT, +18/-4 V for SiC), and protect each switch.",
+why:"The last line of defence against a short circuit, and its drive strength sets the trade-off between switching loss, voltage overshoot and EMC.",
+nu:"SiC MOSFETs survive a short circuit for only about 2-3 µs versus 6-10 µs for IGBTs, so detection and soft turn-off must be faster. Miller clamp or negative gate bias prevents parasitic turn-on. Newer drivers change drive strength in real time over SPI. Drivers also execute active short circuit (ASC) on command.",
+opt:[["Infineon EiceDRIVER (1EDI30xx family)","Configurable, widely paired with HybridPACK modules."],["TI UCC5870 / UCC5880","SPI-configurable; real-time variable drive strength for SiC."],["NXP GD3160 / GD3162","Advanced SiC driver with fast short-circuit detection."],["ST STGAP4S","Isolated driver with integrated ADC and diagnostics."],["Basic / optocoupler drivers","Low cost but thin diagnostics for ASIL designs."]],
+spec:[["Count","6 per three-phase inverter"],["Peak current","10-20 A class"],["SC detect","<1-2 µs for SiC"]]},
+isops:{n:"Isolated bias power supply",b:"gd",k:"a",imp:4,
+role:"Generates the floating positive and negative gate voltages for each driver from the low-voltage supply via small transformers (beige blocks).",
+why:"If gate supply sags, switches run partially on and overheat. It is also a common source of common-mode noise.",
+nu:"Transformer inter-winding capacitance lets switching dv/dt inject current into LV ground, a classic EMC problem; low-capacitance transformers help. Architecture trades part count against fault containment.",
+opt:[["One supply per switch","Best isolation and fault containment; most parts."],["Central multi-winding flyback","Fewer parts and cost; one fault can hit several switches."],["Integrated isolated DC-DC (UCC14240 class)","Transformer in package; small but pricier."]],
+spec:[["Outputs","+15..+20 V / -3..-8 V"],["Power","~1-3 W per driver"]]},
+rg:{n:"Gate resistors",b:"gd",k:"p",imp:4,
+role:"Set how fast each switch turns on and off and damp ringing in the gate loop.",
+why:"Tiny parts with outsized impact: they decide switching loss, busbar overshoot and conducted EMI. Tuning them is a key inverter calibration step.",
+nu:"Separate turn-on and turn-off resistors (with a diode) give independent control. They see repetitive pulses, so pulse-rated parts are used. With paralleled dies, individual gate resistors stop oscillation between chips.",
+opt:[["Pulse-rated thick film chip","Standard."],["MELF resistors","Higher pulse withstand."],["Variable drive in the gate driver","Software tuning partly replaces fixed values."]],
+spec:[["Range","~1-20 Ω"],["Grade","AEC-Q200, pulse rated"]]},
+desat:{n:"Short-circuit detection network",b:"gd",k:"p",imp:4,
+role:"A passive network (HV diode, blanking capacitor, resistors) that lets the gate driver detect desaturation or overcurrent in its switch.",
+why:"Decides how fast a shoot-through or phase short is caught. Too slow and the module fails; too sensitive and the vehicle trips on nuisance faults.",
+nu:"Blanking time must cover normal turn-on but stay well inside the switch's short-circuit withstand time. SiC has no sharp saturation knee, so sense-source, shunt or di/dt-based detection is increasingly used instead.",
+opt:[["DESAT detection","Classic IGBT method; simple."],["Sense-emitter / sense-source current","Fast and accurate; needs module support."],["di/dt or Rogowski sensing","Very fast; emerging for SiC."]],
+spec:[["Response","<1-2 µs SiC, 3-6 µs IGBT"]]},
+pm:{n:"Power module (switches)",b:"pwr",k:"a",imp:5,
+role:"Six power switches in three half-bridges chop the battery DC into three-phase AC for the motor; in regenerative braking power flows back.",
+why:"The largest single cost and loss item in the inverter, often a third or more of BOM in SiC designs. Semiconductor choice sets efficiency, range, size and cooling demand.",
+nu:"SiC cuts losses most at part load, where drive cycles spend their time, so WLTP range gains of a few percent versus IGBT are typical; SiC is close to standard at 800 V. Lifetime is limited by power cycling of bond wires and die attach; silver sintering and copper clips raise it. Packaging (cooling, inductance) matters as much as the chip.",
+opt:[["Si IGBT + diode","Lowest cost per amp, robust, strong at 400 V. Higher part-load losses."],["SiC MOSFET","Higher efficiency and frequency, standard for 800 V; 2-3x die cost, short SC withstand."],["GaN HEMT","Very fast; emerging for traction, strongest below ~100 kW."],["Frame module (HybridPACK Drive style)","Industry-standard footprint, easy second source."],["Transfer-moulded module","Compact, low inductance, high power-cycling robustness."],["Paralleled discretes","Cheap at scale; complex assembly and current sharing."]],
+spec:[["Voltage class","750 V (400 V bus) / 1200 V (800 V)"],["Current","300-800 A rms"],["Peak efficiency","98-99.5%"]]},
+ntc:{n:"Temperature sensing (NTC / on-chip)",b:"pwr",k:"p",imp:3,
+role:"Reports power module temperature so the controller can derate before the chips overheat.",
+why:"Junction temperature is the main lifetime driver; knowing it better lets you run closer to limits and buy less silicon.",
+nu:"An NTC on the substrate is slow and reads well below junction temperature, so a thermal model estimates the hot spot. On-chip sense diodes or temperature-sensitive electrical parameters are faster. The NTC sits on the HV side and needs isolated read-out.",
+opt:[["Module NTC + thermal model","Standard and cheap."],["On-chip sense diode","Direct and fast; extra pins and isolation."],["TSEP (Vth or Vce(sat) based)","No extra sensor; complex calibration."]],
+spec:[["Accuracy","±2-5 K at sensor"]]},
+dcl:{n:"DC-link capacitor",b:"pwr",k:"p",imp:5,
+role:"Sits across the DC input and supplies the high-frequency ripple current the switches draw, keeping DC voltage stiff and the battery cables quiet.",
+why:"Often the largest component by volume (roughly a fifth to a third of the inverter) and frequently the temperature-limiting part. Its inductance sets voltage overshoot at every switching event.",
+nu:"Polypropylene film is standard because it self-heals and lives long, but tops out around a 105 C hot spot, so it must be shielded from hot busbars. Faster SiC switching allows somewhat less capacitance but demands lower ESL. Electrolytics, common in industrial drives, are avoided in traction for life and ESR.",
+opt:[["Polypropylene film","Self-healing and reliable; bulky."],["High-temperature film (125 C+)","Smaller thermal margin needed; higher cost."],["Ceramic (TDK CeraLink class)","Very low ESL and high temperature; snubber or partial DC-link for SiC."],["Capacitor with integrated busbar","Lowest loop inductance, fewer joints."]],
+spec:[["Capacitance","Several hundred µF"],["Ripple current","100-400 A rms"],["ESL","<10-20 nH"]]},
+bus:{n:"Laminated DC busbar",b:"pwr",k:"p",imp:4,
+role:"Connects DC-link and module with tightly stacked plus and minus copper plates separated by thin insulation (orange layer).",
+why:"Loop inductance creates voltage overshoot at every turn-off (V = L × di/dt). Lower inductance permits faster, lower-loss switching inside the device voltage rating.",
+nu:"Overlapping plates cancel magnetic fields, and every centimetre of loop counts with SiC. Insulation must be partial-discharge-free at 800 V. Busbars also carry module heat into the capacitor, a hidden thermal coupling.",
+opt:[["Laminated copper, film insulation","Standard, low inductance."],["Overmoulded busbar","Robust and compact; tooling cost."],["Integrated in the capacitor","Lowest inductance."]],
+spec:[["Loop L target","<10-20 nH"],["Current","300-600 A"]]},
+cs:{n:"Phase current sensors",b:"pwr",k:"a",imp:5,
+role:"Measure AC current in two or three motor phases for the control loop and for overcurrent and safety monitoring.",
+why:"Torque is controlled through current, so sensor accuracy is torque accuracy. Current plausibility is part of the safety case against unintended torque.",
+nu:"Two sensors suffice mathematically (the third current is the sum), but a third adds a plausibility check. Hall sensors drift with temperature and need calibration. Coreless sensors need careful busbar geometry and shielding from neighbouring phases.",
+opt:[["Open-loop Hall with C-core","Common, robust, moderate accuracy."],["Coreless Hall (Infineon TLE4973 class)","Small, light, no core saturation; sensitive to stray fields."],["Closed-loop / fluxgate","High accuracy; more cost and power."],["Shunt","Cheap and accurate at low power; loss and isolation issues at high current."],["TMR","High sensitivity; emerging."]],
+spec:[["Range","±600-1200 A"],["Accuracy","~1-2% over temperature"]]},
+emi:{n:"HV EMI filter",b:"pwr",k:"p",imp:4,
+role:"A common-mode choke plus X and Y capacitors at the DC input that stop switching noise travelling out on the battery cables.",
+why:"Needed to pass CISPR 25 limits; failing EMC late in a programme is one of the most expensive surprises in power electronics.",
+nu:"Y-capacitors to chassis are capped by touch-energy rules (ISO 6469-3 limits capacitive energy to about 0.2 J for the whole HV system), so every HV box competes for the same budget. SiC pushes noise to higher frequencies. Short, internal connections shrink filters, a point in favour of integration.",
+opt:[["Nanocrystalline CM choke","High permeability, compact."],["Ferrite CM choke","Cheaper, larger."],["Safety-rated film X/Y capacitors","Standard."],["Active EMI filter","Electronically cancels CM noise; emerging."]],
+spec:[["Standard","CISPR 25 class 3-5"],["Y-cap energy","≤0.2 J system-wide"]]},
+dis:{n:"Active discharge circuit",b:"pwr",k:"a",imp:4,
+role:"Quickly drains the DC-link at shutdown or after a crash through a switched power resistor (gold block). A high-value bleeder gives slower passive backup.",
+why:"A charged DC-link is a shock hazard for rescuers and technicians. Fast discharge is a legal and OEM safety requirement.",
+nu:"Typical targets are below 60 V within a few seconds actively and within about two minutes passively. Some designs discharge through the motor windings by commanding the power stage, saving parts but depending on a working controller.",
+opt:[["Switched power resistor","Independent of the motor; extra parts."],["Discharge via motor windings","No extra power parts; needs control to work."],["Passive bleeder only","Simple but slow; usually backup only."]],
+spec:[["Target","<60 V in ≤2-5 s typ."]]},
+cold:{n:"Cold plate / liquid cooling",b:"mech",k:"m",imp:5,
+role:"Water-glycol through a cast or brazed plate carries heat away from the power module and, in converters, from magnetics and rectifiers.",
+why:"Thermal resistance from chip to coolant sets how much current each square millimetre of silicon can carry: better cooling buys more power or less expensive silicon.",
+nu:"Direct pin-fin cooling removes the thermal interface layer; double-sided cooling roughly halves thermal resistance but complicates assembly. Coolant inlet temperature (often 65 C) is a vehicle-level decision shared with other parts.",
+opt:[["Baseplate + TIM + heatsink","Simple; highest thermal resistance."],["Direct pin-fin cooling","Standard in modern traction modules."],["Double-sided cooling","Highest power density; complex."],["Swirl-channel baseplate","Many small channels stir the coolant for uniform die temperature."],["Oil / dielectric cooling","Shared with the motor in some e-axles."]],
+spec:[["Coolant","WEG 50/50, 8-12 l/min"],["Inlet","Up to 65-70 C"]]},
+phase:{n:"AC phase terminals",b:"pwr",k:"p",imp:3,
+role:"Copper bars that carry the three motor currents out of the module to motor cables or straight to the motor.",
+why:"Hundreds of amps per phase: joints must stay low-resistance for life, and terminals are a common hot spot.",
+nu:"Bolted joints need torque control and anti-loosening; welding is preferred in integrated e-axles. Phase bars are usually where current sensors sit.",
+opt:[["Bolted terminal + cable lug","Standalone standard."],["Direct link to the motor","e-axle style, no AC cables."],["AC connector","Serviceable; adds cost and resistance."]],
+spec:[["Current","300-600 A rms"]]},
+hvcon:{n:"HV connector and HVIL",b:"mech",k:"p",imp:4,
+role:"Connects the HV cable from the battery or PDU. The high-voltage interlock loop (HVIL) is a low-voltage circuit that breaks before the power pins when unplugged.",
+why:"Personal safety and a real cost line: each shielded HV connector pair plus cable costs tens of euros, which is why removing them is a key X-in-1 saving.",
+nu:"Orange signals HV. Shield termination at the connector is critical for EMC. Finger-safe protection (IPXXB) is required when unplugged.",
+opt:[["Shielded HV connector pair","Serviceable; standard for standalone boxes."],["Bolted busbar interface","Inside X-in-1 units and e-axles; no plug."],["HVIL in connector vs separate","Integrated saves a connector."]],
+spec:[["Rating","Up to 1000 V DC"],["Protection","IP67 / IPXXB"]]},
+housing:{n:"Housing",b:"mech",k:"m",imp:3,
+role:"Die-cast aluminium enclosure that holds everything, forms the EMC shield, seals against water and dust and often contains the coolant channel.",
+why:"Drives robustness, sealing and much of the non-electronic cost. In X-in-1 designs, sharing one housing is a major saving.",
+nu:"Pressure-equalisation membranes stop seals pumping. Good grounding to the vehicle is essential for EMC. Casting the cold plate into the housing saves parts but complicates porosity control.",
+opt:[["Die-cast aluminium","Shielding, cooling and strength."],["Sheet metal","Low volume and prototypes."],["Plastic + shielding","Low-power boxes such as some PDUs."]],
+spec:[["Sealing","IP67 / IP6K9K"]]},
+pcb_pwr:{n:"Power PCB / IMS",b:"dcdc",k:"p",imp:3,
+role:"Carries the converter's power semiconductors and magnetics connections; thick-copper FR-4 or an insulated metal substrate pressed onto the cold plate.",
+why:"Copper weight and thermal path set losses and hot spots, especially on the high-current 12 V side.",
+nu:"The LV side may carry 200-300 A, so copper inlays or busbars are often added. Primary and secondary areas need reinforced isolation spacing.",
+opt:[["Thick copper FR-4","Flexible, carries high current."],["IMS (aluminium core)","Excellent heat spreading; single layer."],["PCB + busbar hybrid","Busbars take the high current."]],
+spec:[["Copper","105-400 µm"]]},
+pri:{n:"Primary HV switches",b:"dcdc",k:"a",imp:5,
+role:"A full bridge of HV switches turns the DC input into a high-frequency square wave that drives the transformer.",
+why:"Sets efficiency and switching frequency, which in turn sets magnetics size and cost.",
+nu:"Soft switching (ZVS) using transformer leakage or a resonant tank cuts loss and EMI. At 800 V, 1200 V SiC replaces Si superjunction parts, or three-level topologies let 650 V parts work.",
+opt:[["Si superjunction MOSFET","Cheap; good at 400 V."],["SiC MOSFET","Standard for 800 V, high frequency."],["GaN","Highest frequency, most compact; 400 V class."],["PSFB, LLC or DAB topology","Phase-shifted full bridge is robust, LLC most efficient at fixed ratio, DAB is bidirectional."]],
+spec:[["Frequency","100-500 kHz"],["Power","2-4 kW (DC-DC)"]]},
+xfmr:{n:"High-frequency transformer",b:"dcdc",k:"p",imp:5,
+role:"Steps voltage (for example 800 V to 14 V, or battery to grid level in an OBC) and provides galvanic isolation between HV and the chassis or grid.",
+why:"The isolation barrier for power and among the largest, most expensive parts. Its leakage inductance is part of the resonant design.",
+nu:"Higher frequency shrinks the core but raises core and AC winding losses. Planar transformers are compact and repeatable but less flexible. In X-in-1 units, a three-port transformer can merge OBC and DC-DC magnetics.",
+opt:[["Wound ferrite E core","Flexible, cheap tooling."],["Planar transformer","Low profile, repeatable, good thermal path."],["Matrix transformer","Splits high current over several cores."],["Integrated magnetics (L + T)","Fewer parts; harder design."]],
+spec:[["Isolation","Reinforced"],["Frequency","100-500 kHz"]]},
+lres:{n:"Resonant tank (Lr, Cr)",b:"dcdc",k:"p",imp:4,
+role:"An inductor and capacitor tuned near the switching frequency so the switches turn on at zero voltage.",
+why:"Enables 95-97% efficiency at high frequency, which keeps the converter small.",
+nu:"Tolerances shift the resonant point, and designs must stay efficient across wide battery voltage (for example 550-850 V), which is hard for LLC. The resonant capacitor carries high RMS current, so film or C0G types are used.",
+opt:[["Discrete inductor + film capacitor","Easy to tune."],["Leakage-integrated inductor","Uses transformer leakage; fewer parts."],["No tank (PSFB / DAB)","Relies on leakage only; simpler."]],
+spec:[["Cr type","PP film / C0G"]]},
+sr:{n:"Synchronous rectifiers",b:"dcdc",k:"a",imp:4,
+role:"Low-voltage MOSFETs on the secondary rectify the transformer output instead of diodes.",
+why:"At 14 V and 200+ A, diode drops would waste well over 100 W; MOSFETs cut that dramatically.",
+nu:"Many devices in parallel share current, so layout symmetry and timing are critical. Their losses dominate at full load, so they sit on the coldest part of the plate.",
+opt:[["40-80 V Si MOSFETs (TOLL)","Standard, very low Rds(on)."],["Low-voltage GaN","Fast and efficient; less common."],["Schottky diodes","Only for low-cost, low-current designs."]],
+spec:[["Current","200-300 A"],["Rds(on)","<1 mΩ each"]]},
+lout:{n:"Output filter (inductor + capacitors)",b:"dcdc",k:"p",imp:3,
+role:"Smooths the rectified output into clean DC for the 12 V battery and loads.",
+why:"Ripple upsets sensitive ECUs and audio; the filter must also absorb transients when big loads switch.",
+nu:"The output inductor carries full output current, so copper loss dominates. Output capacitors face high ripple current and temperature.",
+opt:[["Powder-core toroid","Soft saturation, robust."],["Gapped ferrite","Lower loss, hard saturation."],["Polymer aluminium capacitors","Low ESR, long life."]],
+spec:[["Ripple","<~200 mV pk-pk"]]},
+lvstud:{n:"LV output terminal",b:"dcdc",k:"p",imp:3,
+role:"Heavy threaded stud that connects the converter to the 12 V (or 48 V) battery cable.",
+why:"Carries up to ~300 A; a poor joint overheats and is a known field failure.",
+nu:"Return is via the housing or a second stud, so grounding quality is critical. Reverse-polarity protection may be required for service mistakes.",
+opt:[["M6/M8 stud","Standard."],["Connector-based output","Faster assembly; lower current."]],
+spec:[["Current","~200-300 A at 14 V"]]},
+dsp:{n:"Digital power controller",b:"ctrl",k:"a",imp:4,
+role:"Runs the converter's fast voltage and current loops, soft start, protections and CAN communication.",
+why:"Control quality decides efficiency across the load range, transient response and protection speed.",
+nu:"Converter loops run far faster than motor control, so high-resolution PWM matters. Many DC-DCs are ASIL B or lower, allowing cheaper controllers than traction inverters.",
+opt:[["TI C2000","Digital-power favourite; high-resolution PWM."],["Microchip dsPIC33","Cost-effective digital power."],["Entry AURIX / S32K","When the OEM standardises MCUs."],["Analog controller + small MCU","Proven, less flexible."]],
+spec:[["PWM resolution","~100-150 ps"]]},
+cin:{n:"Input film capacitors",b:"dcdc",k:"p",imp:3,
+role:"Buffer the HV input and supply ripple current to the primary bridge.",
+why:"A small DC-link: protects the battery bus from converter ripple and supports EMC.",
+nu:"Far smaller than an inverter DC-link because power is much lower. In an X-in-1 the DC-DC can share the inverter DC-link and drop these parts.",
+opt:[["PP film","Standard."],["Shared DC-link (X-in-1)","Removes the part; couples noise."]],
+spec:[["Capacitance","~10-50 µF"]]},
+ct:{n:"Main contactors",b:"pdu",k:"e",imp:5,
+role:"Electromechanically connect and disconnect battery plus and minus from the HV bus, one per pole.",
+why:"The master switch for HV safety: open in a crash, on a fault or when parked. A welded contactor can leave the bus live.",
+nu:"Contactors switch load current within ratings but cannot reliably break a short circuit; that is the fuse's job. Sealed gas-filled chambers and blowout magnets quench arcs. Economiser circuits cut coil power after closing. Weld detection compares voltages across the contacts.",
+opt:[["Sealed gas-filled contactor (TE, Sensata/Gigavac, Panasonic)","Standard; robust arc handling."],["Bidirectional contactor","Breaks current both ways (charge and drive)."],["Solid-state disconnect (SiC)","No arcing, fast; losses and cost still high."]],
+spec:[["Rating","250-500 A cont., 1000 V"],["Life","Thousands of load cycles"]]},
+pre:{n:"Precharge circuit (relay + resistor)",b:"pdu",k:"e",imp:5,
+role:"Before the main contactor closes, a small relay and resistor slowly charge every DC-link capacitor on the bus.",
+why:"Without precharge the inrush into hundreds of µF would weld contacts and stress capacitors. A mandatory step in every HV power-up.",
+nu:"The resistor absorbs energy roughly equal to the stored capacitor energy at each precharge and must survive repeated attempts after faults. Precharge time and voltage match are monitored before the main contactor closes. Total bus capacitance grows with every HV consumer.",
+opt:[["Relay + wirewound or thick-film resistor","Standard."],["PTC resistor","Self-protecting against repeated precharge."],["Solid-state precharge","Controlled current, no relay wear."]],
+spec:[["Time","~100-500 ms"],["Resistor","~20-100 Ω"]]},
+fuse:{n:"Main HV fuse / pyrofuse",b:"pdu",k:"p",imp:5,
+role:"Interrupts short-circuit currents the contactors cannot break.",
+why:"The last barrier against battery short circuits, which can deliver thousands of amps and start fires.",
+nu:"A classic fuse must clear big faults yet not age under drive-cycle pulses, a tricky coordination. Pyrofuses fire on a crash or BMS signal and cut in milliseconds regardless of current, so they are spreading fast. Selectivity with contactors and branch fuses must be shown.",
+opt:[["HV fuse (Mersen, Eaton, Littelfuse)","Passive, simple; ages under cycling."],["Pyrofuse (Autoliv, Daicel)","Triggered, fast, current-independent; single use."],["Pyro + fuse combination","Covers low and high fault currents."]],
+spec:[["Rating","300-600 A, 1000 V DC"],["Breaking","Up to 20+ kA"]]},
+aux:{n:"Auxiliary branch fuses",b:"pdu",k:"p",imp:3,
+role:"Smaller fuses protecting branches to the DC-DC, OBC, electric compressor and PTC heater.",
+why:"Isolate a fault in one auxiliary consumer so traction stays available.",
+nu:"Branch cable cross-sections follow fuse rating. Integrated designs reduce the number of branches and connectors.",
+opt:[["Cartridge HV fuses","Standard."],["Electronic fuse (eFuse)","Resettable and diagnosable; emerging."]],
+spec:[["Rating","20-60 A"]]},
+shunt:{n:"Shunt current sensor",b:"pdu",k:"p",imp:4,
+role:"A precision manganin resistor in the battery current path; a small module reads the voltage across it.",
+why:"Accurate battery current underpins state-of-charge estimation and overcurrent protection.",
+nu:"The shunt itself is passive, but its measurement module is active (ADC, isolation, CAN), so classification is a judgement call. Shunts are accurate and drift-free compared with Hall sensors, but dissipate heat at high current.",
+opt:[["Shunt module (Isabellenhütte IVT class)","High accuracy, temperature compensated."],["Hall sensor","No insertion loss; weaker at low current."],["Fluxgate","Accurate across range; costly."]],
+spec:[["Value","~25-100 µΩ"],["Accuracy","<0.5%"]]},
+pdubus:{n:"HV distribution busbars",b:"pdu",k:"p",imp:4,
+role:"Copper bars routing battery current through fuse, shunt and contactors to the outputs.",
+why:"They carry full traction current; resistance and joint quality set losses and hot spots.",
+nu:"Insulation, creepage and vibration fixing matter, and bolted joints are torque-controlled. Aluminium saves cost and weight with care at the joints.",
+opt:[["Insulated copper bar","Standard."],["Aluminium","Lighter and cheaper; larger section."],["Flexible laminated links","Absorb tolerance and vibration."]],
+spec:[["Current","300-600 A"]]},
+pductrl:{n:"PDU controller and contactor drivers",b:"ctrl",k:"a",imp:4,
+role:"Drives contactor coils, reads voltages for precharge and weld checks and reports to the BMS.",
+why:"Controls the safety-critical power-up and shutdown sequence.",
+nu:"Coil drivers need independent turn-off paths; high-side plus low-side switching avoids single-point failures. Many architectures put this logic inside the battery BDU and leave the PDU passive.",
+opt:[["Dedicated PDU MCU","Self-contained PDU."],["BMS-controlled, no MCU in PDU","Cheaper, one ECU fewer."],["Smart high-side drivers","Diagnostics and current limiting."]],
+spec:[["Safety","ASIL C/D for disconnect"]]},
+imd:{n:"Insulation monitoring",b:"ctrl",k:"a",imp:4,
+role:"Continuously measures resistance between the HV system and chassis to catch insulation faults.",
+why:"An undetected first fault turns a second into a shock hazard. Monitoring is required by regulation (UN ECE R100, ISO 6469-3).",
+nu:"Vehicle Y-capacitance slows the measurement. Usually one per vehicle in the BMS or PDU, since several IMDs interfere with each other.",
+opt:[["Integrated in BMS / PDU","Common in cars."],["Standalone IMD","Common in commercial and off-highway."]],
+spec:[["Threshold","100 Ω/V DC, 500 Ω/V AC"]]},
+stator:{n:"Stator and windings",b:"motor",k:"e",imp:5,
+role:"Copper windings in a laminated steel stack create the rotating field from the inverter's three-phase current.",
+why:"Defines torque, efficiency and the voltage the inverter must deliver.",
+nu:"Hairpin windings raise slot fill and power density. At 800 V with SiC, fast edges stress winding insulation through partial discharge and voltage reflection, so insulation and dv/dt are designed together. A directly mounted inverter keeps the link short and reflections small.",
+opt:[["Hairpin windings","High fill factor, automated; AC loss at high speed."],["Round-wire distributed","Flexible, lower tooling cost."],["Oil-sprayed end windings","Higher continuous power."]],
+spec:[["Peak power","150-300 kW passenger"]]},
+rotor:{n:"Rotor, magnets and shaft",b:"motor",k:"e",imp:5,
+role:"The rotating part that produces shaft torque using permanent magnets, a field winding or a copper cage.",
+why:"Machine type sets the efficiency map, cost and rare-earth exposure.",
+nu:"PM machines are most efficient but rely on NdFeB; heavy-rare-earth-free grades are a priority. Wound-rotor machines avoid magnets but need excitation. After a fault at high speed a PM machine keeps generating, so the inverter must handle active short circuit.",
+opt:[["PMSM (NdFeB)","Highest efficiency and density."],["EESM (wound rotor)","No magnets; extra exciter electronics."],["Induction machine","Robust, magnet-free; lower part-load efficiency."]],
+spec:[["Speed","Up to 16,000-20,000+ rpm"]]},
+gear:{n:"Reduction gearbox",b:"motor",k:"m",imp:4,
+role:"Single-speed reduction (about 9:1 to 12:1) and differential that turn high motor speed into wheel torque.",
+why:"A source of loss, noise and cost in the e-axle; sets the usable motor speed range.",
+nu:"Gear whine is exposed without engine noise. Integration shares housing and oil with the motor.",
+opt:[["Parallel-axis single speed","Standard."],["Coaxial / planetary","Compact packaging."],["Two-speed","Better efficiency at extremes; complexity."]],
+spec:[["Ratio","~9-12:1"]]},
+direct:{n:"Direct phase connection",b:"motor",k:"p",imp:4,
+role:"Short copper bars link inverter phases straight to the motor windings, replacing three shielded AC cables and two connector sets.",
+why:"The clearest 3-in-1 gain: lower cost, loss, EMI and mass.",
+nu:"Motor heat now flows into the inverter. Housing tolerances need flexible links. Service becomes whole-unit or a careful sub-assembly swap.",
+opt:[["Bolted busbar to terminal block","Serviceable."],["Welded connection","Lowest resistance; not serviceable."]],
+spec:[["Removes","3 AC cables, 2 connector sets"]]},
+oil:{n:"Shared cooling circuit",b:"mech",k:"m",imp:4,
+role:"One coolant path serves inverter and motor (blue), often water-glycol on the inverter plate and oil inside the motor via a heat exchanger.",
+why:"Saves pipes and pumps, but the most temperature-sensitive component now sets inlet temperature for all.",
+nu:"Order matters: coolant usually passes the inverter first, then the motor. Oil cooling of the windings raises continuous power.",
+opt:[["Series water-glycol","Simple."],["Water + oil heat exchanger","Higher motor performance."],["Dielectric immersion of electronics","Emerging."]],
+spec:[["Inverter first","Coldest coolant to silicon"]]},
+sgr:{n:"Shaft grounding ring",b:"motor",k:"p",imp:3,
+role:"Conductive fibres that give shaft voltage a safe path to ground.",
+why:"Fast inverter edges induce shaft voltage that discharges through bearings, pitting them and causing early failure and noise.",
+nu:"SiC makes this worse because of higher dv/dt. Alternatives are insulated or ceramic bearings, or slower edges from the gate driver, which costs efficiency.",
+opt:[["Conductive microfibre ring","Common."],["Ceramic / insulated bearings","Blocks the current path; cost."],["dv/dt or CM filtering at inverter","Tackles the source."]],
+spec:[["Cause","Common-mode voltage × dv/dt"]]},
+dom:{n:"Shared domain controller",b:"ctrl",k:"a",imp:5,
+role:"One control board, with one or two high-end MCUs, runs inverter, DC-DC, OBC and PDU sequencing; sometimes VCU and BMS functions move in too.",
+why:"Removes several ECUs, connectors and CAN nodes, a major X-in-1 cost lever, but concentrates risk: one board failure can disable several functions.",
+nu:"The safety argument shifts to freedom from interference between functions of different ASIL on shared hardware (ISO 26262 partitioning, hypervisors). Software integration across teams is often the real bottleneck. A two-MCU split (traction vs energy) keeps safety cases separable.",
+opt:[["Single multicore MCU","Lowest cost; heavy software partitioning."],["Two MCUs (traction / energy)","Cleaner safety split; more parts."],["Central computer + local real-time I/O","SDV direction; fast loops stay local."]],
+spec:[["Functions merged","3-8"]]},
+pfc:{n:"PFC stage switches",b:"obc",k:"a",imp:4,
+role:"Front end of the on-board charger: rectifies grid AC and shapes input current into a sine in phase with the voltage.",
+why:"Required for grid compliance (power factor, harmonics) and a large share of charger losses.",
+nu:"Totem-pole PFC with SiC or GaN is now preferred; three-phase units use Vienna or active two-level rectifiers. Bidirectional versions enable vehicle-to-grid and vehicle-to-load.",
+opt:[["Totem-pole PFC (SiC/GaN)","Bridgeless, high efficiency."],["Boost PFC + diode bridge","Simple, lower efficiency."],["Vienna rectifier (3-phase)","Robust; unidirectional."]],
+spec:[["Power","11 or 22 kW (3-phase)"]]},
+lpfc:{n:"PFC inductors",b:"obc",k:"p",imp:3,
+role:"Store and release energy each switching cycle so the PFC can shape input current.",
+why:"Large, heavy and lossy; a main driver of charger size.",
+nu:"Faster GaN/SiC switching shrinks them. Core material trades cost, loss and saturation.",
+opt:[["Powder core (Sendust, High Flux)","Soft saturation."],["Gapped ferrite","Low loss at high frequency."],["Coupled inductors","Smaller interleaved designs."]],
+spec:[["Count","1 per phase leg"]]},
+bulk:{n:"OBC bulk capacitors",b:"obc",k:"p",imp:4,
+role:"Store energy between PFC and DC-DC, buffering the grid's 100/120 Hz power pulsation in single-phase charging.",
+why:"Among the bulkiest charger parts and a lifetime limiter.",
+nu:"Unlike the inverter DC-link, electrolytics are normal here because low-frequency energy storage needs capacitance density. Three-phase charging needs less storage because power flow is nearly constant; active power decoupling can shrink it further.",
+opt:[["Aluminium electrolytic","Highest energy density; temperature-limited life."],["Film","Long life, bulkier per joule."],["Active power decoupling","Small caps plus an extra switching stage."]],
+spec:[["Capacitance","~500-2000 µF"]]},
+sharedbus:{n:"Shared HV backbone",b:"pwr",k:"p",imp:4,
+role:"One laminated busbar distributes battery power inside the unit to inverter, DC-DC and OBC, replacing HV cables and connector pairs.",
+why:"Removing HV harnesses and connectors is the most tangible X-in-1 saving and helps EMC.",
+nu:"Noise from one converter now couples straight into the others, so filtering moves inside. DC-link capacitance and precharge energy must be managed as one system.",
+opt:[["Laminated busbar","Low inductance."],["Overmoulded busbar frame","Robust; can integrate sensors."]],
+spec:[["Replaces","2-4 HV cable sets"]]}
+};
+
+/* ---------- Deep-dive components ---------- */
+Object.assign(C,{
+die:{n:"Power semiconductor dies",b:"pwr",k:"a",imp:5,
+role:"The actual switching chips inside the module. Each switch position uses several dies in parallel (two per position in this model), soldered or sintered onto the substrate; the top side carries the gate pad (gold) and the source or emitter contact.",
+why:"Die area is the biggest cost lever in the inverter: more parallel dies cut conduction loss and spread heat, but add cost and capacitance.",
+nu:"Paralleled dies must share current statically (on-resistance spread) and dynamically (equal gate and power-loop impedance), or one die runs hotter and ages first. SiC on-resistance rises with temperature, which helps self-balancing. A SiC MOSFET's body diode conducts during dead time; an IGBT needs a separate freewheeling diode die.",
+dec:"How much die area per switch, sized from peak current, overload duration and cooling. Fewer dies cut cost; more dies cut losses and junction temperature and extend lifetime.",
+cir:"Each half-bridge leg has a high-side switch between DC+ and the phase node and a low-side switch between the phase node and DC-.",
+opt:[["SiC MOSFET dies","Unipolar and fast, low part-load loss; body diode freewheels."],["Si IGBT + freewheeling diode","Cheaper per amp; needs a diode die per switch."],["Hybrid (Si IGBT + SiC diode)","Cuts reverse-recovery loss at moderate cost."]],
+spec:[["Die size","~10-30 mm² (SiC)"],["Per switch","2-8 dies in parallel"]],con:["bond","dbc","gpins","desat"]},
+bond:{n:"Bond wires and clips",b:"pwr",k:"p",imp:4,
+role:"Thin aluminium or copper wires (or copper clips) connect the top of each die to the substrate traces.",
+why:"The classic wear-out point: every power cycle heats and cools the wires, and mismatched expansion eventually lifts or cracks them. They also add stray inductance and resistance.",
+nu:"Lifetime models count junction temperature swings from the drive cycle. Copper wires, clips and silver-sintered die attach multiply power-cycling life. High-side wires land on the phase trace; low-side wires return to the DC- strip, so the two form the commutation loop inside the module.",
+dec:"Interconnect technology versus cost: aluminium wire is cheap; copper wire, clips or sintered top-side contacts raise lifetime and current density.",
+cir:"Part of each switch's power path (drain to source) and of the module's internal commutation loop.",
+opt:[["Aluminium wire","Cheap, mature; limited power cycling."],["Copper wire / ribbon","Higher current and life; needs harder die metallisation."],["Copper clip","Low inductance, high current; common in moulded modules."],["Copper buffer plate","Copper buffer on the die enabling copper wires and longer life."]],
+spec:[["Wire","300-500 µm Al or Cu"]],con:["die","dbc"]},
+dbc:{n:"Ceramic substrate (DBC / AMB)",b:"pwr",k:"p",imp:4,
+role:"A ceramic tile with copper bonded on both sides. The top copper is patterned into the DC+, phase and DC- traces; the ceramic insulates the HV circuit from the grounded baseplate; heat flows down through it.",
+why:"It is at once the electrical insulation and the main thermal path, so the ceramic sets both isolation and thermal resistance.",
+nu:"Thinner or more conductive ceramics lower thermal resistance but crack more easily under cycling. Si3N4 AMB is standard for SiC because it survives cycling far better than alumina. The substrate's capacitance to the baseplate is a common-mode current path into the cold plate.",
+dec:"Ceramic material and thickness: Al2O3 is cheapest, AlN conducts heat best but is brittle, Si3N4 balances strength and conductivity at a premium.",
+cir:"Carries each half-bridge: DC+ trace under the high-side dies, phase trace under the low-side dies, DC- return strip along the edge.",
+opt:[["Al2O3 DBC","Low cost, moderate conductivity."],["AlN DBC","High conductivity; brittle."],["Si3N4 AMB","Robust under cycling; standard for SiC traction."]],
+spec:[["Ceramic","0.25-0.63 mm"],["Isolation","2.5-4 kV class"]],con:["die","bond","pinfin"]},
+pinfin:{n:"Pin-fin baseplate",b:"mech",k:"m",imp:4,
+role:"The module's copper baseplate with pins on its underside that sit directly in the coolant (the blue window in the cold plate).",
+why:"Removes the thermal paste layer, usually the worst part of the thermal path, so the same silicon carries more current.",
+nu:"Pin shape and density trade heat transfer against pressure drop. Flow must reach all three phases evenly or one leg runs hotter. The module-to-cooler seal becomes a leak-tightness topic.",
+dec:"Direct versus indirect cooling and pin geometry, balanced against pump pressure available at vehicle level.",
+cir:"Thermal path only; isolated from the circuit by the ceramic.",
+opt:[["Round pin-fins","Standard."],["Elliptic or wavy fins","Lower pressure drop."],["Flat baseplate + TIM","Cheaper, higher thermal resistance."]],
+spec:[["Rth j-fluid","~0.1-0.2 K/W per switch"]],con:["dbc","cold"]},
+snub:{n:"Snubber / HF decoupling capacitors",b:"pwr",k:"p",imp:4,
+role:"Small ceramic capacitors bridging the DC+ and DC- terminals right at the module, giving switching current the shortest possible loop.",
+why:"They shrink the effective commutation loop, cutting overshoot and ringing so SiC can switch fast within its voltage rating and pass EMC.",
+nu:"Placement is everything: a few extra millimetres undo the benefit. They see high dv/dt and temperature, so robust parts are needed. Too much capacitance can resonate with busbar inductance.",
+dec:"Whether to add local snubbers and how much capacitance, trading overshoot reduction against cost, resonance risk and assembly.",
+cir:"In parallel with the DC-link, directly across DC+ and DC- at the module terminals.",
+opt:[["MLCC array (C0G / X7R)","Lowest ESL, compact."],["Small film snubber","Self-healing; larger."],["CeraLink-type ceramic","High temperature, low ESL."]],
+spec:[["Value","~50 nF to a few µF"]],con:["bus","dcl","die"]},
+gpins:{n:"Signal pins and Kelvin source",b:"pwr",k:"p",imp:4,
+role:"Press-fit pins (gold) from each switch up to the gate driver board: gate and Kelvin source per switch, plus NTC and sense pins.",
+why:"The Kelvin source pin separates the gate return from the high-current source path, so the large di/dt in the power path does not fight the gate voltage.",
+nu:"Without a Kelvin connection, common source inductance creates negative feedback that slows switching and raises losses, which matters a lot for SiC. Press-fit avoids solder heat and resists vibration.",
+dec:"Pin assignment and Kelvin connection come with the module choice, which is why the gate driver board layout is tied to one module family.",
+cir:"Bridge the gate driver board and each switch: gate (G) and Kelvin source (KS).",
+opt:[["Press-fit pins","Standard for traction modules."],["Solder pins","Cheaper; process heat."]],
+spec:[["Per switch","G + KS (+ sense)"]],con:["gclamp","gd","die"]},
+gclamp:{n:"Gate protection (Rgs + clamp)",b:"gd",k:"p",imp:4,
+role:"A gate-source pull-down resistor (around 10 kΩ) and a bidirectional TVS clamp right at each switch's gate pins.",
+why:"The pull-down keeps the switch off if the driver is unpowered; the clamp stops gate spikes from damaging the gate oxide.",
+nu:"SiC gate oxide tolerates only a few volts above its recommended drive level. Clamps must sit at the pins to act on fast edges. Bidirectional parts cover positive and negative spikes.",
+dec:"Clamp voltage just above the drive rails; pull-down low enough to hold the switch off, high enough not to load the driver.",
+cir:"Between gate and Kelvin source of each switch, after the gate resistors.",
+opt:[["Bidirectional TVS","Clamps both polarities."],["Zener pair","Cheap, slower."],["Driver-side monitoring","Some drivers clamp internally."]],
+spec:[["Rgs","~10 kΩ"],["Clamp","~+22 / -8 V (SiC typ.)"]],con:["rg","gpins"]},
+gdcap:{n:"Driver supply capacitors (VCC2 / VEE2)",b:"gd",k:"p",imp:3,
+role:"Ceramic capacitors right at each driver's floating positive and negative supply pins.",
+why:"They deliver the 10-20 A peak gate current on every edge; the isolated supply alone cannot respond that fast.",
+nu:"Undersized caps let the rail droop, slowing turn-on or weakening the negative off-bias. Check capacitance at actual DC bias.",
+dec:"Size to total gate charge (Qg × dies in parallel) for small droop; place with the shortest loop to the driver output pins.",
+cir:"Between VCC2 / VEE2 and the driver's floating ground, which is the switch's Kelvin source.",
+opt:[["X7R MLCC","Standard."],["Mixed values in parallel","Wideband decoupling."]],
+spec:[["Typical","1-10 µF per rail"]],con:["gd","isops"]},
+b2b:{n:"Board-to-board connector",b:"gd",k:"p",imp:3,
+role:"Carries PWM, enable, fault, SPI and LV supply between control board and gate driver board, sitting on the LV strip between the two isolation slots.",
+why:"Every PWM edge and fault signal passes through it; a weak ground scheme here couples switching noise straight into the control board.",
+nu:"Ground pins are interleaved with fast signals to keep return paths short. Floating connectors or flex absorb stacking tolerance. It stays entirely on the LV side of the barrier.",
+dec:"Rigid stacking connector versus flex cable; pin count and ground-to-signal ratio.",
+cir:"MCU PWM and fault lines to the LV input side of each gate driver.",
+opt:[["Stacking connector","Compact, robust."],["Flex or ribbon cable","Absorbs tolerance."],["Single merged board","No connector; more noise work."]],
+spec:[["Signals","~20-40 pins"]],con:["mcu","gd"]},
+infilt:{n:"Input protection and filter",b:"ctrl",k:"p",imp:3,
+role:"Where 12 V enters: reverse-polarity protection, a pi filter (capacitors and inductor) and bulk capacitance ahead of the PMIC.",
+why:"Keeps the board alive through jump starts, reversed batteries and noisy supplies, and stops the board's own switching noise leaking out.",
+nu:"A series diode is cheap but loses voltage at cold crank, so ideal-diode MOSFET controllers are common. The filter also decides conducted emissions on the 12 V line.",
+dec:"Diode versus ideal-diode MOSFET; filter corner frequency against inrush and size.",
+cir:"LV connector, TVS, reverse-polarity element and filter, then the PMIC input.",
+opt:[["Series diode","Simple, lossy."],["Ideal-diode MOSFET controller","Low drop."],["Pi filter (C-L-C)","Standard conducted-EMI filter."]],
+spec:[["Survives","Reverse battery, load dump"]],con:["lvcon","tvs","pmic"]},
+buckL:{n:"Buck regulator inductor and output caps",b:"ctrl",k:"p",imp:3,
+role:"Energy-storage inductor and output capacitors of the PMIC's switching regulator that steps 12 V down to the first board rail.",
+why:"Efficient conversion keeps the board cool; a linear drop from 12 V would waste most of the power as heat.",
+nu:"Switching frequency is often set above the AM band (2 MHz class) to avoid radio interference. Shielded inductors and a tight hot loop are essential for EMC.",
+dec:"Switching frequency: higher shrinks the inductor and avoids the AM band; lower improves efficiency.",
+cir:"PMIC switch node to the pre-regulated rail feeding the LDOs.",
+opt:[["Shielded moulded inductor","Low radiation."],["Unshielded drum core","Cheaper; EMC risk."]],
+spec:[["Frequency","~400 kHz or 2 MHz+"]],con:["pmic","mcu"]},
+canf:{n:"CAN choke and split termination",b:"ctrl",k:"p",imp:2,
+role:"A common-mode choke plus split termination resistors with a centre capacitor on the CAN lines.",
+why:"A standard fix for bus emissions and immunity.",
+nu:"Only the two bus-end nodes terminate (2 × 60 Ω). A poorly chosen choke can distort fast CAN FD edges.",
+dec:"Whether this node terminates the bus; choke compatible with CAN FD timing.",
+cir:"Between the CAN transceiver and the LV connector.",
+opt:[["Split termination + choke","Best EMC."],["No termination","Mid-bus node."]],
+spec:[["Termination","2 × 60 Ω + 4.7 nF"]],con:["can","lvcon"]},
+resamp:{n:"Resolver excitation amplifier",b:"ctrl",k:"a",imp:3,
+role:"Op-amp or push-pull stage that drives the sine excitation into the resolver primary.",
+why:"The resolver needs tens of milliamps at several volts; the MCU or RDC cannot supply that.",
+nu:"Must survive shorts because the cable runs to the motor. Amplitude and frequency affect angle accuracy and phase compensation.",
+dec:"Amplifier type and protection versus cost; differential drive for noise immunity on long cables.",
+cir:"MCU or RDC excitation output, amplifier, resolver primary winding.",
+opt:[["Push-pull transistor stage","Cheap, robust."],["Power op-amp","Simple, protected."],["Integrated in RDC","Fewer parts."]],
+spec:[["Drive","~10 kHz, ~4-7 V rms"]],con:["resolver","mcu"]},
+rcfilt:{n:"Anti-alias RC filters",b:"ctrl",k:"p",imp:3,
+role:"Small resistor-capacitor networks in front of each ADC input.",
+why:"They remove noise above half the sample rate so it does not fold back as false low-frequency signals into the current loop.",
+nu:"Every filter adds delay to the current measurement, limiting current-loop bandwidth. C0G capacitors give stable, low-distortion filtering.",
+dec:"Corner frequency: lower rejects more noise but adds phase lag to the control loop.",
+cir:"Between sensor or amplifier output and the MCU ADC pin.",
+opt:[["Single-pole RC","Standard."],["Active filter","Sharper roll-off."],["Sigma-delta + digital filter","Filter moves into the MCU."]],
+spec:[["Corner","~10-100 kHz"]],con:["sense","mcu"]},
+sdm:{n:"Isolated voltage sensing (sigma-delta)",b:"ctrl",k:"a",imp:4,
+role:"An isolated modulator on the slot that measures the scaled-down DC-link voltage on the HV side and sends it across the barrier.",
+why:"DC-link voltage feeds the control maths (voltage-to-duty scaling) and over- and undervoltage protection.",
+nu:"Its input comes from the HV divider string. Fast, accurate response matters for overvoltage protection during regenerative braking. Needs its own isolated supply on the HV side.",
+dec:"Isolated amplifier (analogue out) versus sigma-delta modulator (bitstream into MCU filters).",
+cir:"HV divider, modulator across the barrier, then the MCU.",
+opt:[["Isolated sigma-delta (AMC1306 class)","Noise immune, digital."],["Isolated amplifier (AMC1311 class)","Analogue to ADC."]],
+spec:[["Isolation","Reinforced"]],con:["hvdiv","mcu","iso"]},
+hvdiv:{n:"HV divider string",b:"ctrl",k:"p",imp:3,
+role:"A chain of high-value resistors (blue) that scales the 400-800 V DC-link down to a few volts for measurement.",
+why:"A wrong DC-link reading misleads control and overvoltage protection.",
+nu:"Several resistors in series share voltage and keep each within rating and creepage. Drift over life becomes measurement error; the string is also a tiny permanent discharge path.",
+dec:"Total resistance: higher reduces standby drain and heat, lower improves noise immunity.",
+cir:"Across DC+ and DC-, tapped into the isolated voltage sensor.",
+opt:[["Series HV thick-film chips","Standard."],["Thin-film network","Better matching and drift."]],
+spec:[["Total","Several MΩ"]],con:["dcl","sdm"]},
+mem:{n:"External memory (flash / EEPROM)",b:"ctrl",k:"a",imp:2,
+role:"Stores calibration data, fault logs and sometimes a second software image for safe OTA updates.",
+why:"Sensor and resolver offsets must survive power cycles; A/B images allow rollback after a failed update.",
+nu:"Many MCUs now have enough internal flash with EEPROM emulation, making it optional. Endurance and high-temperature retention drive selection.",
+dec:"Internal flash only, or external memory for larger images and logs.",
+cir:"SPI or QSPI bus to the MCU.",
+opt:[["MCU internal flash","Fewest parts."],["SPI NOR flash","A/B images."],["EEPROM","Small, high-endurance data."]],
+spec:[["Interface","SPI / QSPI"]],con:["mcu"]},
+dbg:{n:"Debug and programming pads",b:"ctrl",k:"p",imp:2,
+role:"Test pads (gold) for JTAG/DAP programming and debugging, used in development and end-of-line flashing.",
+why:"Essential in development and production; a security risk in the field if left open.",
+nu:"Series units lock debug access (passwords, secure debug) to meet cybersecurity rules; often only pads for pogo pins remain.",
+dec:"Connector versus pads; how debug access is locked.",
+cir:"Directly to the MCU debug pins.",
+opt:[["Pogo-pin pads","No connector cost."],["Header","Development boards."]],
+spec:[["Protocol","JTAG / DAP"]],con:["mcu"]},
+hvil:{n:"HVIL monitoring circuit",b:"ctrl",k:"a",imp:3,
+role:"Drives a small current around the interlock loop through every HV connector and cover switch and detects an open loop.",
+why:"Unplugging an HV connector or opening a cover must shut HV down before contact is possible.",
+nu:"PWM signalling also detects shorts to battery or ground. The loop often passes several ECUs in series.",
+dec:"DC versus PWM signalling, and which ECU owns the loop.",
+cir:"LV connector HVIL pins, through the HV connector interlock, back to this circuit.",
+opt:[["DC current loop","Simple."],["PWM loop","Detects more faults."]],
+spec:[["Current","~10-20 mA"]],con:["lvcon","hvcon","mcu"]}
+});
+
+/* design decisions, circuit position and connections for existing parts */
+const DX={
+mcu:{dec:"MCU family (software lock-in for years), core count and ASIL level, and whether its timers and ADCs support the target switching frequency.",cir:"Centre of the LV side: reads ADCs and rotor angle, writes six PWMs through the isolators to the gate drivers, talks CAN.",con:["pmic","xtal","sense","resolver","iso","can","mem","dbg","b2b"]},
+pmic:{dec:"Which safety companion to pair with the MCU, and whether its fail-safe output acts directly on PWM enable.",cir:"Input filter, then PMIC, then 5 V, 3.3 V and core rails to every LV chip.",con:["infilt","buckL","mcu","isops"]},
+iso:{dec:"Isolation inside the gate driver versus separate isolators; capacitive versus magnetic; reinforced rating.",cir:"Straddles the board slot: MCU side on the LV half, HV-referenced circuits on the other.",con:["mcu","gd","sdm"]},
+gd:{dec:"Drive voltages, peak current, short-circuit detection method and how much is SPI-configurable; one driver per switch.",cir:"Input side: PWM from the MCU (LV). Output side: floating at the switch's Kelvin source, driving the gate through the gate resistors.",con:["iso","isops","rg","desat","gclamp","gdcap","gpins","b2b"]},
+isops:{dec:"One supply per switch versus shared multi-winding; transformer inter-winding capacitance for EMC.",cir:"LV supply in, transformer across the barrier, rectified ± rails out to each driver's VCC2 / VEE2.",con:["gd","gdcap","pmic"]},
+rg:{dec:"Rg,on and Rg,off values: lower means faster, lower switching loss but more overshoot, ringing and EMI. Tuned on real hardware at worst-case current and temperature.",cir:"Driver OUTH through a steering diode and Rg,on to the gate; gate through Rg,off back to OUTL.",con:["gd","gclamp","gpins"]},
+desat:{dec:"Threshold and blanking time, set inside the switch's short-circuit withstand time.",cir:"Driver DESAT pin, resistor and blanking capacitor, HV diode to the switch drain.",con:["gd","die"]},
+pm:{dec:"Semiconductor (IGBT vs SiC), voltage class, die area, package and cooling concept. This one choice drives most of the inverter's cost and efficiency.",cir:"Three half-bridge legs between DC+ and DC-, each with a phase output.",con:["die","bond","dbc","pinfin","bus","phase","gpins"]},
+dcl:{dec:"Capacitance and ripple-current rating from worst-case operating points, plus ESL and hot-spot temperature; usually sized by ripple current and heat rather than capacitance.",cir:"Across DC+ and DC- between the HV input and the module.",con:["bus","emi","snub","hvdiv","dis"]},
+bus:{dec:"Plate overlap, insulation thickness and connection points, minimising loop inductance within partial-discharge and creepage limits.",cir:"DC+ and DC- from DC-link to module terminals; part of the commutation loop.",con:["dcl","snub","pm"]},
+cs:{dec:"Sensor technology, two or three sensors, and placement on the phase bars.",cir:"Around each phase conductor between module and motor; outputs go to the LV current-sense front end.",con:["phase","sense","mcu"]},
+emi:{dec:"Choke inductance and Y-capacitance within the vehicle's Y-cap energy budget, set by CISPR 25 results.",cir:"Between the HV input connector and the DC-link.",con:["hvcon","dcl"]},
+sense:{dec:"Gain, offset accuracy and bandwidth versus noise; synchronous sampling with PWM.",cir:"Current sensor outputs through RC filters into the MCU ADC.",con:["cs","rcfilt","mcu"]},
+resolver:{dec:"Resolver versus inductive sensor; hardware RDC versus software demodulation in the MCU.",cir:"Amplifier drives the resolver primary; sine and cosine windings return to the RDC or MCU.",con:["resamp","mcu"]},
+dis:{dec:"Switched resistor versus discharge through motor windings; resistor energy rating.",cir:"Switch and power resistor across the DC-link.",con:["dcl"]},
+xtal:{cir:"Crystal across the MCU oscillator pins with two load capacitors to ground.",con:["mcu"]},
+lvcon:{con:["infilt","can","hvil","resolver"]},
+cold:{con:["pinfin","pm"]},
+pcb_gd:{dec:"Slot layout and driver placement: a low-voltage strip down the middle with drivers straddling it, phase-to-phase slots for HV clearance, and each driver as close to its module pins as possible.",cir:"Between the control board (via the board-to-board connector) and the module's press-fit pins.",con:["b2b","gd","gpins"]},
+pcb_ctrl:{dec:"Zoning: supply, MCU, comms, position and sensing zones kept apart, isolation slot and HV measurement on one edge, ground planes following the zones.",con:["lvcon","mcu","iso"]}
+};
+Object.entries(DX).forEach(([k,v])=>Object.assign(C[k],v));
+C.pcb_gd.nu+=" In the deep-dive model, two long slots frame the LV strip and short slots separate the phases.";
+
+/* parts that stand in for finer parts in simpler models */
+const ALIAS={die:"pm",bond:"pm",dbc:"pm",gpins:"pm",pinfin:"cold",snub:"dcl",gclamp:"rg",gdcap:"gd",b2b:"pcb_gd",infilt:"tvs",buckL:"pmic",canf:"can",resamp:"resolver",rcfilt:"sense",sdm:"sense",hvdiv:"res",mem:"mcu",dbg:"mcu",hvil:"lvcon"};
+
+/* ---------- Circuit paths ---------- */
+const PATHS={
+comm:{n:"Commutation loop",d:"The loop the switching current takes every few microseconds. Its inductance sets voltage overshoot and EMI, which is why every part on it is packed tightly and stacked flat.",
+steps:[["dcl","Supplies the pulse current: the DC-link is the local energy reservoir, so the battery cable never sees the fast edges."],["bus","DC+ plate carries current to the module; the DC- plate returns it directly underneath so the magnetic fields cancel."],["snub","Local capacitors at the terminals shortcut the loop even further."],["die","High-side switch turns off; current commutates to the low-side switch or its diode within tens of nanoseconds."],["bond","Bond wires and substrate traces add the last few nanohenries inside the module."],["phase","Motor current keeps flowing out of the phase node; only the loop between DC+ and DC- changes."]],
+note:"Overshoot ≈ loop inductance × di/dt. At 10 nH and 5 A/ns that is 50 V on top of an 800 V bus, which eats into a 1200 V device's margin."},
+gate:{n:"Gate drive loop",d:"From a timer edge in the MCU to charge on the switch's gate. This short loop decides switching speed, losses and false turn-on risk.",
+steps:[["mcu","A timer sets the PWM edge and inserts dead time so the high and low side are never on together."],["b2b","PWM leaves the control board on the LV side."],["iso","The signal crosses the isolation barrier, here inside each driver."],["gd","The driver output stage sources or sinks 10-20 A peak."],["gdcap","Local capacitors supply that peak current."],["rg","Rg,on or Rg,off sets how fast the gate charges."],["gclamp","Pull-down and clamp protect the gate oxide."],["gpins","Gate and Kelvin source pins close the loop back to the driver ground."],["die","Gate charge flows and the switch turns on or off."]],
+note:"During a fast edge on the other switch of the leg, Miller capacitance pushes current into the gate. A negative off-voltage, low Rg,off or an active Miller clamp keeps it from turning on by itself."},
+foc:{n:"Motor control loop (FOC)",d:"The closed loop that turns a torque request into phase currents, repeated every PWM period.",
+steps:[["cs","Measure two or three phase currents."],["rcfilt","Filter noise before sampling."],["sense","Condition and sample exactly at the PWM centre."],["resolver","Measure the rotor angle."],["mcu","Transform currents into the rotor frame (d and q), run PI controllers on torque and flux current, compute new duty cycles; typically every 50-125 µs."],["gd","Duty cycles leave as PWM through the gate drivers."],["pm","The bridge applies phase voltages, the current responds, and the loop repeats."]],
+note:"Each delay in this chain (filters, sampling, computation, PWM update) eats phase margin, which is why sampling, filter corners and loop gains are designed together."},
+prot:{n:"Protection and safe state",d:"What happens when something goes wrong, from nanoseconds to seconds.",
+steps:[["desat","Detects a short circuit within about a microsecond."],["gd","The driver soft-turns-off the switch to limit overshoot and raises a fault."],["iso","The fault crosses back to the LV side."],["mcu","The MCU chooses the safe state: all switches open (freewheel) or active short circuit, depending on speed."],["pmic","An independent watchdog can force the safe state if the MCU itself has failed."],["dis","At shutdown the DC-link is discharged below a safe voltage."]],
+note:"At high speed a permanent-magnet motor's back-EMF can exceed battery voltage, so opening all switches would drive uncontrolled current into the battery. Active short circuit (all low sides on) is used instead."},
+supply:{n:"Supply tree",d:"How 12 V from the vehicle becomes every rail on the boards, including the floating gate supplies.",
+steps:[["lvcon","12 V enters with ignition or wake."],["tvs","Transients are clamped."],["infilt","Reverse-polarity protection and EMI filter."],["pmic","Generates and supervises 5 V, 3.3 V and core rails."],["buckL","Switching-regulator energy storage."],["mcu","Core and I/O rails, monitored for under- and overvoltage."],["isops","Isolated supplies generate floating ± rails for each gate driver."],["gdcap","Local reservoir at every driver."]],
+note:"Losing the 12 V supply while driving must still lead to a defined state. Some designs add a backup supply from the HV DC-link for exactly that case."},
+iso:{n:"Isolation barrier crossings",d:"Everything that crosses between the 12 V chassis world and the HV world. Each crossing must be rated for reinforced isolation over the vehicle life.",
+steps:[["pcb_ctrl","The slot in the board marks the barrier and creates creepage distance."],["iso","Digital signals: PWM, faults, SPI."],["gd","Gate drivers carry their own internal barrier."],["isops","Power for the HV side crosses through small transformers."],["sdm","DC-link voltage measurement."],["cs","Current sensors isolate magnetically."],["dbc","Inside the module, the ceramic isolates the circuit from the grounded cold plate."]],
+note:"Isolation is checked by hi-pot testing at end of line and degrades with partial discharge, humidity and contamination, which is why 800 V designs need more distance and better materials."},
+seq:{n:"Power-up sequence",d:"How the PDU brings the HV bus up safely.",
+steps:[["pductrl","Receives the close request and checks contactor states."],["imd","Insulation resistance must be OK."],["ct","Close the negative main contactor first; no current flows yet."],["pre","Close the precharge relay: current flows through the resistor and charges every DC-link on the bus."],["pductrl","Wait until bus voltage is within a few percent of pack voltage."],["ct","Close the positive main contactor; the resistor is now bypassed."],["pre","Open the precharge relay."],["fuse","The fuse stands by for any short circuit the contactors cannot break."]],
+note:"Shutdown runs in reverse: inverter current to zero, open contactors, then discharge. Opening a contactor under high current wears it fast."},
+dcpow:{n:"Power conversion path",d:"From the HV battery to the 12 V terminal.",
+steps:[["hvcon","HV input."],["emi","Filter keeps switching noise off the HV bus."],["cin","Input capacitors buffer ripple."],["pri","Full bridge makes a 100-500 kHz square wave."],["lres","Resonant tank shapes the current so switches turn on at zero voltage."],["xfmr","Transformer steps the voltage down and isolates."],["sr","Synchronous rectifiers turn AC back into DC."],["lout","Output filter smooths ripple."],["lvstud","Out to the 12 V battery."]],
+note:"Higher frequency shrinks the transformer and filter but raises switching and core losses; the resonant tank is what makes high frequency affordable."},
+shared:{n:"What X-in-1 shares",d:"The parts that exist once instead of three or four times.",
+steps:[["housing","One housing and seal."],["cold","One cold plate and coolant connection."],["hvcon","One HV input connector."],["emi","One HV EMI filter."],["sharedbus","Internal busbar instead of HV cables."],["ct","One set of contactors and fuses."],["dom","One controller instead of several ECUs."]],
+note:"Every item here is a cost saving and also a common-cause failure point that the safety analysis must cover."}
+};
+const INVP=["comm","gate","foc","prot","supply","iso"];
+
+
+/* ---------- 3D helpers ---------- */
+const CO={pcb:0x1f5e3b,pcb2:0x2a6b45,chip:0x1c1c1e,pin:0xc5c9cd,cu:0xc07a45,alu:0xb5bcc3,alu2:0x8f979f,cap:0x3a3d41,capy:0xe0b43a,ferr:0x3b3d40,hv:0xf07f13,mlcc:0xc9a877,beige:0xd8c8a0,blue:0x2f6db5,white:0xeeeeee,res:0x2a2a2a,gold:0xc9a24e,ins:0xe58a2c,dark:0x222426,steel:0x8b9299};
+let root=null,parts=[],tags=[],seed=1;
+const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+let THREEok=typeof THREE!=="undefined";
+function mesh(g,col,x,y,z,o){o=o||{};const op=o.op??1;const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,metalness:o.m??.15,roughness:o.r??.6,transparent:op<1,opacity:op,side:o.ds?THREE.DoubleSide:THREE.FrontSide}));m.position.set(x,y,z);m.userData.c=col;m.userData.op=op;return m}
+const B=(w,h,d,x,y,z,col,o)=>mesh(new THREE.BoxGeometry(w,h,d),col,x,y+h/2,z,o);
+function Cy(r,h,x,y,z,col,ax,o){o=o||{};const m=mesh(new THREE.CylinderGeometry(r,r,h,o.seg||24,1,!!o.open,o.ts||0,o.tl||Math.PI*2),col,x,y,z,o);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;return m}
+function To(R0,r,x,y,z,col,ax,o){const m=mesh(new THREE.TorusGeometry(R0,r,12,36),col,x,y,z,o);if(ax==="y")m.rotation.x=Math.PI/2;if(ax==="x")m.rotation.y=Math.PI/2;return m}
+function P(id,L,...ms){let g=parts.find(p=>p.userData.id===id&&p.userData.L===L);if(!g){g=new THREE.Group();g.userData={id,L};root.add(g);parts.push(g)}ms.flat().forEach(m=>g.add(m));return g}
+function T(text,x,y,z,L){tags.push({text,x,y,z,L})}
+function tray(w,d,h,L){P("housing",L||0,B(w,.6,d,0,0,0,CO.alu2),B(w,h,.5,0,.6,-d/2+.25,CO.alu,{op:.22}),B(w,h,.5,0,.6,d/2-.25,CO.alu,{op:.22}),B(.5,h,d,-w/2+.25,.6,0,CO.alu,{op:.22}),B(.5,h,d,w/2-.25,.6,0,CO.alu,{op:.22}))}
+function eCore(x,y,z,s){const w=2.4*s,d=1.8*s,F=CO.ferr;return [B(w,.5*s,d,x,y,z,F),B(.45*s,1.2*s,d,x-w/2+.225*s,y+.5*s,z,F),B(.45*s,1.2*s,d,x+w/2-.225*s,y+.5*s,z,F),Cy(.68*s,1.15*s,x,y+1.1*s,z,CO.cu,"y",{m:.5,r:.4}),B(w,.5*s,d,x,y+1.7*s,z,F)]}
+function filmCap(w,h,d,x,y,z){return [B(w,h,d,x,y,z,CO.cap),B(w+.02,.12,d+.02,x,y+h-.6,z,CO.capy)]}
+function ctrlBoard(o){const {w,d,x=0,y,z=0,L=5,main="mcu",two=false,resolver=false,hv=[]}=o,t=y+.2;
+ P("pcb_ctrl",L,B(w,.2,d,x,y,z,CO.pcb));
+ const sx=x+w*.22;P("pcb_ctrl",L,B(.45,.22,d*.84,sx,y,z,0x0b0b0b));
+ const ni=Math.max(3,Math.round(d/4));for(let i=0;i<ni;i++)P("iso",L,B(1,.3,.8,sx,t,z-d*.36+i*(d*.72/(ni-1)),CO.chip));
+ const mx=x-w*.08,mz=z-d*.05,s=Math.min(3.6,d*.22);
+ P(main,L,B(s+.9,.08,s+.9,mx,t,mz,CO.pin,{m:.7,r:.3}),B(s,.36,s,mx,t+.06,mz,CO.chip));
+ if(two){const s2=s*.72,mz2=z+d*.3;P(main,L,B(s2+.7,.08,s2+.7,mx,t,mz2,CO.pin,{m:.7,r:.3}),B(s2,.36,s2,mx,t+.06,mz2,CO.chip))}
+ P("xtal",L,B(.9,.3,.5,mx+s*.5+.9,t,mz-s*.5-.4,0xd8dde2,{m:.7,r:.3}));
+ const px=x-w*.3,pz=z-d*.26;P("pmic",L,B(1.8,.3,1.8,px,t,pz,CO.chip),B(1.1,.8,1.1,px+1.8,t,pz,0x55595e),B(1.1,.8,1.1,px+1.8,t,pz+1.4,0x55595e));
+ const cx=x-w*.34,cz=z+d*.22;P("can",L,B(1,.3,.9,cx,t,cz,CO.chip),B(1,.3,.9,cx,t,cz+1.4,CO.chip),B(.8,.5,.7,cx+1.4,t,cz,0x2a2a2a));
+ if(resolver){const rx=x-w*.14,rz=z+d*.33;P("resolver",L,B(1.5,.3,1.5,rx,t,rz,CO.chip),B(.8,.7,.8,rx+1.6,t,rz,0x55595e),B(.8,.7,.8,rx+1.6,t,rz-1.1,0x55595e))}
+ if(main!=="pductrl"){const ax=sx-1.8;for(let i=0;i<3;i++)P("sense",L,B(.9,.3,.7,ax,t,z-d*.22+i*1.3,CO.chip))}
+ const lw=Math.min(d*.5,9),lx=x-w/2+1.3;P("lvcon",L,B(2,1.8,lw,lx,t,z,0x161616),B(.1,1.2,lw-.6,lx+1.02,t+.3,z,0x6b6f73));
+ for(let i=0;i<3;i++)P("tvs",L,B(.6,.3,.45,lx+2,t,z-1.4+i*1.4,CO.chip));
+ const ms=[];for(let i=0;i<34;i++){const a=rnd()*Math.PI*2,r=s*.78+rnd()*s*.7;ms.push(B(.38,.22,.2,mx+Math.cos(a)*r,t,mz+Math.sin(a)*r,CO.mlcc))}
+ for(let i=0;i<10;i++)ms.push(B(.38,.22,.2,px-1+rnd()*3.5,t,pz+2+rnd()*1.6,CO.mlcc));P("mlcc",L,ms);
+ const rs=[];for(let i=0;i<14;i++)rs.push(B(.4,.12,.2,x-w*.42+rnd()*w*.5,t,z-d*.44+rnd()*d*.88,CO.res));
+ for(let i=0;i<5;i++)rs.push(B(.8,.18,.35,sx+1.6+i*1,t,z+d*.36,0x2b4c8a));P("res",L,rs);
+ hv.forEach((id,i)=>P(id,L,B(1.6,.3,1.6,sx+2.4+i*2.4,t,z-d*.15,CO.chip)));
+}
+function gdBoard(o){const {w,d,x,y,z=0,L=4}=o,t=y+.2;P("pcb_gd",L,B(w,.2,d,x,y,z,CO.pcb2));
+ for(let r=0;r<3;r++)for(let c=0;c<2;c++){const gx=x-w*.16+c*w*.31,gz=z-d*.3+r*d*.3;
+  P("gd",L,B(1.3,.3,1,gx,t,gz,CO.chip));P("isops",L,B(.9,.8,.9,gx-w*.11,t,gz,CO.beige));
+  P("rg",L,B(.45,.15,.22,gx+w*.07,t,gz-.3,CO.res),B(.45,.15,.22,gx+w*.07,t,gz+.3,CO.res));
+  P("desat",L,B(.5,.25,.3,gx+w*.115,t,gz,0x3a3a3a),B(.35,.2,.2,gx+w*.115,t,gz+.45,CO.mlcc))}}
+function wire(a,b,h){const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a),new THREE.Vector3((a[0]+b[0])/2,Math.max(a[1],b[1])+h,(a[2]+b[2])/2),new THREE.Vector3(...b));return mesh(new THREE.TubeGeometry(c,10,.07,5,false),0xd6d8da,0,0,0,{m:.8,r:.3})}
+function module(x,y,z,w,d){return [B(w,.4,d,x,y,z,CO.cu,{m:.6,r:.35}),B(w-1,1.4,d-1,x,y+.4,z,0x2b2d30),B(w-2.2,.05,d-2.4,x,y+1.8,z,0x45484d)]}
+
+/* ---------- Variants ---------- */
+const V=[
+
+{id:"board-deep-dive",name:"Board deep dive: inverter boards",tag:"Detailed teardown",
+sum:"One traction inverter opened down to the chips: the power module with its ceramic substrates, dies and bond wires, a fully populated gate driver board, and a control board laid out in functional zones. Use the circuit view below and the paths to follow energy and signals through it.",
+specs:[["Boards","Control, gate driver, power"],["Switches","6 positions × 2 dies"],["Barriers","LV/HV slot + phase slots"],["Circuit paths","6 to trace"]],
+stack:["Control board: supply, MCU, comms, position, current sensing and HV measurement zones","Gate driver board: six driver cells straddling the isolation slots","Power module, lid off: pin-fin baseplate, ceramic substrates, dies, bond wires, terminals, pins","DC-link film rolls, laminated busbar, snubbers, EMI filter, current sensors"],
+drivers:["Short, flat, low-inductance loops: commutation loop and gate loop","Creepage and clearance at every isolation boundary","Thermal path from die to coolant","Separating power, gate-drive and signal zones to control noise"],
+build(){const mx=5,WH=0xf1eee6,DIE=0x2c3340,GOLD=0xd4af37,legs=[mx-8,mx,mx+8];
+ P("cold",0,B(38,2,24,0,0,0,CO.alu,{m:.5,r:.4}),B(26,.06,15,mx,2,.2,CO.blue,{op:.6}),Cy(.7,3,-19.6,1,-7,CO.alu2,"x"),Cy(.7,3,-19.6,1,7,CO.alu2,"x"));
+ const fins=[B(25.6,.5,15.8,mx,2.6,.2,CO.cu,{m:.6,r:.35})];for(let x=-11.6;x<=11.7;x+=1.45)for(let z=-6.6;z<=7.1;z+=1.45)fins.push(Cy(.22,.6,mx+x,2.3,z,CO.cu,"y",{seg:8,m:.6,r:.35}));P("pinfin",1,fins);
+ const pmParts=[B(25.6,3.2,15.8,mx,3.1,.2,0x2b2d30,{op:.14})];
+ legs.forEach(lx=>{
+  P("dbc",1,B(7,.3,13.4,lx,3.1,.2,WH,{r:.8}),B(4.8,.12,5,lx-.6,3.4,-3.2,CO.cu,{m:.6,r:.35}),B(4.8,.12,4.6,lx-.6,3.4,2.8,CO.cu,{m:.6,r:.35}),B(.9,.12,12.8,lx+2.6,3.4,.2,CO.cu,{m:.6,r:.35}));
+  const bw=[];
+  [[-3.2,1],[2.8,0]].forEach(([zd,hs])=>[lx-1.8,lx+.6].forEach(xd=>{
+   P("die",1,B(1.8,.28,1.8,xd,3.52,zd,DIE,{m:.3,r:.4}),B(.4,.04,.4,xd-.55,3.8,zd-.55,GOLD,{m:.8,r:.3}));
+   [-.4,.05,.5].forEach(o=>bw.push(hs?wire([xd+o,3.8,zd+.2],[xd+o,3.52,.9],1):wire([xd+.5,3.8,zd+o],[lx+2.6,3.52,zd+o],.9)));
+  }));
+  P("bond",1,bw);
+  const pins=[];[-3.2,2.8].forEach(zd=>[-.35,.35].forEach(o=>pins.push(Cy(.1,4.5,lx-3.1,5.77,zd+o,GOLD,"y",{seg:6,m:.8,r:.3}))));P("gpins",1,pins);
+  pmParts.push(B(1.8,2.6,.3,lx-.9,3.52,-5.5,CO.cu,{m:.6}),B(1.8,.3,3,lx-.9,6.12,-7,CO.cu,{m:.6}),B(1,3,.3,lx+2.6,3.52,-5.9,CO.cu,{m:.6}),B(1.2,.3,3,lx+2.6,6.52,-7.2,CO.cu,{m:.6}),B(2.4,2.6,.3,lx-.6,3.52,4.8,CO.cu,{m:.6}),B(2.4,.3,4.6,lx-.6,6.12,7.1,CO.cu,{m:.6}));
+  P("snub",1,B(2.6,.4,.8,lx+1,6.82,-7.6,CO.mlcc));
+  P("phase",1,B(2.4,.3,4.4,lx-.6,6.12,11.5,CO.cu,{m:.6,r:.35}));
+  P("cs",1,To(1.45,.4,lx-.6,6.27,11.5,0x1e1e1e,"z"),B(.8,.7,.3,lx-.6,7.75,11.5,CO.chip));
+ });
+ P("pm",1,pmParts);
+ P("ntc",1,B(1.1,.3,1,mx+12.1,3.1,.2,WH),B(.6,.3,.4,mx+12.1,3.4,.2,0xd2691e));
+ P("bus",1,B(31,.25,2.6,1.5,6.9,-9.6,CO.cu,{m:.6,r:.35}),B(31,.15,2.8,1.5,7.15,-9.6,CO.ins),B(31,.25,2.6,1.5,7.3,-9.6,CO.cu,{m:.6,r:.35}));
+ const dc=[B(8,4.9,13,-12,2,-4.5,CO.cap,{op:.25})];[-14,-10].forEach(x=>[-9,-4.5,0].forEach(z=>dc.push(Cy(1.7,4.3,x,4.2,z,0xd8b04a,"y",{m:.5,r:.35}),Cy(1.72,.15,x,6.42,z,0xa8adb2,"y",{m:.7}))));P("dcl",1,dc);
+ P("emi",1,To(1.3,.5,-12,3.6,6.8,CO.cu,"x",{m:.5,r:.4}),B(.9,1.2,.6,-9.4,2,5.6,CO.blue),B(.9,1.2,.6,-9.4,2,8,CO.blue),B(1.8,1.3,1,-15.2,2,8.4,CO.capy));
+ P("hvcon",0,Cy(1.3,3,-20.4,3.6,6.8,CO.hv,"x"));
+ P("dis",1,B(2.8,.15,2.2,-4.5,2,-11,CO.pcb2),B(2,.8,.8,-4.5,2.15,-11.3,CO.gold,{m:.5}),B(.6,.3,.5,-4.5,2.15,-10.2,CO.chip));
+ /* gate driver board */
+ const gy=8.2,t2=gy+.2;
+ P("pcb_gd",2,B(26,.2,15,mx,gy,.2,CO.pcb2),B(24.6,.22,.35,mx,gy,-1.2,0x0b0b0b),B(24.6,.22,.35,mx,gy,1,0x0b0b0b),[mx-4,mx+4].map(x=>B(.35,.22,5.6,x,gy,-4.3,0x0b0b0b)),[mx-4,mx+4].map(x=>B(.35,.22,5.6,x,gy,4.4,0x0b0b0b)));
+ P("b2b",2,B(3.2,2.4,.8,mx-10.6,t2,-.1,0x161616));
+ legs.forEach(lx=>{
+  const pads=[];[-3.2,2.8].forEach(zd=>[-.35,.35].forEach(o=>pads.push(B(.45,.03,.45,lx-3.1,t2,zd+o,GOLD,{m:.8}))));P("gpins",2,pads);
+  [[-3.2,-1.2,-1],[2.8,1,1]].forEach(([zd,z0,sg])=>{
+   P("gd",2,B(1.6,.35,1.4,lx-.6,t2,z0,CO.chip));
+   P("isops",2,B(1.2,1,1.2,lx+2.2,t2,z0,CO.beige));
+   P("gdcap",2,[-1.5,-.7,.1].map(o=>B(.5,.3,.3,lx+o,t2,z0+sg*1.5,CO.mlcc)));
+   P("rg",2,B(.8,.2,.4,lx-1.6,t2,z0+sg*2.6,CO.res),B(.8,.2,.4,lx-.5,t2,z0+sg*2.6,CO.res),B(.6,.3,.4,lx+.5,t2,z0+sg*2.6,0x3a3a3a));
+   P("gclamp",2,B(.6,.3,.45,lx-2.2,t2,zd,0x3a3a3a),B(.5,.2,.3,lx-2.2,t2,zd+sg*.9,CO.res));
+   P("desat",2,B(1,.35,.55,lx+1.6,t2,z0+sg*3.8,0x3a3a3a),B(.45,.25,.3,lx+.4,t2,z0+sg*3.8,CO.mlcc),B(.6,.18,.3,lx+2.7,t2,z0+sg*3.8,CO.res));
+  });
+ });
+ /* control board */
+ const cy=13,t=cy+.2;
+ P("pcb_ctrl",3,B(36,.2,22,1,cy,0,CO.pcb),B(.5,.22,18,11,cy,0,0x0b0b0b));
+ P("lvcon",3,B(2.4,2,14,-15.4,t,-3.5,0x161616),B(.1,1.3,13,-14.15,t+.35,-3.5,0x6b6f73));
+ P("tvs",3,B(.7,.35,.5,-13,t,-9.8,CO.chip),B(.7,.35,.5,-13,t,-8.8,CO.chip));
+ P("infilt",3,B(1.5,1.1,1.5,-11,t,-9.3,0x55595e),Cy(.6,1.3,-11,t+.65,-7.2,0x9aa7b4,"y",{m:.6}),Cy(.6,1.3,-11,t+.65,-5.7,0x9aa7b4,"y",{m:.6}),B(.9,.3,.9,-13,t,-7,CO.chip));
+ P("pmic",3,B(2.6,.35,2.6,-8,t,-6.6,CO.chip));
+ P("buckL",3,B(1.7,1.2,1.7,-8,t,-3.8,0x55595e),[-3.6,-3,-2.4].map(z=>B(.5,.3,.3,-6.6,t,z,CO.mlcc)));
+ P("canf",3,B(.9,.6,.8,-12.6,t,1.2,0x2a2a2a),B(.5,.2,.3,-12.6,t,2.3,CO.res),B(.5,.2,.3,-12.6,t,2.9,CO.res));
+ P("can",3,B(1.1,.3,1,-10.9,t,1.2,CO.chip));
+ P("hvil",3,B(1,.3,1,-10.9,t,3.4,CO.chip));
+ P("mcu",3,B(5.4,.08,5.4,-2.5,t,-1.5,CO.pin,{m:.7,r:.3}),B(4.6,.4,4.6,-2.5,t+.06,-1.5,CO.chip));
+ P("xtal",3,B(1,.32,.55,1.6,t,-4.9,0xd8dde2,{m:.7,r:.3}),B(.35,.2,.2,1.1,t,-5.7,CO.mlcc),B(.35,.2,.2,2.1,t,-5.7,CO.mlcc));
+ const ms=[];for(let i=0;i<38;i++){const a=rnd()*Math.PI*2,r=3.3+rnd()*1.1;ms.push(B(.38,.22,.2,-2.5+Math.cos(a)*r,t,-1.5+Math.sin(a)*r,CO.mlcc))}
+ [11.8,12.4,13,17.2,17.8].forEach(x=>ms.push(B(.38,.22,.2,x,t,7,CO.mlcc)));P("mlcc",3,ms);
+ P("mem",3,B(1.6,.35,1.2,-2.5,t,4.4,CO.chip));
+ const pd=[];for(let i=0;i<5;i++)for(let j=0;j<2;j++)pd.push(B(.36,.03,.36,-7.4+i*.6,t,7.6+j*.6,GOLD,{m:.8}));P("dbg",3,pd);
+ P("resolver",3,B(1.8,.35,1.8,5,t,6.4,CO.chip));
+ P("resamp",3,B(1,.35,.9,7.6,t,6.4,CO.chip),B(.6,.5,.5,7.3,t,8.2,0x333333),B(.6,.5,.5,8.2,t,8.2,0x333333),B(.6,.3,.35,5.6,t,8.6,CO.mlcc));
+ [-8,-6,-4].forEach(z=>{P("sense",3,B(1,.3,.8,5,t,z,CO.chip));P("rcfilt",3,B(.5,.2,.25,6.6,t,z,CO.res),B(.4,.22,.22,7.4,t,z,0xcfb07a))});
+ P("iso",3,[-7.5,-5,-2.5].map(z=>B(1.1,.35,.9,11,t,z,CO.chip)));
+ P("sdm",3,B(1.1,.35,.9,11,t,1,CO.chip));
+ P("isops",3,B(1.2,1,1.2,11,t,4,CO.beige));
+ P("hvdiv",3,[0,1,2,3,4,5].map(i=>B(1,.2,.45,16,t,-8+i*2.2,0x2b4c8a)),B(1.2,.05,1.2,17.8,t,-9.6,CO.pin,{m:.7}),B(1.2,.05,1.2,17.8,t,5.4,CO.pin,{m:.7}));
+ const rs=[];for(let i=0;i<16;i++)rs.push(B(.4,.12,.2,-15+rnd()*23,t,-10+rnd()*20,CO.res));P("res",3,rs);
+ T("Supply and protection",-11,t+1.6,-10.8,3);T("MCU core",-2.5,t+1.2,1.9,3);T("Comms",-11.8,t+1,4.6,3);T("Position sensing",6.4,t+1,9.6,3);T("Current sensing",6,t+1,-10.6,3);T("Isolation slot",11,t+1,9.8,3);T("HV measurement",16,t+1,6.6,3);
+ T("Gate driver board",mx-12,8.7,7.6,2);T("Dies on ceramic substrate",mx,4.4,-8.6,1);T("DC-link film rolls",-12,7.1,2.4,1);T("Laminated busbar",9,7.7,-11.4,1);T("Pin-fin baseplate",mx+12.5,2.6,8.2,1);T("Coolant",mx-12,2.1,8.6,0);}},
+{id:"traction-inverter",name:"Traction inverter",tag:"Standalone box",
+sum:"Converts battery DC into three-phase AC to drive the motor, and back again in regenerative braking. The highest-power, highest-value power electronics box in the vehicle.",
+specs:[["Power","100-300 kW"],["DC bus","400 V or 800 V"],["Switching","8-20 kHz"],["Peak efficiency","98-99.5%"]],
+stack:["Control board (LV): MCU, supplies, comms, sensing","Gate driver board: one isolated driver per switch","Power stage: module, DC-link, busbar, current sensors","Cold plate and housing"],
+drivers:["Semiconductor choice (IGBT vs SiC) sets efficiency and cost","DC-link and busbar inductance limit switching speed","Functional safety against unintended torque (ASIL C/D)","EMC with fast-switching SiC"],
+build(){const T0=2.2;tray(36,24,3);
+ P("cold",1,B(30,1.6,20,0,.6,0,CO.alu,{m:.5,r:.4}),Cy(.6,3,-16,1.4,-6,CO.alu2,"x"),Cy(.6,3,-16,1.4,6,CO.alu2,"x"));
+ P("pm",2,module(2,T0,0,14,10),[-2.6,0,2.6].map(z=>B(1,.3,1.6,-4.6,T0+1.4,z,CO.cu)));
+ P("ntc",2,B(.7,.3,.5,7.4,T0+1.85,3.4,0xd2691e));
+ P("dcl",2,filmCap(9,5,16,-11.5,T0,2));
+ P("bus",3,B(12.5,.25,8,-10.3,T0+5,2,CO.cu,{m:.6,r:.35}),B(12.5,.15,8.3,-10.3,T0+5.25,2,CO.ins),B(12.5,.25,8,-10.3,T0+5.4,2,CO.cu,{m:.6,r:.35}),B(.25,3.85,6,-4.6,T0+1.8,0,CO.cu),B(.15,3.85,6.2,-4.3,T0+1.8,0,CO.ins),B(.25,3.85,6,-4.0,T0+1.8,0,CO.cu));
+ [-3,0,3].forEach(z=>{P("phase",2,B(9,.4,1.4,13.5,T0+1.6,z,CO.cu,{m:.6,r:.35}),Cy(.35,.7,17.2,T0+2.3,z,CO.pin));P("cs",2,To(1.1,.36,12.3,T0+1.8,z,0x1e1e1e,"x"),B(.3,.7,.7,11.6,T0+3.1,z,CO.chip))});
+ P("emi",2,To(1.15,.5,-13,T0+1.7,-8.6,CO.cu,"z",{m:.5,r:.4}),B(.9,1.2,.6,-10,T0,-8.6,CO.blue),B(.9,1.2,.6,-8.8,T0,-8.6,CO.blue),B(1.8,1.3,1,-6.9,T0,-8.6,CO.capy));
+ P("hvcon",0,Cy(1.3,3,-11.5,T0+1.7,-12.4,CO.hv,"z"),Cy(1.6,.5,-11.5,T0+1.7,-11.6,0x333333,"z"));
+ P("dis",2,B(2.8,.15,2.4,-5.4,T0,8.2,CO.pcb2),B(2,.8,.8,-5.4,T0+.15,7.8,CO.gold,{m:.5,r:.35}),B(.7,.3,.6,-5.4,T0+.15,9,CO.chip));
+ gdBoard({w:16,d:12,x:2,y:8.5,L:4});
+ ctrlBoard({w:32,d:20,x:0,y:12.5,L:5,resolver:true});
+ T("Control board",-15,12.9,-10,5);T("Gate driver board",9,8.9,-6,4);T("Power module",2,4.2,-5,2);T("DC-link capacitor",-11.5,7.4,10,2);T("Cold plate",14,2.2,10,1);}},
+{id:"dc-dc",name:"DC-DC converter (HV to LV)",tag:"Standalone box",
+sum:"Steps traction battery voltage down to 12 V (or 48 V) to feed the low-voltage network, replacing the alternator. Isolated, high-frequency, and very high current on the output side.",
+specs:[["Power","2-4 kW"],["Output","200-300 A at 14 V"],["Switching","100-500 kHz"],["Efficiency","94-97%"]],
+stack:["Control board: digital power controller, supplies, comms","Primary: HV switches, resonant tank, transformer","Secondary: synchronous rectifiers, output filter, LV stud","Cold plate and housing"],
+drivers:["Transformer design and isolation","LV-side current (200+ A) and copper losses","Efficiency across a wide battery voltage range","Ripple and transients on the 12 V net"],
+build(){tray(30,20,2.5);const T0=2.25;
+ P("cold",1,B(26,1.4,16,0,.6,0,CO.alu,{m:.5,r:.4}),Cy(.55,2.6,-14,1.3,-5,CO.alu2,"x"),Cy(.55,2.6,-14,1.3,5,CO.alu2,"x"));
+ P("pcb_pwr",2,B(24,.25,14,0,2,0,0x2e6b4a));
+ P("hvcon",0,Cy(1.1,2.4,-15,T0+1.2,-4,CO.hv,"x"));
+ P("emi",2,To(1,.45,-11.4,T0+1.45,-4,CO.cu,"x",{m:.5,r:.4}),B(.8,1,.6,-11.4,T0,-6.3,CO.blue),B(.8,1,.6,-11.4,T0,-1.7,CO.blue));
+ P("cin",2,filmCap(3.4,2.6,4.6,-9.6,T0,3.4));
+ [-5.6,-3.2,-.8,1.6].forEach(z=>P("pri",2,B(1.6,.5,2,-5.8,T0,z,CO.chip),B(1,.05,1,-5.8,T0+.5,z,CO.pin,{m:.7})));
+ P("lres",2,eCore(-2.4,T0,3.4,.9),B(1.6,1.2,.8,-2.4,T0,5.8,CO.blue));
+ P("xfmr",2,eCore(1.4,T0,-2,1.5));
+ const sr=[];[5.2,6.8].forEach(x=>[-5.4,-3.6,-1.8,0].forEach(z=>{sr.push(B(1,.25,1.2,x,T0,z,CO.chip),B(.6,.04,.5,x,T0+.25,z,CO.pin))}));P("sr",2,sr);
+ P("lout",2,To(1.5,.65,9.4,T0+.65,-3,CO.cu,"y",{m:.5,r:.4}),[[8.6,2.4],[10.2,2.4],[8.6,4.2],[10.2,4.2]].map(([x,z])=>Cy(.6,1.8,x,T0+.9,z,0x9aa7b4,"y",{m:.6,r:.3})));
+ P("lvstud",0,B(2,.6,2,12.6,T0,-3,CO.cu,{m:.6,r:.35}),Cy(.45,3,12.6,T0+2,-3,CO.cu,"y",{m:.6}),Cy(.85,.5,12.6,T0+.9,-3,CO.pin,"y",{seg:6,m:.7}));
+ ctrlBoard({w:24,d:14,x:0,y:7,L:4,main:"dsp"});
+ T("Control board",-11,7.4,-7,4);T("Transformer",1.4,6,-3.5,2);T("HV primary",-6,3,-7.5,2);T("12 V secondary",7,3,-7.5,2);}},
+{id:"pdu",name:"PDU / battery disconnect unit",tag:"Standalone box",
+sum:"The HV switchgear: connects, protects and distributes battery power to every HV consumer. No high-frequency switching; mostly passive and electromechanical parts with safety logic around them.",
+specs:[["Current","300-600 A"],["Voltage","Up to 1000 V DC"],["Outputs","3-6 branches"],["Switching","On/off only"]],
+stack:["Controller board (or control from the BMS)","Main contactors and precharge","Fuses, shunt and busbars","HV connectors and housing"],
+drivers:["Safe disconnect and short-circuit coordination","Precharging all bus capacitance","Weld detection and insulation monitoring","Joint losses and hot spots"],
+build(){tray(32,22,3);const F=.6;
+ P("pdubus",1,B(27,.5,1.6,-.5,F,-5.5,CO.cu,{m:.6,r:.35}),B(27,.5,1.6,-.5,F,5.5,CO.cu,{m:.6,r:.35}),B(.8,.3,4.6,6.2,F,-3.2,CO.cu));
+ P("fuse",2,Cy(.95,4.2,-8.5,F+1.45,-5.5,CO.white,"x",{r:.8}),Cy(1.05,.5,-10.6,F+1.45,-5.5,CO.cu,"x"),Cy(1.05,.5,-6.4,F+1.45,-5.5,CO.cu,"x"));
+ [-5.5,5.5].forEach(z=>P("ct",2,B(3.6,4,3.6,0,F+.5,z,0x1c1c1c),Cy(.4,1,-.9,F+5,z,CO.cu,"y"),Cy(.4,1,.9,F+5,z,CO.cu,"y")));
+ P("pre",2,B(1.8,2,1.6,-1,F,-2.2,0x262626),B(3,1.1,1.4,2.4,F,-2.2,CO.gold,{m:.5,r:.35}));
+ P("shunt",2,B(3.2,.6,1.8,-8.5,F+.5,5.5,CO.cu,{m:.6}),B(1,.62,1.82,-8.5,F+.5,5.5,0x8c7d68),B(2.6,.15,1.6,-8.5,F+1.15,5.5,CO.pcb2),B(.8,.3,.8,-8.5,F+1.3,5.5,CO.chip));
+ [-1.2,.8,2.8].forEach(z=>P("aux",2,Cy(.5,2.4,8.6,F+.5,z,CO.white,"x"),Cy(.55,.3,7.4,F+.5,z,CO.cu,"x"),Cy(.55,.3,9.8,F+.5,z,CO.cu,"x")));
+ P("hvcon",0,Cy(1.2,2.6,-16.2,F+1.6,-5.5,CO.hv,"x"),Cy(1.2,2.6,-16.2,F+1.6,5.5,CO.hv,"x"),Cy(1.2,2.6,16.2,F+1.6,-5.5,CO.hv,"x"),Cy(1.2,2.6,16.2,F+1.6,5.5,CO.hv,"x"),[-1.2,.8,2.8].map(z=>Cy(.7,2,16.1,F+1.2,z,CO.hv,"x")));
+ ctrlBoard({w:24,d:9,x:-1,y:8,L:4,main:"pductrl",hv:["imd"]});
+ T("Main contactors",0,6.4,-7.6,2);T("Main fuse",-8.5,2.6,-7.4,2);T("Shunt",-8.5,2,7.4,2);T("Precharge",.5,3.2,-2.2,2);T("Battery in",-15,3.2,0,0);T("To inverter and aux",14.5,3.2,8.6,0);}},
+{id:"e-axle",name:"3-in-1 e-axle",tag:"Integrated drive",
+sum:"Motor, inverter and reducer in one housing. The inverter boards are the same as in a standalone box; what changes is the mechanical, thermal and electrical interface to the motor.",
+specs:[["Power","150-250 kW"],["Integrates","Motor + inverter + gearbox"],["AC cables removed","3"],["Cooling","Shared circuit"]],
+stack:["Inverter control and gate driver boards","Power module and DC-link on top of the motor","Direct phase busbars into the stator","Motor, gearbox and shared cooling"],
+drivers:["Vibration and heat from the motor reach the electronics","Direct phase link removes cables and connectors","Bearing currents with fast SiC edges","Service and validation as one unit"],
+build(){const my=8.6,mx=-4;
+ P("housing",0,Cy(7.5,13.2,mx,my,0,CO.alu,"x",{op:.16,seg:40}),B(15.6,.5,13.4,mx,15.6,0,CO.alu2),B(15.6,8.4,.4,mx,16.1,-6.5,CO.alu,{op:.18}),B(15.6,8.4,.4,mx,16.1,6.5,CO.alu,{op:.18}));
+ P("stator",1,Cy(6.6,11,mx,my,0,0x4a4f55,"x",{seg:44,open:true,ts:1.4,tl:Math.PI*1.5,ds:true,m:.4}),Cy(4,11,mx,my,0,0x5a5f66,"x",{seg:44,open:true,ts:1.4,tl:Math.PI*1.5,ds:true}),To(5.1,1.1,mx-6,my,0,CO.cu,"x",{m:.5,r:.4}),To(5.1,1.1,mx+6,my,0,CO.cu,"x",{m:.5,r:.4}));
+ P("rotor",1,Cy(3.6,11.2,mx,my,0,0x767d85,"x",{seg:36,m:.5}),Cy(.8,24,mx+1,my,0,CO.steel,"x",{m:.8,r:.3}));
+ P("gear",0,B(6,12,16,6.3,1.6,-1.5,0xa9b0b7,{m:.4,r:.5}),Cy(1,6,12.3,4.5,-7.6,CO.steel,"x",{m:.8,r:.3}),Cy(1,14,-5,4.5,-7.6,CO.steel,"x",{m:.8,r:.3}),Cy(2.2,.5,9.6,4.5,-7.6,0x7c838a,"x"));
+ P("resolver",1,Cy(2.2,.9,mx-7.3,my,0,0x333333,"x"),B(.8,1,1.2,mx-7.3,my+2.2,0,0x161616));
+ P("sgr",1,To(1.15,.25,mx-8.4,my,0,CO.pin,"x",{m:.8,r:.3}));
+ P("oil",1,To(7.7,.32,mx-3,my,0,CO.blue,"x"),To(7.7,.32,mx+3,my,0,CO.blue,"x"),Cy(.45,6,mx-7.2,my+5.2,5.4,CO.blue,"y"),Cy(.45,6,mx+7.2,my+5.2,5.4,CO.blue,"y"));
+ const T0=17.1;P("cold",2,B(14,1,11,mx,16.1,0,CO.alu,{m:.5,r:.4}));
+ P("pm",2,module(mx+1.6,T0,0,9,7));P("dcl",2,filmCap(4,3.8,9.6,mx-4.8,T0,0));
+ P("bus",2,B(.25,2.6,5,mx-2.6,T0+.4,0,CO.cu),B(.15,2.6,5.2,mx-2.3,T0+.4,0,CO.ins));
+ [-2.6,0,2.6].forEach(z=>{P("direct",2,B(2.4,.35,1,mx+6.6,T0+1.4,z,CO.cu,{m:.6}),B(.5,6.2,1,mx+7.6,my+4.6,z,CO.cu,{m:.6}));P("cs",2,To(.9,.3,mx+7.6,T0-1.2,z,0x1e1e1e,"y"))});
+ P("hvcon",2,Cy(1.1,2.4,mx-8.6,T0+1.6,3,CO.hv,"x"));
+ gdBoard({w:11,d:9,x:mx+1.4,y:21.4,L:3});
+ ctrlBoard({w:15,d:12,x:mx,y:24,L:4,resolver:true});
+ T("Motor (cutaway)",mx-1,my+7.6,7,1);T("Gearbox",6.3,13.8,6.5,0);T("Inverter boards",mx-5,24.4,-6,4);T("Direct phase link",mx+7.6,my+7,3.8,2);}},
+{id:"x-in-1",name:"X-in-1 power electronics unit",tag:"Integrated power unit",
+sum:"Inverter, DC-DC, on-board charger and PDU share one housing, cold plate, HV backbone, EMI filter and usually a single control board. Each converter keeps its own switches and magnetics.",
+specs:[["Functions","4-8 merged"],["Volume saving","20-40% claimed"],["Shared","Housing, cooling, control"],["Seen in","Multi-in-one EV powertrains"]],
+stack:["Shared domain controller board","Inverter, DC-DC and OBC zones on one cold plate","Shared HV backbone and PDU switchgear","One housing, one set of HV and LV connectors"],
+drivers:["Fewer connectors, cables, housings and ECUs","Thermal and EMC coupling between stages","Safety partitioning on shared hardware","Platform fit versus flexibility"],
+build(){tray(42,28,3);const T0=2.1;
+ P("cold",1,B(38,1.5,24,0,.6,0,CO.alu,{m:.5,r:.4}),Cy(.6,2.6,-20.2,1.35,-8,CO.alu2,"x"),Cy(.6,2.6,-20.2,1.35,8,CO.alu2,"x"));
+ P("dcl",2,filmCap(5,4.2,11,-16,T0,-5.6));P("pm",2,module(-8.5,T0,-6,9,8));
+ [-11.3,-8.5,-5.7].forEach(x=>{P("phase",2,B(1.2,.4,5,x,T0+1.6,-12,CO.cu,{m:.6}));P("cs",2,To(.95,.32,x,T0+1.8,-11.4,0x1e1e1e,"z"))});
+ gdBoard({w:10,d:8,x:-8.5,y:6.8,z:-6,L:3});
+ P("sharedbus",3,B(33,.25,2.4,-1.5,T0+4.2,.4,CO.cu,{m:.6,r:.35}),B(33,.15,2.6,-1.5,T0+4.45,.4,CO.ins),B(33,.25,2.4,-1.5,T0+4.6,.4,CO.cu,{m:.6,r:.35}));
+ P("emi",2,To(1,.45,18.2,T0+1.4,1.5,CO.cu,"x",{m:.5,r:.4}),B(.8,1,.6,18.2,T0,4,CO.blue));
+ [-9,-6.6,-4.2].forEach(z=>P("pri",2,B(1.4,.5,1.6,-1.8,T0,z,CO.chip)));
+ P("xfmr",2,eCore(2,T0,-6.5,1.3),eCore(.6,T0,7.6,1.3));
+ const sr=[];[5.3,6.7].forEach(x=>[-9.6,-8,-6.4,-4.8].forEach(z=>sr.push(B(1,.25,1.1,x,T0,z,CO.chip))));P("sr",2,sr);
+ P("lvstud",2,Cy(.45,3,8,T0+1.5,-10.6,CO.cu,"y",{m:.6}),B(1.8,.5,1.8,8,T0,-10.6,CO.cu,{m:.6}));
+ [3.6,5.4,7.2,9].forEach(z=>P("pfc",2,B(1.4,.5,1.4,-17.2,T0,z,CO.chip)));
+ P("lpfc",2,To(1.4,.6,-13.6,T0+.6,4.6,CO.cu,"y",{m:.5,r:.4}),To(1.4,.6,-13.6,T0+.6,8.8,CO.cu,"y",{m:.5,r:.4}));
+ P("bulk",2,[[-9.4,4.4],[-6.8,4.4],[-9.4,7.4],[-6.8,7.4],[-9.4,10.4],[-6.8,10.4]].map(([x,z])=>Cy(1.1,4,x,T0+2,z,0x2c4a7a,"y",{r:.5})));
+ [5.4,7.4,9.4].forEach(z=>P("pri",2,B(1.4,.5,1.6,-3.2,T0,z,CO.chip)));
+ P("ct",2,B(3.4,3.8,3.4,12,T0,-7,0x1c1c1c),B(3.4,3.8,3.4,12,T0,-2.4,0x1c1c1c));
+ P("fuse",2,Cy(.9,4,16.6,T0+.9,-6,CO.white,"z",{r:.8}),Cy(1,.5,16.6,T0+.9,-8.2,CO.cu,"z"),Cy(1,.5,16.6,T0+.9,-3.8,CO.cu,"z"));
+ P("pre",2,B(1.6,1.8,1.4,11.6,T0,4.6,0x262626),B(2.6,1,1.2,14.6,T0,4.6,CO.gold,{m:.5,r:.35}));
+ [8.4,10.4].forEach(z=>P("aux",2,Cy(.45,2.2,14,T0+.5,z,CO.white,"x")));
+ P("hvcon",0,Cy(1.2,2.4,21.2,T0+1.5,-5,CO.hv,"x"),Cy(1.2,2.4,21.2,T0+1.5,-1.2,CO.hv,"x"),Cy(1.2,2.4,-10,T0+1.5,14.2,CO.hv,"z"));
+ ctrlBoard({w:38,d:24,x:0,y:11,L:5,main:"dom",two:true,resolver:true});
+ T("Inverter",-13,T0+.2,-13,2);T("DC-DC",3,T0+.2,-13,2);T("OBC",-12,T0+.2,13,2);T("PDU",14,T0+.2,13,2);T("Shared domain controller",-14,11.4,-12,5);T("Shared HV backbone",4,T0+5,.4,3);}}
+];
+
+/* ---------- Membership (which variants use which parts) ---------- */
+const MEM={};V.forEach(v=>v.ids=new Set());
+if(THREEok){V.forEach(v=>{root=new THREE.Group();parts=[];tags=[];seed=7;v.build();parts.forEach(g=>v.ids.add(g.userData.id));root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})});}
+else{V[1].ids=new Set(["pcb_ctrl","mcu","pmic","can","resolver","sense","iso","mlcc","xtal","tvs","res","lvcon","pcb_gd","gd","isops","rg","desat","pm","ntc","dcl","bus","cs","emi","dis","cold","phase","hvcon","housing"])}
+
+/* mix bars */
+$("#mixbars").innerHTML=V.map(v=>{const n={a:0,p:0,e:0,m:0};v.ids.forEach(id=>n[C[id].k]++);const tot=v.ids.size||1;
+ return `<div class="row"><b>${v.name.replace(": inverter boards","").replace(" (HV to LV)","").replace(" / battery disconnect unit","")}</b><div class="bar">${["a","p","e","m"].filter(k=>n[k]).map(k=>`<span style="width:${n[k]/tot*100}%;background:${K[k][1]}" title="${K[k][0]}: ${n[k]}">${n[k]}</span>`).join("")}</div></div>`}).join("")+
+ `<div class="legend">${["a","p","e","m"].map(k=>`<span><span class="dot" style="background:${K[k][1]}"></span> ${K[k][0]}</span>`).join("")}</div>`;
+
+/* ---------- Sheets and paths per variant ---------- */
+const VX={"board-deep-dive":{sheets:["inv","gate"],paths:INVP},"traction-inverter":{sheets:["inv","gate"],paths:INVP},"dc-dc":{sheets:["dcdc"],paths:["dcpow"]},"pdu":{sheets:["pdu"],paths:["seq"]},"e-axle":{sheets:["inv","gate"],paths:["comm","gate","foc","prot"]},"x-in-1":{sheets:["xin1"],paths:["shared"]}};
+V.forEach(v=>Object.assign(v,VX[v.id]));
+
+/* ---------- Schematic drawing ---------- */
+const at=(x,y,r,s)=>`<g transform="translate(${x} ${y})${r?` rotate(${r})`:""}">${s}</g>`;
+const RES=`<path class="w" d="M-20 0h8M12 0h8"/><rect class="sym" x="-12" y="-6" width="24" height="12"/>`;
+const NTC=RES+`<path class="w" d="M-15 9L15 -9"/>`;
+const CAP=`<path class="w" d="M-20 0h16M4 0h16"/><path class="pl" d="M-4 -11v22M4 -11v22"/>`;
+const IND=`<path class="w" d="M-20 0h4a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0a4 4 0 0 1 8 0h4"/>`;
+const DIO=`<path class="w" d="M-20 0h12M8 0h12"/><path class="sym" d="M-8 -7L7 0L-8 7Z"/><path class="pl" d="M8 -7v14"/>`;
+const TVS2=`<path class="w" d="M-20 0h6M14 0h6"/><path class="sym" d="M-14 -7L0 0L-14 7ZM14 -7L0 0L14 7Z"/><path class="pl" d="M0 -8v16"/>`;
+const SW=`<path class="w" d="M-20 0h10M10 0h10"/><path class="pl" d="M-10 0L9 -11"/><circle class="f" cx="-10" cy="0" r="2.2"/><circle class="f" cx="10" cy="0" r="2.2"/>`;
+const FUSE=`<path class="w" d="M-20 0h40"/><rect class="ol" x="-13" y="-6" width="26" height="12"/>`;
+const MOS=`<path class="w" d="M0 -30V-10H-8M0 30V10H-8M-8 0H0V10M-30 0H-14M0 -20H12V-6M12 6V20H0"/><path class="pl" d="M-8 -14V-6M-8 -4V4M-8 6V14M-14 -12V12"/><path class="sym" d="M6 6L18 6L12 -5Z"/><path class="pl" d="M6 -6H18"/>`;
+const GND=`<path class="pl" d="M-9 0h18M-5 5h10M-2 10h4"/>`;
+const TR=at(-14,0,90,IND)+at(14,0,-90,IND)+`<path class="pl" d="M-3 -20V20M3 -20V20"/>`;
+const XT=`<path class="w" d="M-20 0h10M10 0h10"/><path class="pl" d="M-10 -9v18M10 -9v18"/><rect class="sym" x="-6" y="-11" width="12" height="22"/>`;
+const AMP=`<path class="sym" d="M-14 -14L14 0L-14 14Z"/>`;
+const sm=s=>`<g transform="scale(.5)">${s}</g>`;
+const dot=(x,y)=>`<circle class="f" cx="${x}" cy="${y}" r="3"/>`;
+const W=(d,c="")=>`<path class="w ${c}" d="${d}"/>`;
+const TX=(x,y,s,a="middle",c="")=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
+const box=(x,y,w,h,l,sub)=>`<rect class="ic" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`+TX(x+w/2,y+h/2+(sub?-2:5),l,"middle","b")+(sub?TX(x+w/2,y+h/2+14,sub,"middle","mut"):"");
+const G=(id,s,h)=>`<g class="s" data-id="${id}"><title>${C[id]?C[id].n:id}</title>${h?`<rect class="hit" x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}"/>`:""}${s}</g>`;
+const term=(x,y)=>`<circle class="sym" cx="${x}" cy="${y}" r="5"/>`;
+const row=(id,x,y,w,l)=>G(id,TX(x+w/2,y,l),[x+6,y-15,w-12,21]);
+
+const SHEETS={
+inv:{n:"Main circuit",vb:"0 0 1000 650",lede:"Top half: the HV power circuit from connector to motor. Bottom half: the 12 V control electronics. Everything crossing the red dashed line passes the isolation barrier. Tap any symbol.",draw(){
+ const yp=70,yn=290,legs=[510,620,730],ph=[326,352,378],L=["A","B","C"],gx=[482,539,596,653,710,767],gl=["A+","A-","B+","B-","C+","C-"];let s="";
+ s+=TX(24,22,"HV side","start","red");
+ s+=W(`M39 ${yp}H75M115 ${yp}H232M39 ${yn}H75M115 ${yn}H232`);
+ s+=G("hvcon",term(34,yp)+term(34,yn)+TX(34,yp-12,"HV+")+TX(34,yn+24,"HV-"),[14,44,40,264]);
+ s+=G("emi",at(95,yp,0,IND)+at(95,yn,0,IND)+W("M95 80V280","dash")+W(`M140 ${yp}V80M140 ${yn}V280M175 ${yp}V160M175 200V${yn}`)+at(140,100,90,CAP)+at(140,120,0,GND)+at(140,260,90,CAP)+at(140,240,180,GND)+at(175,180,90,CAP)+TX(128,50,"EMI filter"),[70,36,122,262]);
+ s+=G("bus",W(`M232 ${yp}H760M232 ${yn}H760`,"busl")+TX(380,yn+20,"DC busbar","middle","mut"));
+ s+=G("dcl",W(`M250 ${yp}V172M250 188V${yn}`)+`<path class="pl" d="M232 172h36M232 188h36"/>`+TX(250,36,"DC-link"),[228,26,46,250]);
+ s+=G("hvdiv",W(`M310 ${yp}V100M310 140V220M310 260V${yn}`)+at(310,120,90,RES)+at(310,240,90,RES)+dot(310,180)+TX(310,50,"Divider"),[294,40,32,240]);
+ s+=W("M310 180H328V432","sig");
+ s+=G("dis",W(`M365 ${yp}V100M365 140V212M365 248V${yn}`)+at(365,120,90,RES)+at(365,230,0,`<g transform="scale(.6)">${MOS}</g>`)+TX(365,36,"Discharge"),[346,26,40,250]);
+ s+=G("snub",W(`M410 ${yp}V172M410 188V${yn}`)+`<path class="pl" d="M400 172h20M400 188h20"/>`+TX(410,50,"Snubber"),[396,40,28,240]);
+ s+=G("pm",`<rect class="ol dash" x="452" y="48" width="350" height="350" rx="6"/>`+TX(628,42,"Power module","middle","b"),[560,28,140,20]);
+ legs.forEach((x,i)=>{const sw=(y,lab)=>G("die",at(x,y,0,MOS),[x-16,y-30,36,60])+G("rg",at(x-50,y,0,RES)+W(`M${x-30} ${y}H${x-30}`),[x-70,y-9,40,18])+TX(x-50,y-12,lab,"middle","b");
+  const xe=950-Math.sqrt(900-(ph[i]-352)**2);
+  s+=W(`M${x} ${yp}V95M${x} 155V205M${x} 265V${yn}M${x} 180H${x+32}V${ph[i]}H${xe}`)+dot(x,180)+dot(x,yp)+dot(x,yn);
+  s+=sw(125,L[i]+"+")+sw(235,L[i]+"-");
+  s+=G("phase",term(802,ph[i]),[794,ph[i]-8,16,16]);
+  s+=G("cs",`<ellipse class="ol" cx="850" cy="${ph[i]}" rx="7" ry="11"/>`+W(`M857 ${ph[i]}H872`,"sig"),[840,ph[i]-12,34,24]);
+  s+=TX(904,ph[i]-5,"UVW"[i],"middle","mut");});
+ s+=W("M872 326V500","sig")+TX(866,420,"I U, V, W","end","mut");
+ s+=G("ntc",at(775,120,90,NTC)+TX(788,124,"NTC","start"),[760,96,44,48]);
+ s+=G("stator",`<circle class="sym" cx="950" cy="352" r="30"/>`+TX(950,358,"M","middle","big")+TX(950,312,"Motor"),[918,300,64,86]);
+ s+=G("resolver",at(950,410,0,IND)+TX(950,440,"Resolver")+W("M970 410H985V470H960V486M930 410H915V580H930","sig"),[926,398,48,48]);
+ s+=`<path class="bar" d="M20 450H830"/>`+TX(24,441,"Isolation barrier","start","red")+TX(24,472,"LV side","start","red");
+ gx.forEach((x,i)=>s+=G("gd",box(x-24,432,48,36,"GD",gl[i])));
+ s+=W(gx.map(x=>`M${x} 468V485`).join("")+"M482 485H767M520 485V500")+TX(640,502,"PWM ×6, enable, fault","middle","mut");
+ s+=G("isops",at(230,450,90,TR)+TX(186,459,"Iso supply","end")+W("M210 436V424H456M210 464V515M250 464V515"),[188,426,70,48])+TX(420,418,"gate supply","start","mut");
+ s+=G("sdm",box(285,432,50,36,"ΣΔ","V DC")+W("M310 468V490H365V500"));
+ s+=G("iso",box(355,432,46,36,"ISO","")+W("M378 468V500M378 432V418")+TX(378,412,"HV signals"));
+ s+=G("lvcon",`<rect class="ic" x="20" y="520" width="40" height="100" rx="3"/>`+[540,575,605].map(y=>term(52,y)).join("")+TX(40,638,"LV conn."),[16,516,48,128]);
+ s+=W("M56 540H110M150 540H190");
+ s+=G("tvs",at(85,562,-90,DIO)+at(85,582,0,GND)+dot(85,540)+TX(98,570,"TVS","start","mut"),[72,540,26,54]);
+ s+=G("infilt",at(130,540,0,IND)+at(172,562,90,CAP)+at(172,582,0,GND)+dot(172,540)+TX(140,524,"Filter"),[108,512,80,82]);
+ s+=G("pmic",box(190,515,80,60,"PMIC","watchdog"));
+ s+=G("buckL",at(300,530,0,IND)+W("M270 530H280M320 530H360")+TX(300,517,"Buck L")+TX(318,552,"rails","middle","mut"),[276,505,50,52]);
+ s+=G("mcu",box(360,500,200,110,"MCU","FOC · PWM · safety"));
+ s+=G("xtal",at(325,570,0,XT)+W("M345 570H360")+TX(325,594,"Crystal"),[300,555,48,44]);
+ s+=G("canf",at(125,605,0,IND)+W("M56 605H105M145 605H190")+TX(125,628,"Choke + term."),[100,592,60,42]);
+ s+=G("can",box(190,592,60,30,"CAN","")+W("M250 607H360"));
+ s+=G("hvil",box(70,478,60,26,"HVIL","")+W("M56 575H64V491H70"));
+ s+=G("dbg",box(392,618,50,24,"JTAG","")+W("M417 610V618"));
+ s+=G("mem",box(470,618,60,24,"Flash","")+W("M500 610V618"));
+ s+=G("sense",box(840,500,70,40,"Current","sense"));
+ s+=G("rcfilt",at(760,520,0,RES)+dot(720,520)+at(720,542,90,CAP)+at(720,562,0,GND)+TX(760,506,"RC filter"),[700,496,82,80]);
+ s+=W("M840 520H780M740 520H560");
+ s+=G("resamp",at(960,500,-90,AMP)+W("M960 514V560")+TX(940,504,"Amp","end"),[944,484,40,60]);
+ s+=G("resolver",box(930,560,62,40,"RDC","")+W("M930 595H560"));
+ return s}},
+gate:{n:"Gate drive cell",vb:"0 0 1000 440",lede:"One of the six switch positions, zoomed in. A dozen small parts within a few centimetres decide switching speed, losses, EMC and short-circuit survival.",draw(){let s="";
+ s+=TX(24,26,"One switch: from the MCU's PWM pin to the power chip","start","b");
+ s+=W("M20 150H200M20 200H200M20 250H200")+TX(24,142,"PWM from MCU","start")+TX(24,192,"Fault to MCU","start")+TX(24,242,"VCC1 (LV supply)","start");
+ s+=G("isops",at(130,40,0,TR)+W("M116 20H86M116 60H86M144 20H160V30H170M144 60H160V50H170")+box(170,26,70,28,"Rectifier","")+W("M240 40H440V110")+TX(82,44,"LV in","end")+TX(340,34,"+18 V / -4 V floating rails","middle","mut"),[60,10,190,64]);
+ s+=G("gd",`<rect class="ic" x="200" y="80" width="200" height="300" rx="4"/>`+TX(300,104,"Isolated gate driver IC","middle","b")+["IN","FLT","VCC1"].map((t,i)=>TX(208,155+i*50,t,"start","mut")).join("")+[["VCC2",110],["OUTH",160],["OUTL",200],["CLAMP",240],["DESAT",290],["GND2",330],["VEE2",360]].map(([t,y])=>TX(392,y+5,t,"end","mut")).join(""),[200,80,200,300]);
+ s+=G("iso",`<path class="bar" d="M290 116V370"/>`+TX(290,398,"internal isolation barrier","middle","red"),[282,116,16,254]);
+ s+=W("M400 110H460M400 330H705M400 360H460")+dot(440,110);
+ s+=G("gdcap",at(480,110,0,CAP)+at(480,360,0,CAP)+TX(506,114,"to GND2 (KS)","start","mut")+TX(506,364,"to GND2 (KS)","start","mut"),[460,96,140,28]);
+ s+=W("M400 160H450M490 160H510M550 160H620V200M400 200H510M550 200H760")+dot(620,200);
+ s+=G("rg",at(470,160,0,DIO)+at(530,160,0,RES)+at(530,200,0,RES)+TX(530,148,"Rg,on")+TX(530,224,"Rg,off"),[450,134,104,96]);
+ s+=W("M400 240H600V200")+dot(600,200)+TX(500,256,"Miller clamp path","middle","mut");
+ s+=G("gclamp",W("M640 200V245M640 285V330M672 200V245M672 285V330")+at(640,265,90,RES)+at(672,265,90,TVS2)+dot(640,200)+dot(672,200)+dot(640,330)+dot(672,330)+TX(656,188,"Rgs + clamp","middle","mut"),[626,174,60,160]);
+ s+=W("M710 60V410","dash")+TX(704,76,"gate board","end","mut")+TX(716,76,"module","start","mut");
+ s+=G("gpins",`<rect class="sym" x="705" y="195" width="10" height="10"/><rect class="sym" x="705" y="325" width="10" height="10"/>`+TX(722,190,"G","start","b")+TX(722,320,"KS","start","b"),[700,180,40,160]);
+ s+=G("die",at(790,200,0,MOS)+TX(816,205,"Power switch","start","b"),[758,166,140,70]);
+ s+=W("M790 170V60M790 230V390M715 330H790")+dot(790,330)+TX(790,50,"Drain: to DC+ (high side) or phase (low side)","middle","mut")+TX(790,408,"Source: high-current power path","middle","mut")+TX(752,350,"Kelvin source","middle","mut");
+ s+=W("M400 290H440");
+ s+=G("desat",at(460,290,0,RES)+dot(500,290)+at(500,310,90,CAP)+at(560,290,0,DIO)+W("M480 290H540M580 290H600V425H880V90H790")+dot(790,90)+TX(530,278,"DESAT sensing","middle","mut"),[440,268,170,70]);
+ s+=TX(24,408,"Turn-on: OUTH, diode, Rg,on, gate.","start","mut")+TX(24,428,"Turn-off: gate, Rg,off, OUTL. Clamp holds it off.","start","mut");
+ return s}},
+dcdc:{n:"Main circuit",vb:"0 0 1000 420",lede:"Full bridge, resonant tank and transformer on the HV side; centre-tapped synchronous rectification on the 12 V side. Tap any symbol.",draw(){let s="";const yp=90,yn=310;
+ s+=W(`M39 ${yp}H60M100 ${yp}H300V110M39 ${yn}H60M100 ${yn}H300V290`);
+ s+=G("hvcon",term(34,yp)+term(34,yn)+TX(34,yp-12,"HV+")+TX(34,yn+24,"HV-"),[14,64,40,264]);
+ s+=G("emi",at(80,yp,0,IND)+at(80,yn,0,IND)+W("M80 100V300","dash")+W(`M130 ${yp}V180M130 220V${yn}`)+at(130,200,90,CAP)+TX(98,62,"EMI filter"),[58,50,90,272]);
+ s+=G("cin",W(`M175 ${yp}V180M175 220V${yn}`)+at(175,200,90,CAP)+TX(178,62,"Input C"),[160,50,36,272]);
+ s+=G("pri",`<rect class="ic" x="200" y="110" width="120" height="180" rx="4"/>`+at(235,155,0,sm(MOS))+at(235,245,0,sm(MOS))+at(290,155,0,sm(MOS))+at(290,245,0,sm(MOS))+W("M235 140V125H290V140M235 170V230M290 170V230M235 260V275H290V260")+dot(235,200)+dot(290,200)+TX(250,104,"Full bridge","middle","b"),[200,96,120,194]);
+ s+=G("lres",at(370,170,0,IND)+at(420,170,0,CAP)+TX(395,152,"Resonant tank"),[345,138,100,46]);
+ s+=W("M320 170H350M390 170H400M440 170H476V180M320 230H476V220");
+ s+=G("xfmr",at(490,200,0,TR)+TX(440,262,"Transformer"),[470,174,40,96]);
+ s+=`<path class="bar" d="M490 40V410"/>`+TX(482,52,"HV side","end","red")+TX(498,52,"LV side","start","red");
+ s+=W("M504 180V150H560M504 220V250H560M504 200H530V110H710M750 110H880")+dot(840,110);
+ s+=G("sr",`<rect class="ic" x="560" y="130" width="110" height="140" rx="4"/>`+at(595,200,0,sm(MOS))+at(640,200,0,sm(MOS))+TX(615,152,"Sync. rectifiers","middle","b"),[556,126,118,166]);
+ s+=W("M615 270V330M560 330H880")+at(880,330,0,GND)+TX(880,360,"Chassis");
+ s+=G("lout",at(730,110,0,IND)+W("M790 110V140M790 180V330")+at(790,160,90,CAP)+dot(790,110)+TX(740,96,"Output filter"),[705,84,105,100]);
+ s+=G("lvstud",term(886,110)+TX(898,115,"+14 V out","start"),[876,96,120,28]);
+ s+=G("iso",box(468,360,44,40,"ISO","")+W("M468 380H260V290"));
+ s+=G("dsp",box(620,360,140,40,"Digital controller","")+W("M512 380H620"));
+ s+=W("M760 380H840V110","sig")+TX(846,240,"V, I sense","start","mut");
+ return s}},
+pdu:{n:"Main circuit",vb:"0 0 1000 400",lede:"No high-frequency switching: contactors, fuses and a precharge branch, sequenced by the controller. Tap any symbol.",draw(){let s="";
+ s+=`<path class="pl" d="M30 150h40M40 162h20M30 196h40M40 208h20M30 242h40M40 254h20"/>`+W("M50 90V150M50 162V196M50 208V242M50 254V310")+TX(80,205,"Battery pack","start","b");
+ s+=W("M50 90H140M180 90H300M340 90H440M50 310H140M180 310H300M340 310H440");
+ s+=G("fuse",at(160,90,0,FUSE)+TX(160,72,"Main fuse / pyro"),[136,58,48,44]);
+ s+=G("ct",at(320,90,0,SW)+TX(320,72,"Main +"),[298,58,46,44]);
+ s+=dot(230,90)+W("M230 90V160H270M370 160H400V90")+dot(400,90);
+ s+=G("pre",at(290,160,0,SW)+at(350,160,0,RES)+TX(320,136,"Precharge"),[266,140,108,56]);
+ s+=G("shunt",at(160,310,0,RES)+W("M150 304V286M170 304V286","sig")+TX(160,280,"Shunt"),[136,266,48,56]);
+ s+=G("ct",at(320,310,0,SW)+TX(320,288,"Main -"),[298,294,46,46]);
+ s+=G("pdubus",W("M440 90H900M440 310H900","busl")+TX(500,80,"Distribution busbars","start","mut"));
+ s+=G("hvcon",term(906,90)+term(906,310)+TX(906,72,"To inverter"),[890,60,40,264]);
+ [[560,"DC-DC"],[680,"OBC"],[800,"Compressor, PTC"]].forEach(([x,l])=>{s+=dot(x,90)+dot(x,310)+W(`M${x} 90V120M${x} 160V190M${x} 254V310`)+G("aux",at(x,140,90,FUSE),[x-10,118,20,44])+G("hvcon",term(x,195)+term(x,249)+TX(x+12,226,l,"start"),[x-8,186,96,72])});
+ s+=G("pductrl",box(250,350,170,40,"PDU controller","coil drive, checks")+W("M270 350V172M320 350V322","sig"));
+ s+=G("imd",box(560,350,150,40,"Insulation monitor","")+W("M600 350V312M650 350V92","sig")+W("M710 370H740V376")+at(740,376,0,GND));
+ return s}},
+xin1:{n:"Block diagram",vb:"0 0 1000 420",lede:"Each stage keeps its own power parts; housing, cooling, HV backbone, PDU and controller are shared. Tap any label.",draw(){let s="";
+ s+=G("housing",`<rect class="ol dash" x="20" y="20" width="960" height="390" rx="8"/>`+TX(34,42,"One housing","start","b"),[24,24,140,26]);
+ s+=G("cold",TX(34,398,"Shared cold plate under all stages","start","b"),[24,382,280,22]);
+ s+=G("hvcon",term(44,170)+term(44,230)+TX(44,152,"HV in"),[26,140,36,110]);
+ s+=W("M49 170H70M49 230H70M126 170H160M126 230H160");
+ s+=G("emi",box(70,145,56,110,"EMI",""));
+ s+=`<rect class="ic" x="160" y="110" width="130" height="180" rx="4"/>`+TX(225,132,"PDU","middle","b");
+ s+=row("ct",160,162,130,"Contactors")+row("fuse",160,190,130,"Main fuse")+row("pre",160,218,130,"Precharge")+row("aux",160,246,130,"Branch fuses");
+ s+=G("sharedbus",W("M290 170H960M290 200H960","busl")+TX(765,162,"Shared HV backbone"));
+ s+=G("dom",box(330,46,620,52,"Shared domain controller","1-2 MCUs: traction, energy, PDU sequencing"));
+ s+=W("M225 110V72H330M450 98V240M650 98V240M880 98V240","sig");
+ const blk=(x,w,t,rows,out)=>`<rect class="ic" x="${x}" y="240" width="${w}" height="${rows.length*24+34}" rx="4"/>`+TX(x+w/2,260,t,"middle","b")+rows.map(([id,l],i)=>row(id,x,284+i*24,w,l)).join("")+TX(x+w/2,rows.length*24+294,out,"middle","mut");
+ s+=W("M415 200V240M615 200V240M840 200V240");
+ s+=blk(330,170,"Inverter",[["dcl","DC-link"],["pm","Power module"],["gd","Gate drivers"],["cs","Current sensors"]],"to motor");
+ s+=blk(530,170,"DC-DC",[["pri","Primary bridge"],["xfmr","Transformer"],["sr","Sync. rectifiers"]],"to 12 V net");
+ s+=blk(730,220,"On-board charger",[["pfc","PFC switches"],["lpfc","PFC chokes"],["bulk","Bulk capacitors"],["xfmr","Transformer"]],"from AC grid");
+ return s}}
+};
+
+/* ---------- Panel ---------- */
+let vi=0,sel=null,path=null,sheet=0;
+const panel=$("#panel");
+const ord=["ctrl","gd","pwr","dcdc","obc","pdu","motor","mech"];
+function brief(){const v=V[vi];const groups={};[...v.ids].forEach(id=>{const b=C[id].b;(groups[b]=groups[b]||[]).push(id)});
+ panel.innerHTML=`<p class="kick">${v.tag}</p><h2>${v.name}</h2><p>${v.sum}</p>
+ <dl class="specs">${v.specs.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+ ${v.paths?`<h3>Trace a circuit path</h3><div class="plist">${v.paths.map(p=>`<button class="pbtn path" data-path="${p}">${PATHS[p].n}</button>`).join("")}</div>`:""}
+ <h3>Build-up, top to bottom</h3><ol class="stk">${v.stack.map(s=>`<li>${s}</li>`).join("")}</ol>
+ <h3>What drives the design</h3><ul class="drv">${v.drivers.map(s=>`<li>${s}</li>`).join("")}</ul>
+ <h3>All parts: tap to inspect</h3>${ord.filter(b=>groups[b]).map(b=>`<div class="grp"><h4>${BD[b]}</h4><div class="plist">${groups[b].sort((a,c)=>C[c].imp-C[a].imp).map(id=>`<button class="pbtn" data-id="${id}"><span class="dot" style="background:${K[C[id].k][1]}"></span>${C[id].n}</button>`).join("")}</div></div>`).join("")}`;panel.scrollTop=0}
+function pathCard(){const p=PATHS[path];
+ panel.innerHTML=`<div class="acts"><button class="chip" data-act="clearpath">← All parts</button></div><p class="kick">Circuit path</p><h2>${p.n}</h2><p>${p.d}</p>
+ <ol class="steps">${p.steps.map(([id,t])=>`<li><button data-id="${id}"><b>${C[id].n}</b><span>${t}</span></button></li>`).join("")}</ol>
+ <div class="note">${p.note}</div>`;panel.scrollTop=0}
+function card(id){const c=C[id];const also=V.filter((v,i)=>i!==vi&&v.ids.has(id));const inV=V[vi].ids.has(id),al=!inV&&ALIAS[id]&&V[vi].ids.has(ALIAS[id])?ALIAS[id]:null;
+ panel.innerHTML=`<div class="acts"><button class="chip" data-act="back">${path?"← Back to path":"← All parts"}</button>${THREEok&&(inV||al)?`<button class="chip" data-act="zoom">Zoom to part</button>`:""}</div>
+ <p class="kick">${BD[c.b]}</p><h2>${c.n}</h2>
+ <div class="meta"><span class="cls"><span class="dot" style="background:${K[c.k][1]}"></span>${K[c.k][0]}</span><span class="imp">Importance ${[1,2,3,4,5].map(i=>`<i class="${i<=c.imp?"on":""}"></i>`).join("")} ${IMPW[c.imp]}</span></div>
+ ${!inV?`<p class="also">${al?`Not modelled separately in this view; highlighted as part of ${C[al].n}. See the board deep dive for the detailed part.`:"Not part of this 3D model."}</p>`:""}
+ <h3>Role</h3><p>${c.role}</p>${c.cir?`<h3>Where it sits in the circuit</h3><p>${c.cir}</p>`:""}<h3>Why it matters</h3><p>${c.why}</p>
+ ${c.dec?`<div class="dec"><b>Design decision</b><p>${c.dec}</p></div>`:""}<h3>Nuance</h3><p>${c.nu}</p>
+ <h3>Options</h3><div class="opts">${c.opt.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+ ${c.spec.length?`<h3>Typical figures</h3><dl class="specs">${c.spec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}
+ ${c.con?`<h3>Connects to</h3><div class="plist">${c.con.map(k=>`<button class="pbtn" data-id="${k}"><span class="dot" style="background:${K[C[k].k][1]}"></span>${C[k].n}</button>`).join("")}</div>`:""}
+ ${also.length?`<p class="also">Also used in: ${also.map(v=>`<button data-v="${v.id}">${v.name}</button>`).join(", ")}</p>`:""}`;
+ panel.scrollTop=0}
+function onUI(e){const b=e.target.closest("button,.s");if(!b)return;const d=b.dataset;
+ if(d.path)setPath(d.path);
+ else if(d.id&&b.classList.contains("s"))select(d.id);
+ else if(d.id){select(d.id);if(b.closest("#panel")&&innerWidth<=900&&THREEok)$("#view").scrollIntoView({behavior:"smooth",block:"start"})}
+ else if(d.act==="back"){sel=null;paint();path?pathCard():brief()}
+ else if(d.act==="clearpath")setPath(null);
+ else if(d.act==="zoom"){focus(mapId(sel));if(innerWidth<=900)$("#view").scrollIntoView({behavior:"smooth",block:"start"})}
+ else if(d.act==="details")panel.scrollIntoView({behavior:"smooth",block:"start"});
+ else if(d.sheet){sheet=+d.sheet;renderCircuit()}
+ else if(d.v){const keep=sel;location.hash=d.v;setTimeout(()=>select(keep),0)}}
+panel.addEventListener("click",onUI);$("#circuit").addEventListener("click",onUI);
+
+/* ---------- Circuit view ---------- */
+const svg=$("#svgbox"),cread=$("#cread");
+function renderCircuit(){const v=V[vi],sh=v.sheets;if(sheet>=sh.length)sheet=0;const S0=SHEETS[sh[sheet]];
+ $("#ctabs").innerHTML=sh.length>1?sh.map((k,i)=>`<button class="chip" data-sheet="${i}" aria-pressed="${i===sheet}">${SHEETS[k].n}</button>`).join(""):"";
+ $("#pathbar").innerHTML=(v.paths||[]).map(p=>`<button class="chip" data-path="${p}" aria-pressed="${p===path}">${PATHS[p].n}</button>`).join("");
+ $("#circLede").textContent=S0.lede;svg.setAttribute("viewBox",S0.vb);svg.innerHTML=S0.draw();paint()}
+function readout(){if(sel){const c=C[sel];cread.innerHTML=`<div class="rd"><b>${c.n}</b> <span class="cls sm"><span class="dot" style="background:${K[c.k][1]}"></span>${K[c.k][0]}</span><p>${c.cir||c.role}</p><div class="acts">${path?`<button class="chip" data-act="back">← Back to path</button>`:""}<button class="chip" data-act="details">Full details</button></div></div>`}
+ else if(path){const p=PATHS[path];cread.innerHTML=`<div class="rd"><b>${p.n}</b><p>${p.d}</p><ol class="steps mini">${p.steps.map(([id,t])=>`<li><button data-id="${id}"><b>${C[id].n}</b><span>${t}</span></button></li>`).join("")}</ol><div class="note">${p.note}</div></div>`}
+ else cread.innerHTML=`<p class="hint">Tap a symbol to identify it, or pick a path above to trace energy and signals step by step. Selections stay in sync with the 3D model.</p>`}
+
+/* ---------- Tabs / routing ---------- */
+const tabs=[...document.querySelectorAll("#tabs a")];
+function route(){const h=location.hash.slice(1);const i=Math.max(0,V.findIndex(v=>v.id===h));show(i)}
+addEventListener("hashchange",route);
+
+/* ---------- Scene ---------- */
+let R,S,cam,ctl,dirty=true,filt="all",mode="real",ex=.85,showTags=true;
+const EXK=3.2;
+const view=$("#view"),cv=$("#cv"),tagBox=$("#tags"),selTag=$("#selTag"),tip=$("#tip");
+if(THREEok){
+ $("#load").remove();
+ R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ S=new THREE.Scene();cam=new THREE.PerspectiveCamera(36,1,.5,800);
+ ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.screenSpacePanning=true;ctl.addEventListener("change",()=>dirty=true);
+ S.add(new THREE.HemisphereLight(0xffffff,0x7a8696,.9));
+ const d1=new THREE.DirectionalLight(0xffffff,.95);d1.position.set(25,45,30);S.add(d1);
+ const d2=new THREE.DirectionalLight(0xffffff,.35);d2.position.set(-30,18,-25);S.add(d2);
+ const grid=new THREE.GridHelper(90,45,0x8a9097,0x8a9097);grid.material.transparent=true;grid.material.opacity=.18;grid.position.y=-.02;S.add(grid);
+ const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(view);
+}else{$("#load").textContent="The 3D engine could not load here. The part guide and circuit view still work."}
+
+function show(i){vi=i;sel=null;if(path&&!(V[i].paths||[]).includes(path))path=null;sheet=0;tabs.forEach((a,j)=>a.setAttribute("aria-current",j===i));
+ if(THREEok){if(root){S.remove(root);root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})}
+  root=new THREE.Group();parts=[];tags=[];seed=7;V[i].build();S.add(root);
+  tagBox.innerHTML=tags.map(t=>`<span class="tag">${t.text}</span>`).join("");tags.forEach((t,j)=>t.el=tagBox.children[j]);
+  applyEx();fit()}
+ renderCircuit();path?pathCard():brief()}
+function applyEx(){parts.forEach(g=>g.position.y=g.userData.L*ex*EXK);dirty=true}
+function mapId(id){const ids=V[vi].ids;return ids.has(id)?id:(ALIAS[id]&&ids.has(ALIAS[id])?ALIAS[id]:id)}
+function hiSet(){if(sel)return new Set([mapId(sel)]);if(path)return new Set(PATHS[path].steps.map(s=>mapId(s[0])));return null}
+function paint(){const hs=hiSet(),ms=sel?mapId(sel):null;
+ if(THREEok)parts.forEach(g=>{const id=g.userData.id,c=C[id],on=filt==="all"||c.k===filt,isH=!hs||hs.has(id);
+  g.traverse(m=>{if(!m.isMesh)return;const mt=m.material;mt.color.setHex(mode==="real"?m.userData.c:K[c.k][2]);let op=m.userData.op;
+   if(!on)op=Math.min(op,.07);else if(!isH)op=Math.min(op,.14);mt.opacity=op;mt.transparent=op<1;mt.depthWrite=op>=.5;
+   mt.emissive.setHex(ms&&id===ms?0x6a0008:(hs&&!ms&&isH?0x400006:0));mt.needsUpdate=true})});
+ svg.querySelectorAll(".s").forEach(el=>{const id=el.dataset.id,on=hs&&(id===sel||(path&&!sel&&PATHS[path].steps.some(s=>s[0]===id))||hs.has(mapId(id)));el.classList.toggle("on",!!on);el.classList.toggle("dim",!!hs&&!on)});
+ document.querySelectorAll("[data-path]").forEach(b=>{if(b.classList.contains("chip"))b.setAttribute("aria-pressed",b.dataset.path===path)});
+ readout();dirty=true}
+function boxOf(id){const b=new THREE.Box3();parts.forEach(g=>{if(!id||g.userData.id===id)b.expandByObject(g)});return b}
+function fit(){const b=boxOf(),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()).length();ctl.target.copy(c);
+ const dir=new THREE.Vector3(1,.9,1.25).normalize();cam.position.copy(c).addScaledVector(dir,s*(cam.aspect<1?2.15:1.45));cam.near=s/80;cam.far=s*12;cam.updateProjectionMatrix();ctl.update();dirty=true}
+function focus(id){if(!id||!THREEok||!parts.some(g=>g.userData.id===id))return;const b=boxOf(id),c=b.getCenter(new THREE.Vector3()),s=Math.max(b.getSize(new THREE.Vector3()).length(),4);
+ const dir=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(c);cam.position.copy(c).addScaledVector(dir,s*2.6+8);ctl.update();dirty=true}
+function select(id){sel=id;paint();if(id)card(id);else path?pathCard():brief()}
+function setPath(p){path=p&&p!==path?p:null;sel=null;paint();path?pathCard():brief()}
+
+/* picking */
+const rc=THREEok?new THREE.Raycaster():null,pt=THREEok?new THREE.Vector2():null;
+function pick(e){const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(pt,cam);
+ const hits=rc.intersectObjects(parts,true).filter(h=>h.object.material.opacity>.1);if(!hits.length)return null;
+ const h=hits.find(h=>idOf(h.object)!=="housing")||hits[0];return idOf(h.object)}
+function idOf(o){while(o&&!(o.userData&&o.userData.id))o=o.parent;return o?o.userData.id:null}
+let down=null,hoverQ=null;
+if(THREEok){
+ cv.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY}});
+ cv.addEventListener("pointerup",e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;const id=pick(e);if(id)select(id);else if(sel)select(null);else if(path)setPath(null)});
+ cv.addEventListener("dblclick",e=>{const id=pick(e);if(id){select(id);focus(id)}});
+ cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")hoverQ=e});
+ cv.addEventListener("pointerleave",()=>{tip.style.display="none";hoverQ=null});
+}
+selTag.addEventListener("click",()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
+
+/* controls */
+document.querySelectorAll("#filters .chip").forEach(b=>b.addEventListener("click",()=>{filt=b.dataset.f;document.querySelectorAll("#filters .chip").forEach(c=>c.setAttribute("aria-pressed",c===b));paint()}));
+$("#ex").addEventListener("input",e=>{ex=+e.target.value;applyEx()});
+$("#mode").addEventListener("click",e=>{mode=mode==="real"?"class":"real";e.currentTarget.setAttribute("aria-pressed",mode==="class");paint()});
+$("#lbl").addEventListener("click",e=>{showTags=!showTags;e.currentTarget.setAttribute("aria-pressed",showTags);tagBox.style.display=showTags?"":"none"});
+$("#reset").addEventListener("click",()=>{if(THREEok){sel=null;path=null;paint();brief();fit()}});
+
+/* render loop */
+const v3=THREEok?new THREE.Vector3():null;
+function proj(x,y,z){v3.set(x,y,z).project(cam);return {x:(v3.x+1)/2*view.clientWidth,y:(1-v3.y)/2*view.clientHeight,ok:v3.z<1}}
+function draw(){
+ if(hoverQ){const e=hoverQ;hoverQ=null;const id=pick(e);const r=cv.getBoundingClientRect();if(id){tip.textContent=C[id].n;tip.style.display="block";tip.style.left=(e.clientX-r.left+14)+"px";tip.style.top=(e.clientY-r.top+12)+"px";cv.style.cursor="pointer"}else{tip.style.display="none";cv.style.cursor="grab"}}
+ if(!dirty)return;dirty=false;R.render(S,cam);
+ if(showTags)tags.forEach(t=>{const p=proj(t.x,t.y+t.L*ex*EXK,t.z);t.el.style.display=p.ok?"":"none";t.el.style.left=p.x+"px";t.el.style.top=p.y+"px";t.el.style.opacity=(sel||path)?.3:1});
+ const ms=sel?mapId(sel):null;
+ if(ms&&parts.some(g=>g.userData.id===ms)){const b=boxOf(ms),c=b.getCenter(new THREE.Vector3());const p=proj(c.x,b.max.y,c.z);selTag.style.display=p.ok?"block":"none";selTag.style.left=Math.min(Math.max(p.x,90),view.clientWidth-90)+"px";selTag.style.top=Math.max(p.y,44)+"px";selTag.innerHTML=`${C[sel].n}<small>${K[C[sel].k][0]}${innerWidth<=900?" · details ↓":""}</small>`}else selTag.style.display="none"}
+function loop(){requestAnimationFrame(loop);if(ctl.update())dirty=true;draw()}
+route();
+if(THREEok)loop();
+window.__dbg={V,C,get parts(){return parts},select,setPath,fit,setEx:v=>{ex=v;applyEx()}};
+}
+</script>
+<script src="lessons.js"></script>
+<script src="learn.js"></script>
+</body>
+</html>

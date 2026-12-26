@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-page="geography"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kaLmaoOxZU9/ko/UPRM/xXq2jqTZmOmyglxhQVc5/eA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><title>World geography</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081a26);--ink:light-dark(#051c2c,#eef4f8);--soft:light-dark(#4c5b67,#a9bac7);--line:light-dark(#d3dae0,#27404f);--sea:light-dark(#f2f5f7,#0c2433);--land:light-dark(#c6ced5,#2b4353);--hit:light-dark(#2251ff,#00a9f4);--known:light-dark(#8fa8ff,#1d6f98);--btn:light-dark(#051c2c,#00a9f4);--btnt:light-dark(#fff,#051c2c);--good:light-dark(#00704a,#5fd6a4);--bad:light-dark(#b3261e,#ff9b92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+#app{min-height:100%;display:grid;grid-template-rows:auto auto 1fr}
+header{display:flex;align-items:center;gap:8px 20px;padding:8px 16px;flex-wrap:wrap}
+h1{font-size:22px;margin-right:auto}
+nav{display:flex;gap:4px}
+nav button{min-height:44px;padding:0 12px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+nav button[aria-current]{color:var(--ink);border-color:var(--hit)}
+#map{position:relative;background:var(--sea);height:34vh;min-height:210px;overflow:hidden}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#zoom{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;background:var(--bg);border-radius:6px;font-weight:600;font-size:15px}
+#tools{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}#tools button{width:44px;height:44px;background:var(--bg);border-radius:6px;font-size:24px;font-weight:600;line-height:1}
+.finding #cv{cursor:pointer}.foot button:disabled{opacity:.45;cursor:default}
+@media(max-width:859px){.finding #map{height:58vh}.finding.found #map{height:44vh}}
+#bigflag{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:var(--sea);padding:18px}
+#bigflag img{height:100%;max-height:260px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 6px #0004)}
+@media(max-width:480px){header{flex-wrap:nowrap;gap:8px;padding:4px 12px}h1{font-size:19px;white-space:nowrap}nav button{padding:0 7px;font-size:15px;white-space:nowrap}}
+#panel{padding:14px 16px 96px;max-width:720px;width:100%;margin:auto;margin-top:0}
+.step{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:15px;margin-bottom:12px}
+.pips{display:flex;gap:4px;flex:1}.pips i{height:5px;flex:1;background:var(--line);border-radius:3px}.pips .on{background:var(--hit)}.pips .no{background:var(--bad)}
+.who{display:flex;gap:16px;align-items:center}
+.who img{width:104px;border:1px solid var(--line);flex:none}
+h2{font-size:clamp(28px,4vw,42px)}
+.who p,.sub{margin:4px 0 0;color:var(--soft);font-size:15px}
+.fact{font-size:19px;line-height:1.4;margin:16px 0;font-weight:500;text-wrap:pretty}
+dl{margin:0;border-top:2px solid var(--ink)}
+dl div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft);font-size:15px;line-height:1.55}dd{margin:0;font-weight:600}dd span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.src{font-size:14px;color:var(--soft);margin:12px 0 0}a{color:inherit;text-underline-offset:2px}
+.foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:2}
+.foot button,.go{min-height:48px;border-radius:6px;padding:0 20px;font-weight:600;border:1px solid var(--line)}
+.foot .pri,.go{flex:1;background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.go{width:100%;margin:16px 0}
+.q{font-size:clamp(24px,3vw,32px);margin:0 0 16px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:58px;padding:8px 12px;border:2px solid var(--line);border-radius:6px;text-align:start;font-weight:600;overflow-wrap:break-word}
+.opts button:not(:disabled):hover{border-color:var(--hit)}
+.opts button:disabled{cursor:default;color:var(--soft)}
+.opts .ok{border-color:var(--good);color:var(--good)!important}.opts .no{border-color:var(--bad);color:var(--bad)!important;text-decoration:line-through}
+.say{margin:16px 0 0;font-size:17px}.say b{display:block}
+.score{font:600 72px/1 'Source Serif 4',Georgia,serif;margin:0 0 6px}
+.miss{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--ink)}.miss li{padding:10px 0;border-bottom:1px solid var(--line)}.miss b{display:block}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;background:var(--hit)}
+h3{font-size:16px;margin:24px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
+.grid button{display:flex;gap:10px;align-items:center;text-align:start;min-height:44px;font-size:15px}.grid img{width:32px;border:1px solid var(--line);flex:none}
+@media(min-width:860px){
+#app{height:100%;min-height:0;grid-template:auto minmax(0,1fr)/minmax(0,1.5fr) minmax(380px,1fr)}
+header{grid-column:1/-1;padding:10px 24px}h1{font-size:26px}
+#map{height:auto}#side{display:flex;flex-direction:column;min-height:0}
+#panel{overflow-y:auto;flex:1;padding:20px 28px;margin:0}
+.foot{position:static;padding:14px 28px}.who img{width:132px}}
+@media(max-height:480px) and (max-width:859px){#map{height:60vh;min-height:0}}
+</style></head><body><script src="../app.js?v=59c8b25772"></script>
+<div id="app">
+<header><h1>World geography</h1><nav aria-label="Views"><button id="t-lesson">Lesson</button><button id="t-atlas">My atlas</button></nav></header>
+<div id="map"><canvas id="cv" role="img" aria-label="World map"></canvas><div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div><button id="zoom">Whole world</button><div id="bigflag" hidden><img alt="Flag to identify"></div></div>
+<div id="side"><main id="panel" tabindex="-1"><p>Loading the map and flags…</p></main><div class="foot" id="foot" hidden></div></div>
+</div>
+<script src="../vendor/d3-7.9.0.min.js"></script>
+<script src="../vendor/topojson-3.0.2.min.js"></script>
+<script src="countries.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),C=window.COUNTRIES,BY=Object.fromEntries(C.map(c=>[c.id,c]));
+const NEW=5,QMAX=15,KEY='geoProgress',DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const big=n=>n>=1e9?(n/1e9).toFixed(2)+' billion':n>=1e6?(n/1e6).toFixed(n<1e7?1:0)+' million':n>=1e5?(Math.round(n/1e3)*1e3).toLocaleString('en'):(Math.round(n/100)*100).toLocaleString('en');
+const round2=n=>{const p=10**(Math.floor(Math.log10(n))-1);return Math.round(n/p)*p};
+const near=n=>{n=round2(n);return'About '+(n>=1e9?+(n/1e9).toFixed(1)+' billion':n>=1e6?+(n/1e6).toFixed(1)+' million':n.toLocaleString('en'))};
+
+// ---- progress: c = learned countries {s strength, n asked, w wrong, m missed kinds, t last quiz}, tests, sess = current lesson
+let P={v:1,c:{},tests:[],sess:null},synced=false;
+const clean=o=>{o=JSON.parse(JSON.stringify(o||{}));return{v:1,c:o.c||{},tests:Array.isArray(o.tests)?o.tests:[],sess:o.sess||null}};
+const merge=(a,b)=>{const c={...a.c};for(const k in b.c)if(!c[k]||b.c[k].t>c[k].t)c[k]=b.c[k];
+ const T=new Map([...a.tests,...b.tests].map(x=>[x.t,x]));
+ const sess=!a.sess?b.sess:!b.sess?a.sess:b.sess.u>a.sess.u?b.sess:a.sess;
+ return{v:1,c,tests:[...T.values()].sort((x,y)=>x.t-y.t).slice(-100),sess}};
+try{P=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+let ref=null,timer=0,busy=false,again=false;
+function save(){if(P.sess)P.sess.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}clearTimeout(timer);if(ref)timer=setTimeout(push,1200)}
+async function push(){if(busy){again=true;return}busy=true;
+ try{const s=await ref.get();if(!(s.metadata&&s.metadata.fromCache)){if(s.exists)P=merge(P,clean(s.data()));await ref.set(JSON.parse(JSON.stringify(P)));synced=true}}catch{synced=false}
+ busy=false;if(again){again=false;push()}}
+async function connect(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+ const id=await user.id();if(!id)return;ref=db.doc('data/users/'+id+'/progress');
+ const s=await ref.get();if(s.metadata&&s.metadata.fromCache&&!s.exists){return}
+ const before=JSON.stringify([P.c,P.sess]);if(s.exists)P=merge(P,clean(s.data()));synced=true;
+ try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}
+ if(JSON.stringify([P.c,P.sess])!==before)render();else if(view==='atlas'&&!card)render();
+ if(Object.keys(P.c).length||P.sess)push()}catch{}}
+const learned=()=>C.filter(c=>P.c[c.id]);
+
+// ---- lesson and quiz
+const KINDS=['find','capital','flag','export','pop','dish','fact'];
+const now=k=>k==='map'?'find':k; // 'map' was the older multiple choice map question; saved quizzes may still hold it
+const can=(id,k)=>k!=='capital'||!BY[id].noCap;
+// Pairs that would make a question unfair: near-identical flags, shared facts, the same dish under two names
+const CLASH={flag:[['ROU','TCD'],['IDN','POL']],fact:[['ZMB','ZWE'],['PER','BOL'],['ETH','KAZ']],dish:[['KEN','ZWE','ZMB','LSO'],['COD','AGO'],['MAR','DZA'],['QAT','ARE'],['KIR','VUT']]};
+const clash=(k,a,b)=>(CLASH[k]||[]).some(g=>g.includes(a.id)&&g.includes(b.id));
+const capital=c=>c.capAsk||c.capital;
+const val={capital,export:c=>c.export,dish:c=>c.dish};
+function options(c,k){
+ if(k==='find')return[];
+ if(k==='pop'){const f=shuffle([.12,.3,3,8].filter(x=>c.pop*x<1.6e9&&c.pop*x>2e3)).slice(0,3);while(f.length<3)f.push([.04,.6,.015][f.length]);return shuffle([near(c.pop),...f.map(x=>near(c.pop*x))])}
+ const seen=new Set([...Object.keys(P.c),...P.sess.ids]);
+ const pool=shuffle(C.filter(x=>x!==c&&!clash(k,x,c))).sort((a,b)=>rank(b)-rank(a));
+ function rank(x){return(x.region===c.region?1:0)+(seen.has(x.id)?1:0)}
+ const pick=[c];if(k==='capital'&&c.city)pick.push({id:'',capital:c.city});for(const x of pool){if(pick.length===4)break;if(k==='capital'&&(x.noCap||x.capAsk))continue;if(val[k]&&pick.some(y=>val[k](y)===val[k](x)||clash(k,x,y)))continue;pick.push(x)}
+ return shuffle(pick.map(x=>val[k]?val[k](x):x.id))}
+const answer=q=>{const c=BY[q.id];return q.k==='pop'?near(c.pop):val[q.k]?val[q.k](c):c.id};
+const due=c=>{const p=P.c[c.id];return(Date.now()-p.t+DAY/4)/(2**p.s*DAY)+(p.m&&p.m.length?2:0)};
+// Never more than 15 questions: up to 5 on earlier countries, the rest on the new ones
+function makeQuiz(ids){
+ const old=learned().filter(c=>!ids.includes(c.id)).sort((a,b)=>due(b)-due(a));
+ const nOld=ids.length?Math.min(5,old.length):Math.min(QMAX,old.length*3);
+ const nNew=Math.min(QMAX-nOld,ids.length*3),q=[],used={};
+ const add=(id,prefer)=>{const u=used[id]||(used[id]=[]);const count=k=>q.filter(x=>x.k===k).length;
+  const k=(prefer||[]).map(now).find(x=>!u.includes(x)&&KINDS.includes(x)&&can(id,x))||shuffle(KINDS.filter(x=>!u.includes(x)&&can(id,x))).sort((a,b)=>count(a)-count(b))[0];u.push(k);q.push({id,k})};
+ const s=shuffle(ids);for(let i=0;i<nNew;i++)add(s[i%s.length],i<s.length?['find']:i===s.length||i===s.length+1?['capital']:null); // every new country is found on the map once
+ const pool=old.slice(0,ids.length?nOld:QMAX);for(let i=0;i<nOld;i++)add(pool[i%pool.length].id,P.c[pool[i%pool.length].id].m);
+ let r=shuffle(q);for(let i=1;i<r.length;i++)if(r[i].id===r[i-1].id){const j=r.findIndex((x,n)=>n>i&&x.id!==r[i].id);if(j>0)[r[i],r[j]]=[r[j],r[i]]}
+ return r.map(x=>({...x,o:options(BY[x.id],x.k)}))}
+function newLesson(){P.sess={ids:C.filter(c=>!P.c[c.id]).slice(0,NEW).map(c=>c.id),i:0,ph:'learn',u:0};if(!P.sess.ids.length)P.sess.ph='none'}
+function startQuiz(){const S=P.sess;S.q=makeQuiz(S.ids);S.at=0;S.a=[];S.ph='quiz'}
+function review(){P.sess={ids:[],i:0,ph:'learn',u:0};startQuiz()}
+function finish(){const S=P.sess,t=Date.now(),by={};
+ S.q.forEach((q,i)=>{const b=by[q.id]||(by[q.id]={r:[],w:[]});(S.a[i]===answer(q)?b.r:b.w).push(q.k)});
+ for(const id of new Set([...S.ids,...Object.keys(by)])){const o=P.c[id]||{s:0,n:0,w:0,m:[]},b=by[id]||{r:[],w:[]};
+  P.c[id]={s:b.w.length?Math.max(0,o.s-1):Math.min(7,o.s+1),n:o.n+b.r.length+b.w.length,w:o.w+b.w.length,m:[...new Set([...(o.m||[]).map(now).filter(k=>!b.r.includes(k)),...b.w])],t}}
+ P.tests.push({t,s:S.q.filter((q,i)=>S.a[i]===answer(q)).length,of:S.q.length});P.tests=P.tests.slice(-100);S.ph='done'}
+
+// ---- map
+const cv=$('cv'),cx=cv.getContext('2d'),BW=1000;
+// areas the border data draws apart from the country that counts them as its own
+const ALIAS={'Somaliland':'SOM','N. Cyprus':'CYP'};
+let pick=null,wrong=null,finding=false;
+let paths=[],W=0,H=0,dpr=1,T={k:1,x:0,y:0},hit=null,anim=0,BH=500,box={};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const css=n=>{cv.style.color='var(--'+n+')';return getComputedStyle(cv).color};
+function buildMap(topo){
+ const fs=topojson.feature(topo,topo.objects.countries).features,pr=d3.geoNaturalEarth1().rotate([-11,0]);
+ pr.fitWidth(BW,{type:'Sphere'});BH=pr([11,-60])[1]+8;const gp=d3.geoPath(pr),num=Object.fromEntries(C.map(c=>[c.num,c]));
+ paths=fs.map(f=>{const c=num[f.id],n=f.properties.name,b=gp.bounds(f);return{c,key:ALIAS[n]||(c?c.id:'x:'+n),name:c?c.name:n,b,p:new Path2D(gp(f)||'')}});
+ for(const f of paths)if(!f.c)box[f.key]=box[f.key]||f.b;
+ for(const f of fs){const c=num[f.id];if(!c)continue;
+  // frame the main landmass, so far-off territories do not zoom the map out
+  const ps=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).map(q=>({type:'Polygon',coordinates:q})).map(g=>({b:gp.bounds(g),a:gp.area(g)})).sort((a,b)=>b.a-a.a);
+  let b=ps[0].b.map(x=>[...x]);const m=[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2],R=Math.max(28,b[1][0]-b[0][0]);
+  for(const p of ps){const x=(p.b[0][0]+p.b[1][0])/2,y=(p.b[0][1]+p.b[1][1])/2;if(Math.hypot(x-m[0],y-m[1])<R){b[0][0]=Math.min(b[0][0],p.b[0][0]);b[0][1]=Math.min(b[0][1],p.b[0][1]);b[1][0]=Math.max(b[1][0],p.b[1][0]);b[1][1]=Math.max(b[1][1],p.b[1][1])}}
+  box[c.id]=b}
+ for(const c of C)if(c.at){const[x,y]=pr(c.at);box[c.id]=[[x-.6,y-.6],[x+.6,y+.6]];if(!paths.some(p=>p.c===c))paths.push({c,key:c.id,name:c.name,p:new Path2D()})}
+}
+const home=()=>{const k=Math.max(W/BW,Math.min(H/BH,W/BW*1.25));return{k,x:(W-BW*k)/2,y:(H-BH*k)/2}};
+const target=id=>{const b=box[id];if(!b)return home();const w=b[1][0]-b[0][0],h=b[1][1]-b[0][1],k=Math.max(home().k,Math.min(W*.42/w,H*.55/h,Math.min(W,H)/(Math.max(w,h)<3?75:38)));return{k,x:W/2-(b[0][0]+b[1][0])/2*k,y:H/2-(b[0][1]+b[1][1])/2*k}};
+function draw(){if(!W)return;const land=css('land'),bg=css('sea'),hi=css('hit'),kn=css('known'),ink=css('ink'),soft=css('soft'),bad=css('bad');
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+ cx.setTransform(dpr*T.k,0,0,dpr*T.k,dpr*T.x,dpr*T.y);cx.lineJoin='round';cx.lineWidth=.7/T.k;cx.strokeStyle=bg;
+ const col=view==='atlas';let top=null;
+ for(const p of paths){const on=p.c&&p.c.id===hit;if(on){top=p;continue}cx.fillStyle=pick&&p.key===pick?ink:wrong&&p.key===wrong?bad:col&&p.c&&P.c[p.c.id]?kn:land;cx.fill(p.p);cx.stroke(p.p)}
+ if(top){cx.fillStyle=hi;cx.fill(top.p);cx.stroke(top.p)}
+ if(hit&&box[hit]){const b=box[hit],w=(b[1][0]-b[0][0])*T.k,h=(b[1][1]-b[0][1])*T.k;if(Math.max(w,h)<26){cx.setTransform(dpr,0,0,dpr,0,0);const x=(b[0][0]+b[1][0])/2*T.k+T.x,y=(b[0][1]+b[1][1])/2*T.k+T.y;
+  cx.beginPath();cx.arc(x,y,18,0,7);cx.strokeStyle=hi;cx.lineWidth=3;cx.stroke();if(!top||Math.max(w,h)<5){cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=hi;cx.fill()}}}
+ // tiny countries get a dot to aim at while finding, and rings show what was pressed
+ cx.setTransform(dpr,0,0,dpr,0,0);
+ if(finding)for(const p of paths)if(p.c&&p.key!==pick&&size(p.key)<5){const[x,y]=mid(p.key);cx.beginPath();cx.arc(x,y,3.5,0,7);cx.fillStyle=soft;cx.fill()}
+ for(const[k,colr]of[[pick,ink],[wrong,bad]])if(k&&box[k]&&size(k)<26){const[x,y]=mid(k);cx.beginPath();cx.arc(x,y,16,0,7);cx.strokeStyle=colr;cx.lineWidth=3;cx.stroke();cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=colr;cx.fill()}
+}
+const size=k=>{const b=box[k];return Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1])*T.k},mid=k=>{const b=box[k];return[(b[0][0]+b[1][0])/2*T.k+T.x,(b[0][1]+b[1][1])/2*T.k+T.y]};
+const zoomer=d3.zoom().on('zoom',e=>{T=e.transform;draw()}),sel=d3.select(cv);
+function fly(to,ms=900){if(!W)return;const h=home();zoomer.scaleExtent([h.k*.9,h.k*140]);const z=d3.zoomIdentity.translate(to.x,to.y).scale(to.k);
+ if(still.matches||!ms)sel.interrupt().call(zoomer.transform,z);else sel.transition().duration(ms).ease(d3.easeCubicInOut).call(zoomer.transform,z)}
+let close=true;
+function show(id,near=true,ms){hit=id;close=!!id&&near;$('zoom').hidden=!id;$('zoom').textContent=close?'Whole world':'Zoom in';fly(close?target(id):home(),ms);draw()}
+$('zoom').onclick=()=>finding?fly(home()):show(hit,!close);
+for(const[i,f]of[['zin',2],['zout',.5]])$(i).onclick=()=>{const k=Math.max(home().k,Math.min(home().k*140,T.k*f)),g=k/T.k;fly(k===home().k?home():{k,x:W/2-(W/2-T.x)*g,y:H/2-(H/2-T.y)*g},300)};
+const hitAt=(x,y)=>{cx.setTransform(dpr*T.k,0,0,dpr*T.k,dpr*T.x,dpr*T.y);return paths.find(p=>cx.isPointInPath(p.p,x*dpr,y*dpr))};
+// a press on land counts as that country; a press at sea, or close in, snaps to a tiny country beside it
+function press(x,y){const land=hitAt(x,y),R=!land?24:T.k>home().k*8?14:0;let best=land,d=R;
+ if(!land||size(land.key)>26)for(const p of paths)if((p.c||!land)&&size(p.key)<20){const m=mid(p.key),e=Math.hypot(m[0]-x,m[1]-y);if(e<d){d=e;best=p}}
+ // still at sea: the nearest shore, then the island group whose waters these are
+ for(let q=6;!best&&q<=24;q+=6)for(let i=0;!best&&i<16;i++)best=hitAt(x+q*Math.cos(i*Math.PI/8),y+q*Math.sin(i*Math.PI/8));
+ if(!best)best=paths.filter(p=>{const b=box[p.key],u=(x-T.x)/T.k,v=(y-T.y)/T.k;return b&&u>b[0][0]&&u<b[1][0]&&v>b[0][1]&&v<b[1][1]&&size(p.key)/T.k<45}).sort((a,b)=>size(a.key)-size(b.key))[0];
+ if(!best){$('hint').textContent='That is open water. Press a country.';return}
+ pick=best.key;$('check').disabled=false;$('hint').textContent='Your choice is marked on the map. Press another country to change it.';draw();
+ if(size(pick)<40){const b=box[pick],t=target(pick),k=Math.min(t.k,70/Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1]));if(k>T.k*1.2)fly({k,x:W/2-(b[0][0]+b[1][0])/2*k,y:H/2-(b[0][1]+b[1][1])/2*k},600)}}
+function both(a,b){if(!b||!box[b])return show(a);hit=a;wrong=b;close=true;const t=target(a);
+ const A=box[a],B=box[b],x0=Math.min(A[0][0],B[0][0]),y0=Math.min(A[0][1],B[0][1]),x1=Math.max(A[1][0],B[1][0]),y1=Math.max(A[1][1],B[1][1]),k=Math.max(home().k,Math.min(t.k,W*.8/(x1-x0),H*.75/(y1-y0)));
+ $('zoom').hidden=false;$('zoom').textContent='Whole world';fly(k===home().k?home():{k,x:W/2-(x0+x1)/2*k,y:H/2-(y0+y1)/2*k});draw()}
+sel.call(zoomer).on('dblclick.zoom',null).on('click',e=>{if(e.defaultPrevented)return;const[x,y]=d3.pointer(e);if(finding)return press(x,y);if(view!=='atlas')return;const p=hitAt(x,y);if(p&&p.c&&P.c[p.c.id]){card=p.c.id;render()}});
+const ro=new ResizeObserver(()=>{const r=$('map').getBoundingClientRect();if(r.width===W&&r.height===H)return;W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;if(close&&hit&&wrong)both(hit,wrong);else fly(close&&hit?target(hit):home(),0);draw()});
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+
+// ---- flags are inert image files, never page markup
+let FL={};const flag=id=>FL[id]||'';
+// ---- views
+let view=location.hash==='#atlas'?'atlas':'lesson',card=null;
+const foot=h=>{$('foot').innerHTML=h;$('foot').hidden=!h};
+const cardHTML=c=>`<div class="who"><img src="${flag(c.id)}" alt="Flag of ${esc(c.name)}"><div><h2>${esc(c.name)}</h2><p>${esc(c.region)}</p></div></div>
+<p class="fact">${esc(c.fact)}</p>
+<dl><div><dt>Capital</dt><dd>${esc(c.capital)}</dd></div>
+<div><dt>Largest export</dt><dd>${esc(c.export)}<span>By value, ${esc(c.exportYear||'latest listed')}</span></dd></div>
+<div><dt>Population</dt><dd>${big(c.pop)}<span>${esc(c.popYear)} estimate</span></dd></div>
+<div><dt>National dish</dt><dd>${esc(c.dish)}<span>${esc(c.dishAbout)}</span></dd></div></dl>
+<p class="src">Sources: <a href="${esc(c.src)}">fact and export</a>, <a href="https://data.worldbank.org/indicator/SP.POP.TOTL?locations=${esc(c.iso.toUpperCase())}">population</a>, <a href="https://en.wikipedia.org/wiki/National_dish">national dish</a>. Many countries have no official dish, so this is the one most often named.</p>`;
+const ASK={find:c=>`Press ${c.name} on the map`,capital:c=>`What is the ${c.capKind||'capital'} of ${c.name}?`,map:()=>'Which country is highlighted?',flag:()=>'Whose flag is this?',export:c=>`What is the largest export of ${c.name}?`,pop:c=>`How many people live in ${c.name}?`,dish:c=>`What is the national dish of ${c.name}?`,fact:c=>`Which country is this? ${c.fact}`};
+const TELL={find:c=>`${c.name} is shown in blue. Its capital: ${c.capital}.`,capital:c=>`Capital of ${c.name}: ${c.capital}.${c.city?` ${c.city} is well known, but it is not the capital.`:''}`,map:c=>`This is ${c.name}. Its capital: ${c.capital}.`,flag:c=>`This is the flag of ${c.name}.`,export:c=>`${c.name}: ${c.export}.`,pop:c=>`${c.name} has about ${big(c.pop)} people.`,dish:c=>`${c.dish}: ${c.dishAbout}`,fact:c=>`${c.name}. ${c.fact}`};
+const label=(q,v)=>['map','flag','fact'].includes(q.k)?BY[v].name:v;
+const usable=S=>S&&Array.isArray(S.ids)&&S.ids.every(i=>BY[i])&&(!S.q||S.q.every(q=>BY[q.id]&&(q.k==='find'||q.o.includes(answer(q)))));
+function render(){
+ for(const v of['lesson','atlas'])view===v?$('t-'+v).setAttribute('aria-current','page'):$('t-'+v).removeAttribute('aria-current');
+ const n=learned().length;$('t-atlas').textContent=`My atlas (${n})`;$('bigflag').hidden=true;pick=wrong=null;finding=false;
+ $('panel').scrollTop=0;if(innerWidth<860)scrollTo(0,0);
+ {const S=P.sess;$('app').classList.toggle('finding',view==='lesson'&&!!S&&S.ph==='quiz'&&usable(S)&&S.q[S.at].k==='find');$('app').classList.toggle('found',!!S&&S.ph==='quiz'&&!!S.a&&S.a[S.at]!==undefined)}
+ if(view==='atlas')return atlas(n);
+ if(!usable(P.sess)){newLesson();save()}
+ const S=P.sess;
+ if(S.ph==='learn'){const c=BY[S.ids[S.i]];
+  $('panel').innerHTML=`<div class="step"><span>Country ${S.i+1} of ${S.ids.length}</span><span class="pips">${S.ids.map((_,i)=>`<i class="${i<=S.i?'on':''}"></i>`).join('')}</span></div>`+cardHTML(c);
+  foot(`${S.i?'<button id="back">Back</button>':''}<button class="pri" id="next">${S.i<S.ids.length-1?'Next country':'Start the quiz'}</button>`);
+  if($('back'))$('back').onclick=()=>{S.i--;save();render()};
+  $('next').onclick=()=>{if(S.i<S.ids.length-1)S.i++;else startQuiz();save();render()};
+  cv.setAttribute('aria-label','World map with '+c.name+' highlighted');show(c.id);return}
+ if(S.ph==='quiz'){const q=S.q[S.at],c=BY[q.id],a=S.a[S.at],done=a!==undefined,right=answer(q);
+  $('panel').innerHTML=`<div class="step"><span>Question ${S.at+1} of ${S.q.length}</span><span class="pips">${S.q.map((x,i)=>`<i class="${S.a[i]===undefined?'':S.a[i]===answer(x)?'on':'no'}"></i>`).join('')}</span></div>
+<h2 class="q">${esc(ASK[q.k](c))}</h2>${q.k==='find'&&!done?'<p class="sub" id="hint" role="status">Pinch or use + to zoom in. You can change your choice before you check it.</p>':''}<div class="opts">${q.o.map((v,i)=>`<button data-i="${i}" ${done?'disabled':''} class="${done?v===right?'ok':v===a?'no':'':''}">${esc(label(q,v))}</button>`).join('')}</div>
+<div aria-live="polite">${done?`<p class="say"><b>${a===right?'Correct':'Not quite'}</b>${q.k==='find'&&a!==right&&a!=='skip'?esc('You pressed '+(paths.find(p=>p.key===a)?.name||'another country')+', shown in red. '):''}${esc(TELL[q.k](c))}</p>`:''}</div>`;
+  $('panel').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(S.a[S.at]!==undefined)return;S.a[S.at]=q.o[+b.dataset.i];save();render();$('next')?.focus({preventScroll:true})});
+  foot(done?`<button class="pri" id="next">${S.at<S.q.length-1?'Next question':'See my result'}</button>`:'');
+  if(q.k==='find'&&!done){finding=true;foot('<button id="skip">I don\'t know</button><button class="pri" id="check" disabled>Check my answer</button>');const put=v=>{S.a[S.at]=v;save();render();$('next').focus({preventScroll:true})};$('skip').onclick=()=>put('skip');$('check').onclick=()=>pick&&put(pick)}
+  if(done)$('next').onclick=()=>{if(S.at<S.q.length-1)S.at++;else finish();save();render()};
+  $('bigflag').hidden=!(q.k==='flag'&&!done);if(q.k==='flag')$('bigflag').firstChild.src=flag(c.id);
+  cv.setAttribute('aria-label',done?'World map with '+c.name+' highlighted':'World map');
+  // the map gives nothing away: it only lights up for the map question, or once the answer is in
+  if(finding){cv.setAttribute('aria-label','World map. '+ASK.find(c));show(null);$('zoom').hidden=false;$('zoom').textContent='Whole world'}
+  else if(q.k==='find'&&done)both(c.id,a!==right&&a!=='skip'?a:null);
+  else if(q.k==='map'||done)show(c.id,true,q.k==='map'&&done?0:900);else show(null);return}
+ const left=C.length-n;
+ if(S.ph==='done'){const ok=S.q.filter((q,i)=>S.a[i]===answer(q)).length,miss=S.q.filter((q,i)=>S.a[i]!==answer(q));
+  $('panel').innerHTML=`<p class="score">${ok} of ${S.q.length}</p><h2>${miss.length?'Review these before you go on':'Every answer correct'}</h2><p class="sub">${n} of ${C.length} countries learned. Missed ones come back in later quizzes.</p>${miss.length?`<ul class="miss">${miss.map(q=>`<li><b>${esc(q.k==='fact'?'Which country fits this fact?':q.k==='map'||q.k==='find'?'Finding '+BY[q.id].name+' on the map':q.k==='flag'?'The flag of '+BY[q.id].name:ASK[q.k](BY[q.id]))}</b>${esc(TELL[q.k](BY[q.id]))}</li>`).join('')}</ul>`:''}`;
+ }else $('panel').innerHTML=`<h2>You have learned all ${C.length} countries</h2><p class="sub">Keep them fresh with a mixed quiz. More countries are added over time.</p>`;
+ foot(left?`<button id="again">Mixed quiz</button><button class="pri" id="next">Next ${Math.min(NEW,left)} countries</button>`:`<button class="pri" id="again">Mixed quiz</button>`);
+ $('again').onclick=()=>{review();save();render()};if($('next'))$('next').onclick=()=>{newLesson();save();render()};
+ show(null)}
+function atlas(n){
+ if(card&&BY[card]){$('panel').innerHTML=cardHTML(BY[card]);foot('<button class="pri" id="back">Back to my atlas</button>');$('back').onclick=()=>{card=null;render()};return show(card)}
+ const L=learned(),last=P.tests.slice(-5),R=[...new Set(L.map(c=>c.region))].sort();
+ $('panel').innerHTML=`<h2>${n?`${n} of ${C.length} countries learned`:'Your atlas is empty so far'}</h2><div class="bar"><i style="width:${n/C.length*100}%"></i></div>
+<p class="sub">${n?'Tap a country here or on the map to read its card again.':'Finish your first lesson and its five countries appear here and on the map.'}${last.length?` Latest quiz scores: ${last.map(t=>`${+t.s}/${+t.of}`).join(', ')}.`:''}</p>
+${R.map(r=>`<h3>${esc(r)}</h3><div class="grid">${L.filter(c=>c.region===r).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button data-c="${c.id}"><img src="${flag(c.id)}" alt="">${esc(c.name)}</button>`).join('')}</div>`).join('')}
+<h3>About the data</h3><p class="src" style="margin:0">The bank has ${C.length} countries so far. Facts and largest exports come from the final <a href="https://github.com/factbook/factbook.json">CIA World Factbook</a>, which closed in February 2026, with mostly 2023 trade data. Population is the <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank</a> 2025 estimate. Dishes were compared across <a href="https://en.wikipedia.org/wiki/National_dish">Wikipedia</a>, <a href="https://worldpopulationreview.com/country-rankings/countries-national-dishes">World Population Review</a> and <a href="https://www.remitly.com/blog/en-gb/culture/national-dishes/">Remitly</a>. Borders are from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, which shows who controls an area and takes no side in disputes. Your progress is saved on this device, and on your others if sync is on.</p>`;
+ $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{card=b.dataset.c;render()});
+ const busyL=P.sess&&P.sess.ph==='quiz';
+ foot(`${n>=NEW&&!busyL?'<button id="again">Mixed quiz</button>':''}<button class="pri" id="next">${busyL?'Continue the quiz':'Go to the lesson'}</button>`);
+ if($('again'))$('again').onclick=()=>{review();save();go('lesson')};$('next').onclick=()=>go('lesson');
+ show(null)}
+function go(v){view=v;card=null;history.replaceState(null,'',v==='atlas'?'#atlas':'#lesson');render()}
+$('t-lesson').onclick=()=>go('lesson');$('t-atlas').onclick=()=>go('atlas');
+addEventListener('hashchange',()=>{const v=location.hash==='#atlas'?'atlas':'lesson';if(v!==view)go(v)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-4]$/.test(e.key))document.querySelector(`.opts button[data-i="${e.key-1}"]:not(:disabled)`)?.click()});
+Promise.all([fetch('world.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch('flags.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([w,f])=>{
+ for(const k in f)FL[k]=URL.createObjectURL(new Blob([f[k]],{type:'image/svg+xml'}));
+ buildMap(w);ro.observe($('map'));const r=$('map').getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;fly(home(),0);render();connect()
+}).catch(e=>{console.error(e);$('panel').innerHTML='<p>The map could not load. Check your connection and reload the page.</p>'});
+}
+</script></body></html>

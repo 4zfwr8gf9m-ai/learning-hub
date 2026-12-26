@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" data-page="machines">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-6tabrjirMznCkpJaDf+2ENmyoAEbal0IR09QM1x6Dh8=' 'sha256-e4w0RMI1tK6eRimTGbHiPRChVhrqTmyrQva9fEroG6E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electric Machine Architecture</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering reference, consultant exhibit, calm and exact
+   IDEA: a to-scale 3D service model you can orbit, X-ray and explode, with a system schematic beside it
+   PICTURE: shaded 3D machine with realistic components, orange HV cables and animated energy particles
+   COLOUR and TYPE: white ground, red #E2000F for HV and emphasis, greys; Source Sans 3 (Myriad-like)
+   LAYOUT: red title band, lessons, machine builder, 3D explorer (stage + detail panel), single-line diagram, collapsed reference (options, matching, six formulas, workbench) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131416);--ink:light-dark(#1d1d1b,#ececec);--mute:light-dark(#5b5b5b,#a7a7a7);--soft:light-dark(#f1f1f0,#1c1e21);--line:light-dark(#d9d9d9,#33363a);--red:light-dark(#E2000F,#ff3b47);--hv:var(--red);--hyd:light-dark(#1b63ad,#5aa2ec);--mech:light-dark(#3a3a3a,#c8c8c8);--lv:light-dark(#b07000,#f0b13c);--th:light-dark(#0b7f74,#3cc3b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3","Myriad Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,32px);font-weight:700;max-width:32ch}h3{font-size:19px}
+.lede{color:var(--mute);max-width:68ch;margin:10px 0 0}.note{font-size:13px;color:var(--mute);margin-top:14px}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body><script src="../app.js?v=59c8b25772"></script>
+
+<style>
+.hero{background:var(--red);color:#fff}
+.hero h1{font-size:clamp(30px,4.2vw,48px);font-weight:700;max-width:24ch}
+.hero p{max-width:66ch;margin:14px 0 0;color:#fff;opacity:.92;font-size:17px}
+.seg{display:inline-flex;background:rgba(255,255,255,.16);border-radius:10px;padding:4px;margin-top:22px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:#fff;padding:10px 18px;min-height:44px;border-radius:7px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1d1d1b}
+.seg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.take{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.take div{background:rgba(0,0,0,.14);border-radius:8px;padding:12px 14px;font-size:15px}
+.take b{display:block;font-size:16px}
+@media(max-width:760px){.take{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.jump{display:flex;gap:8px;margin-top:20px;overflow-x:auto}.jump a{flex:none;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:9px 16px;min-height:44px;font-weight:600;text-decoration:none}
+.jump a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.lt{display:flex;gap:6px;overflow-x:auto;margin:18px 0 0;padding:4px 4px 10px}
+.lt button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.lt button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lt button:focus-visible,.les button:focus-visible,.bld button:focus-visible,.les input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.prog{font-size:14px;color:var(--mute);margin:12px 0 0}
+.les{border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.6vw,32px);margin-top:8px}
+.les .part{font-size:14px;color:var(--mute);font-weight:600}.les h3{font-size:clamp(23px,2.8vw,30px);margin:4px 0 0;max-width:30ch}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:16px;align-items:start}
+@media(max-width:900px){.lg{grid-template-columns:minmax(0,1fr)}}
+.lg p{margin:0 0 12px;max-width:62ch}.lg ul{margin:0 0 12px;padding-left:20px}.lg li{margin:5px 0}
+.rem{background:var(--red);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600;font-size:17px}
+:root[data-theme=dark] .rem,:root[data-theme=dark] .chain button[aria-pressed=true]{background:#c4000d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rem,:root:not([data-theme=light]) .chain button[aria-pressed=true]{background:#c4000d}}
+.viz{background:var(--soft);border-radius:10px;padding:16px}.viz .cap{font-size:14px;color:var(--mute);margin:10px 0 0}.viz h4{margin:0 0 10px;font-size:16px}
+.viz svg{display:block;width:100%;height:auto}.viz svg text{font:600 14px "Source Sans 3",sans-serif;fill:var(--ink)}
+.chain{display:grid;gap:6px}.chain button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:48px;cursor:pointer;font-weight:700}
+.chain button i{font-style:normal;color:var(--mute);font-size:18px;text-align:center}.chain button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}.chain button[aria-pressed=true] i{color:#fff}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 12px;font-size:15px}.hb b{font-weight:700;text-align:right}.hb u{grid-column:1/-1;display:block;height:16px;background:var(--line);border-radius:3px;text-decoration:none;overflow:hidden;position:relative}.hb u i{display:block;height:100%;background:var(--mute)}.hb.r u i{background:var(--red)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.pick button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 13px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lg .ck{display:grid;gap:6px;margin:12px 0;padding:0;list-style:none}.ck li{margin:0;padding:8px 12px;background:var(--bg);border-radius:6px;border:1px solid var(--line);font-size:15px}.ck b{float:right;padding-left:10px}.ck .no b{color:var(--red)}
+.viz label{display:block;font-size:14px;font-weight:600;margin-top:8px}.viz input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
+.mt{display:grid;gap:8px}.mt div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}.mt b{display:block;font-size:17px}.mt span{display:block;margin-top:3px}
+.src2{font-size:14px;color:var(--mute);margin-top:16px}.src2 a,.foot a{color:inherit}
+.q{border-top:2px solid var(--ink);margin-top:20px;padding-top:12px}.q h4{margin:0 0 10px;font-size:17px;max-width:60ch}.q .o{display:grid;gap:8px;max-width:760px}
+.q .o button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.q .o button.ok{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}.q .o button.bad{border-color:var(--red);color:var(--red)}.q .ex2{margin:12px 0 0;max-width:68ch}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:20px}.nav2 button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:700}.nav2 button:last-child{background:var(--ink);color:var(--bg)}.nav2 button:disabled{visibility:hidden}
+.bld{background:var(--soft)}.bg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;margin-top:18px;align-items:start}@media(max-width:900px){.bg2{grid-template-columns:minmax(0,1fr)}}
+.bld h3{margin:18px 0 8px;font-size:18px}.bld h3:first-child{margin-top:0}
+.op{display:grid;gap:8px}.op button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.35}.op button b{display:block;font-size:16px}.op button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.out2{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,24px)}
+.cnt{display:flex;gap:28px;flex-wrap:wrap}.cnt div{font-size:15px;color:var(--mute)}.cnt b{display:block;font-size:40px;line-height:1;color:var(--red)}
+.dr{border-top:1px solid var(--line);padding:14px 0 0;margin-top:14px}.dr>b{font-size:17px}.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.dl span{background:var(--soft);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.3}.dl span b{display:block}
+@media(max-width:480px){.dl{grid-template-columns:minmax(0,1fr)}}
+.dr p{margin:4px 0;font-size:15px}.sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-top:2px solid var(--ink);margin-top:16px;padding-top:12px;font-size:15px}.sg ul{margin:4px 0 0;padding-left:18px}@media(max-width:480px){.sg{grid-template-columns:minmax(0,1fr)}}
+.go3{background:var(--red);color:#fff;border:0;border-radius:8px;padding:11px 18px;min-height:44px;font-weight:700;cursor:pointer;margin-top:14px}
+details.more{border-top:1px solid var(--line);margin-top:12px}details.more>summary{cursor:pointer;font-weight:700;padding:11px 0;min-height:44px}
+details.ref{border-top:2px solid var(--ink);margin-top:18px}details.ref>summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 0;min-height:44px}
+.seg.lite{background:var(--soft);border:1px solid var(--line);margin:14px 0 0}.bld .seg.lite{background:var(--bg)}.seg.lite button{color:var(--ink)}.seg.lite button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg.lite button:focus-visible{outline-color:var(--red)}
+</style>
+<header class="band hero"><div class="wrap">
+<h1>Pick the job first, then the motor, then the inverter</h1>
+<p>Twelve short lessons on pairing motors with power electronics, and on the different ways to build an electric wheel loader and an electric excavator. Plain language first; the formulas are tucked away at the end.</p>
+<nav class="jump" aria-label="Sections"><a href="#lessons">Lessons</a><a href="#build">Build a machine</a><a href="#model">3D model</a><a href="#reference">Reference</a></nav>
+</div></header>
+<section class="band" id="lessons"><div class="wrap">
+<h2>Learn it in twelve steps</h2>
+<p class="prog" id="prog"></p>
+<div class="lt" id="lt" role="group" aria-label="Choose a lesson"></div>
+<article class="les" id="les"></article>
+</div></section>
+<section class="band bld" id="build"><div class="wrap">
+<h2>Build a machine and see which motors and inverters it needs</h2>
+<p class="lede">Choose one option per job. The list shows every drive you now have to pair, and what the choice gives and costs you.</p>
+<div class="seg lite" role="group" aria-label="Machine to build"><button type="button" data-mach="loader">Wheel loader</button><button type="button" data-mach="excavator">Excavator</button></div>
+<div class="bg2"><div id="bopt"></div><div class="out2" id="bout" aria-live="polite"></div></div>
+</div></section>
+
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:20px}
+@media(max-width:980px){.ex{grid-template-columns:minmax(0,1fr)}}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.modes button,.tools button{border:1px solid var(--line);background:var(--bg);padding:8px 14px;min-height:44px;border-radius:22px;cursor:pointer;font-weight:600;font-size:15px}
+.modes button[aria-pressed=true],.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modes button:focus-visible,.tools button:focus-visible,.clist button:focus-visible,.pn button:focus-visible,.lb:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mdesc{font-size:15px;color:var(--mute);min-height:48px;margin:0 0 10px;max-width:72ch}
+.stage{position:relative;height:clamp(360px,62vh,640px);background:var(--soft);border-radius:12px;overflow:hidden;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.hint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none;background:color-mix(in srgb,var(--soft) 80%,transparent);padding:2px 8px;border-radius:6px}
+.scale{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none;text-align:right}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;padding:20px;text-align:center}
+.lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbls[hidden]{display:none}
+.lb{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:28px;min-width:28px;padding:0 8px;justify-content:center;border-radius:14px;border:2px solid #fff;background:var(--c);color:#fff;font:700 13px "Source Sans 3",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap;will-change:transform}
+.lb span{display:none;font-weight:600}.lb.on span{display:inline}.lb.on{z-index:2;outline:2px solid var(--ink)}.lb.dim{opacity:.3}
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px}
+.tools .grp{display:flex;gap:6px;flex-wrap:wrap}
+.tools label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-weight:600}
+.tools input[type=range]{width:140px;accent-color:var(--red);min-height:44px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.legend .ln{width:22px;height:4px;border-radius:2px}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:16px;padding:0;list-style:none}
+.clist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:15px}
+.clist button[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.num{flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.panel{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:var(--bg)}
+@media(min-width:981px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+.panel h3{font-size:24px;margin-top:6px}.panel .role{font-size:17px;font-weight:600;margin:10px 0}
+.panel h4{font-size:14px;margin:18px 0 6px;color:var(--mute);font-weight:700}
+.panel ul{margin:0;padding-left:18px}.panel li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:13px;border-radius:4px;padding:2px 8px;background:var(--soft);font-weight:600}
+.mnote{background:var(--soft);border-left:4px solid var(--red);padding:10px 12px;margin-top:12px;font-size:15px}
+.mnote.geo{border-left-color:var(--mute)}
+@media(max-width:600px){.hint,.scale{display:none}.stage{height:400px}}
+.spec{width:100%;border-collapse:collapse;font-size:15px}.spec td{padding:5px 0;border-bottom:1px solid var(--line)}.spec td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:10px}
+.links button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:4px 10px;font-size:14px;cursor:pointer;min-height:36px}
+.pn{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+.pn button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+@media(max-width:700px){.arch{grid-template-columns:minmax(0,1fr)}}
+.arch button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.arch button b{display:block;font-size:16px}.arch button small{display:block;font-size:13px;color:var(--mute);line-height:1.3;margin-top:2px}
+.arch button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.arch button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ob{border-top:2px solid var(--ink);margin-top:18px;padding-top:4px}.obh{color:var(--red)!important;font-size:14px!important}.obt{font-weight:700;font-size:17px;margin:2px 0 8px}.fit{background:var(--soft);padding:8px 10px;border-radius:6px;font-size:15px;margin-top:12px}
+.d-hv{--c:var(--hv)}.d-hyd{--c:var(--hyd)}.d-mech{--c:#5a5d61}.d-lv{--c:var(--lv)}.d-th{--c:var(--th)}
+</style>
+<section class="band" id="model"><div class="wrap">
+<h2 id="ex-title">See where every part sits and how energy moves</h2>
+<p class="lede">Pick a machine and a layout, then tap a part. The first view is plain language; open the engineering detail only if you want it.</p>
+<div class="seg lite" role="group" aria-label="Machine"><button type="button" id="m-loader" aria-pressed="true">Wheel loader</button><button type="button" id="m-excavator" aria-pressed="false">Excavator</button></div>
+<div class="ex">
+<div>
+<div class="arch" id="arch" role="group" aria-label="Machine layout"></div>
+<div class="modes" id="modes" role="group" aria-label="Energy flow mode"></div>
+<p class="mdesc" id="mdesc"></p>
+<div class="stage" id="stage"><div class="msg" id="msg">Loading 3D model…</div><div class="lbls" id="lbls"></div><div class="hint">Drag to orbit · pinch or scroll to zoom · two-finger or right-drag to pan</div><div class="scale" id="scale"></div></div>
+<div class="tools">
+<div class="grp" role="group" aria-label="Camera view"><button data-v="iso" aria-pressed="true">3D</button><button data-v="side" aria-pressed="false">Side</button><button data-v="top" aria-pressed="false">Top</button><button data-v="rear" aria-pressed="false">Rear</button></div>
+<div class="grp"><button id="t-xray" aria-pressed="true">X-ray body</button><button id="t-lbl" aria-pressed="true">Labels</button></div>
+<label for="t-exp">Explode<input id="t-exp" type="range" min="0" max="1" step="0.01" value="0"></label>
+</div>
+<div class="legend">
+<span><i style="background:var(--hv)"></i>HV electrical</span><span><i style="background:var(--hyd)"></i>Hydraulic</span><span><i style="background:#5a5d61"></i>Mechanical</span><span><i style="background:var(--lv)"></i>24 V and controls</span><span><i style="background:var(--th)"></i>Thermal</span>
+<span><i class="ln" style="background:#ff6a00"></i>HV cable</span><span><i class="ln" style="background:#111"></i>Hydraulic hose</span><span>Moving dots: energy flow (red electric, grey shaft, blue oil, teal coolant)</span>
+</div>
+<ul class="clist" id="clist"></ul>
+</div>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<p class="note">Geometry is built to scale in metres for a representative 14 t loader and 22 t excavator; it is not a specific OEM product. Grey figure is a 1.8 m person, grid squares are 1 m. Component ranges are indicative, not supplier data.</p>
+</div></section>
+
+<style>
+.sldb{background:var(--soft)}
+.sld{display:grid;grid-template-columns:240px 16px minmax(0,1fr);gap:0 18px;margin-top:24px;align-items:stretch}
+.src{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+.card b{display:block;font-size:16px}.card small{color:var(--mute);font-size:13px;display:block;line-height:1.35}
+.card.hv{border-left:5px solid var(--hv)}
+.bus{background:var(--hv);border-radius:8px;position:relative}
+.bus span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.rows{display:flex;flex-direction:column;gap:8px}
+.br{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
+.fuse{font-size:12px;font-weight:700;border:2px solid var(--hv);color:var(--hv);border-radius:12px;padding:2px 8px;white-space:nowrap}
+.br .card{padding:8px 12px}.out{font-size:14px;color:var(--mute)}
+.sld button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:760px){.sld{grid-template-columns:minmax(0,1fr)}.bus{height:16px;margin:12px 0}.bus span{transform:translate(-50%,-50%)}.br{grid-template-columns:auto minmax(0,1fr);}.br .out{grid-column:1/-1;padding-left:4px}}
+</style>
+<section class="band sldb"><div class="wrap">
+<h2>Every drive hangs off one battery bus, each behind its own fuse</h2>
+<p class="lede">The battery and PDU must cope with all the drives working together. Tap any block to open it in the 3D view.</p>
+<div class="sld" id="sld"></div>
+</div></section>
+
+<style>
+table.eq{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px}
+.eq th{text-align:left;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.eq td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+.eq td:nth-child(2){font-weight:600;white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style><style>
+.cmp{background:var(--soft)}
+.cmp table.eq td:first-child{font-weight:700;min-width:9em}.cmp table.eq td:nth-child(2){white-space:normal;font-weight:400}
+.cmp .tag{display:inline-block;font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:4px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.cmp h3{font-size:22px;margin-top:34px}
+</style><style>.mb{background:var(--soft)}.eq.m td:nth-child(2){white-space:normal;font-weight:400}.eq.m td:first-child{font-weight:700}</style><style>
+.wb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:20px;align-items:start}
+@media(max-width:900px){.wb{grid-template-columns:minmax(0,1fr)}}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.presets button{border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.presets button:focus-visible{outline:3px solid var(--red)}
+fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:10px 0 0}legend{font-weight:700;font-size:16px;padding:0 8px 0 0}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+@media(max-width:480px){.fg{grid-template-columns:minmax(0,1fr)}}
+.fg label{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.fg .iu{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fg input,.fg select{flex:1;border:0;background:transparent;color:var(--ink);font:16px "Source Sans 3",sans-serif;padding:9px 10px;min-height:44px;width:100%}
+.fg .iu:focus-within{outline:3px solid var(--red);outline-offset:1px}.fg .u{padding:0 10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.res{display:grid;gap:10px}
+.rg{border-top:2px solid var(--ink);padding-top:10px}.rg h3{font-size:17px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st{background:var(--soft);border-radius:8px;padding:10px 12px}
+.st .v{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.1;white-space:nowrap}.st .v small{font-size:14px;font-weight:600;color:var(--mute);margin-left:3px}
+.st .l{font-size:13px;color:var(--mute);line-height:1.3;margin-top:3px}
+.st.key{background:var(--red);color:#fff}.st.key .l,.st.key .v small{color:#fff;opacity:.9}
+.verdict{border-left:4px solid var(--red);background:var(--soft);padding:10px 12px;font-size:15px}
+.wbt td:nth-child(n+2){text-align:right;white-space:nowrap}.wbt{font-size:14px}
+.warn{font-size:14px;color:var(--ink);margin:4px 0 0;padding-left:18px}
+</style>
+<section class="band" id="reference"><div class="wrap">
+<h2>Reference, for when you want the detail</h2>
+<p class="lede">You do not need any of this to follow the lessons.</p>
+<details class="ref" id="ref-formulas"><summary>Six formulas worth keeping</summary><table class="eq stack"><thead><tr><th>For</th><th>Formula</th><th>Use it to</th></tr></thead><tbody><tr><td>Battery current</td><td style="white-space:normal">Current = power ÷ voltage</td><td>See why higher voltage means thinner cables.</td></tr><tr><td>Motor power</td><td style="white-space:normal">Power (kW) = torque (Nm) × speed (rpm) ÷ 9550</td><td>Check that a motor's torque and speed really add up to the power you need.</td></tr><tr><td>Gears</td><td style="white-space:normal">Output torque = motor torque × gear ratio × efficiency</td><td>Trade motor speed for wheel or swing torque.</td></tr><tr><td>Pushing force</td><td style="white-space:normal">Force = wheel torque ÷ wheel radius</td><td>Compare with grip: beyond that the tyres only spin.</td></tr><tr><td>Pump power</td><td style="white-space:normal">Power (kW) = pressure (bar) × flow (l/min) ÷ 600</td><td>Size the pump motor. Allow for pump losses on top.</td></tr><tr><td>Battery size</td><td style="white-space:normal">Energy = average power × hours ÷ usable share</td><td>Size the battery for the shift, with room for ageing.</td></tr></tbody></table></details>
+<details class="ref" id="ref-calc"><summary>Sizing calculator</summary>
+
+<p class="lede">First-order calculations with typical efficiencies (inverter 95%, driveline 90%, pump 88% overall, power factor 0.85). Use it to sanity-check a concept and to see which input drives which component.</p>
+<div class="presets" id="presets"></div>
+<p class="note">Presets are illustrative sample machines, not specific products.</p>
+<div class="wb"><form id="form" autocomplete="off"></form><div class="res" id="res"></div></div>
+</details>
+<details class="ref" id="ref-match"><summary>Full matching checklist</summary>
+
+<p class="lede">Checklist for each interface in the chain. Most integration problems seen in electrified machines come from one of these rows.</p>
+<table class="eq m stack"><thead><tr><th>Interface</th><th>What must match</th><th>Rule of thumb and what goes wrong</th></tr></thead><tbody>
+<tr><td>Battery to inverter</td><td>DC voltage window</td><td>Inverter DC range must cover pack minimum (empty, cold, under load) to maximum (full, while regenerating). If not: power derates or trips at low SoC.</td></tr>
+<tr><td>Inverter to motor</td><td>Current, voltage, sensor, safe state</td><td>Continuous Arms ≥ motor RMS current over the duty cycle; peak Arms ≥ current at peak torque for the required seconds. Motor back-EMF at overspeed handled by ASC. Same resolver or encoder type and validated motor parameters.</td></tr>
+<tr><td>Motor to duty cycle</td><td>Continuous vs peak torque</td><td>RMS torque of a measured cycle below continuous rating; peaks within the thermal time constant. Sizing to peak only gives a heavy, expensive motor; sizing to average only gives overheating.</td></tr>
+<tr><td>Motor to gearbox or pump</td><td>Speed, torque, interface</td><td>Motor max speed ≥ gearbox input or pump max; pump minimum speed for lubrication respected; SAE flange and spline; torsional vibration checked.</td></tr>
+<tr><td>Pump to valve to actuators</td><td>Flow, pressure, control concept</td><td>Displacement × speed covers peak flow. Decide constant-speed LS, or speed-variable pump control coordinated with EH valves; mixing concepts gives sluggish or unstable hydraulics.</td></tr>
+<tr><td>PDU to all loads</td><td>Current, breaking, pre-charge, fuses</td><td>Continuous rating with diversity, contactor DC breaking ≥ worst fault current, pre-charge sized for the sum of all DC-link capacitors, fuse I²t coordinated with cables.</td></tr>
+<tr><td>Thermal loops</td><td>Temperature and flow per component</td><td>Battery about 20 to 35 °C on its own loop; e-drives commonly up to ~65 °C coolant inlet. Check flow and pressure drop through every component in series.</td></tr>
+<tr><td>Controls and safety</td><td>Protocols, power limits, safety level</td><td>CAN J1939 or CANopen, BMS power-limit signals honoured by VCU; safety functions to ISO 13849 or ISO 19014; electrical safety of earth-moving machines per ISO 14990; insulation monitoring.</td></tr>
+<tr><td>Charging</td><td>Standard, power, thermal</td><td>Inlet standard of the customer's site (CCS2, GB/T, MCS); BMS charge curve vs charger rating; battery heating and cooling during charging.</td></tr>
+</tbody></table>
+</details>
+<details class="ref" id="ref-options"><summary>All subsystem options compared</summary><div class="cmp" style="background:none">
+
+<p class="lede">The layouts in the 3D model are combinations of these building blocks. Red tags show where each option appears in the model. Moving down each table, efficiency and controllability rise, while motor count, inverter count, HV routing and functional-safety demands rise with them.</p>
+<h3>Propulsion and motion options</h3>
+<table class="eq stack"><thead><tr><th>Option</th><th>How it works</th><th>What it demands from the system</th><th>Key challenges</th><th>Optimization levers</th></tr></thead><tbody>
+<tr><td>Central motor + gearbox + axles<span class="tag">Loader A</span></td><td>One motor replaces engine and torque converter; a 1 to 3-speed box and propeller shafts feed conventional axles with differentials.</td><td>One motor and inverter sized for full rimpull through the low ratio; shift-under-load gearbox; propeller shaft through the hinge.</td><td>Shift quality without a torque converter; stall heating; 8 to 15% driveline loss.</td><td>Ratio choice around the duty cycle; torque-filled shifts; single speed if spread allows; reuse of diesel axles.</td></tr>
+<tr><td>Dual e-axles<span class="tag">Loader B</span></td><td>A motor, fixed reduction and differential integrated into each axle; front and rear driven independently.</td><td>Two motors and inverters; fixed ratio must cover rimpull and top speed; flex-rated HV across the articulation joint.</td><td>Ratio spread on one gear; ground clearance and sealing; front-axle HV routing.</td><td>Load-following torque split; single-axle drive at light load; different front/rear ratios.</td></tr>
+<tr><td>Geared hub motors<span class="tag">Loader C</span></td><td>A compact high-speed motor and high-ratio planetary inside each wheel; no differential, torque set per wheel.</td><td>Four motors and inverters; very high torque density; high-integrity torque monitoring; HV and coolant to every wheel end.</td><td>Wheel-end sealing, shock and heat; cost of four drives; low thermal mass under stall.</td><td>Torque vectoring and slip control; wheel deactivation at light load; identical units on all corners.</td></tr>
+<tr><td>Direct drive (gearless)<span class="tag">Excavator C swing</span></td><td>A low-speed, high-torque motor drives the wheel, sprocket or slewing ring with no gearbox.</td><td>Motor sized for full output torque at output speed, so it is large in diameter; very high current at low frequency; stiff structure for the air gap.</td><td>Mass and cost; air-gap stability; copper losses at low speed. The workbench shows the torque penalty.</td><td>Zero backlash and precise control; fewer wear parts; structural integration with the bearing.</td></tr>
+<tr><td>Hydrostatic travel from an e-pump<span class="tag">Excavator A</span></td><td>The main e-pump feeds hydraulic travel motors with planetary final drives through the centre joint.</td><td>Pump flow for travel; centre joint passages; no HV below the swing centre.</td><td>Double conversion loss (electric → hydraulic → mechanical); joint leakage.</td><td>Two-speed displacement; pump speed control; keep when travel is a small energy share.</td></tr>
+<tr><td>Electric track drives<span class="tag">Excavator B and C</span></td><td>An e-motor and planetary final drive in each sprocket, fed through an HV slip ring.</td><td>HV slip ring; two inverters; low-speed torque for drawbar pull; sealing for water.</td><td>Slip-ring reliability and insulation; sprocket shock loads; software tracking.</td><td>Higher travel efficiency and downhill regen; field weakening instead of 2-speed motors.</td></tr>
+<tr><td>eSwing with planetary reducer<span class="tag">Excavator A</span></td><td>A medium-speed motor drives the slewing ring through a multi-stage reducer and pinion.</td><td>Peak torque × ratio for acceleration; bus and battery absorbing short regen pulses.</td><td>Regen clipped by battery charge limits; backlash and operator feel.</td><td>Torque profile shaping; full electric braking; ultracap or high-power cells if needed.</td></tr>
+</tbody></table>
+<h3>eHydraulics and work function options</h3>
+<table class="eq stack"><thead><tr><th>Option</th><th>How it works</th><th>What it demands from the system</th><th>Key challenges</th><th>Optimization levers</th></tr></thead><tbody>
+<tr><td>Constant-speed e-pump (drop-in)<span class="tag">Loader A</span><span class="tag">Excavator A</span></td><td>E-motor runs the existing variable load-sensing pump at fixed speed; valves and cylinders unchanged.</td><td>Motor sized like the diesel's hydraulic share; simple speed control.</td><td>Standby and throttling losses stay; shared pump couples functions.</td><td>Auto-idle and stop-start; lower margin and standby pressure.</td></tr>
+<tr><td>Speed-variable pump drive<span class="tag">Loader B</span></td><td>Pump flow is set by motor speed; fixed or variable displacement; pump stops or idles slowly when not needed.</td><td>Fast motor acceleration (~100 to 200 ms to full flow); high torque at low speed; pressure feedback and coordinated control.</td><td>Response versus a swash-plate pump; low-speed pump lubrication; stall heating when holding pressure.</td><td>Combined speed and displacement control; joystick feed-forward; separate steering pump.</td></tr>
+<tr><td>Multi-pump, zonal e-pumps<span class="tag">Loader B (work + steering)</span></td><td>Separate e-pumps for function groups (work, steering, swing or travel), so functions at different pressures do not share one pump.</td><td>More motors and inverters; packaging of several units; controller that allocates power.</td><td>Part count and cost; sizing each pump for its group's peaks.</td><td>Group functions by pressure level and duty; right-size small pumps; share one inverter platform.</td></tr>
+<tr><td>Hydraulic hybrid (accumulators)<span class="tag">Excavator B</span></td><td>Central e-pump and valve, plus accumulators that store boom-lowering and swing-braking oil for reuse.</td><td>Accumulators with matched pre-charge; recovery and discharge valves; charge and discharge strategy.</td><td>Low energy density and bulk; pressure mismatch; more valves to tune.</td><td>Pre-charge from measured pressures; reuse in the next motion; low battery charge-power demand.</td></tr>
+<tr><td>Electro-hydraulic actuators (EHA)<span class="tag">Loader C</span><span class="tag">Excavator C</span></td><td>One servo-motor and bidirectional pump per cylinder; no central pump or metering valve; regenerates on overrunning loads.</td><td>Four-quadrant servo drive per actuator; flow balancing for differential cylinders; load-holding valves; HV along the attachment.</td><td>Cost and count; heat in compact units; low-speed smoothness; electronics on boom and arm.</td><td>Right-size per function; regen into the DC bus and energy sharing; integrated motor-pump-inverter units.</td></tr>
+<tr><td>Electromechanical actuators</td><td>An e-motor drives a ball or roller screw instead of a cylinder; no oil.</td><td>High-force screw and bearing; brake for load holding; protection against shock.</td><td>Force density and shock tolerance well below hydraulics for large loaders and excavators.</td><td>Use on compact machines and secondary functions; very high efficiency where force allows.</td></tr>
+</tbody></table>
+<p class="note">Efficiency and loss figures are indicative and depend strongly on duty cycle. Use measured cycles and system simulation before choosing an architecture.</p>
+</div></details>
+</div></section>
+
+<footer class="band" style="background:#303030;color:#eee;font-size:14px"><div class="wrap">
+<p style="margin:0;max-width:80ch">Personal study page, not a publication of any company named here. Facts about named machines come from the public sources linked in the lessons. Notes: lessons simplify on purpose, and builder guidance is general engineering judgement. The calculator is first-order and ignores transient thermal behaviour, battery ageing curves and real duty-cycle shapes. For design decisions use measured duty cycles, supplier datasheets and system simulation. Standards referenced: ISO 14990 (electrical safety, earth-moving machinery), ISO 19014 and ISO 13849 (functional safety), ISO 5010 (steering), ISO 3450 (braking), IEC 61851 and ISO 15118 (charging).</p>
+</div></footer>
+
+<script>
+/* Lessons and machine builder. Saved answers use lesson ids and option positions: never rename ids or reorder options. */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SRC={
+im:["Magnet and induction motor comparison, 2022","https://www.mdpi.com/2032-6653/13/8/137"],
+sic:["SiC and IGBT loss comparison, supplier article","https://www.mouser.com/pdfDocs/are-you-sic-of-silicon-part-4.pdf"],
+vl:["Volvo L120 Electric product guide","https://www.volvoce.com/-/media/aprimo/pdf/electric-large-wheel-loaders/l120-electric-c2/product-guide-l120-electric-en-22-20065217-c.pdf"],
+vn:["Volvo CE: L120 Electric motor count","https://www.volvoce.com/united-states/en-us/about-us/news/2024/volvo-ce-expands-electric-lineup-in-north-america/"],
+ve:["Volvo EC230 Electric product guide","https://www.volvoce.com/-/media/aprimo/pdf/electric-crawler-excavators/ec230-electric/product-guide-ec230-electric-na-en-22-20064870-d.pdf"],
+li:["Liebherr L 507 E","https://liebherr.com/en-cz/earthmoving/products/wheel-loaders/battery-electric-wheel-loaders/l-507-e-6418591"],
+zf:["ZF electric wheel loader drivelines","https://www.zf.com/public/org/ZFinelectricWheelLoaders_71632.pdf"],
+da:["Dual-motor loader study, 2024","https://mdpi.com/1996-1073/17/7/1542"],
+ko:["Komatsu WE1850","https://www.komatsu.com/en-us/products/equipment/wheel-loaders/surface-mining-wheel-loaders/we1850"],
+kh:["Komatsu electric swing system","https://www.komatsu.com/en-au/technology/power-solutions/hybrid-excavators/komatsu-electrical"],
+pa:["Excavator electro-hydraulic drive study, 2022","https://iris.polito.it/bitstream/11583/2974210/1/Padovani_2022_J._Phys.__Conf._Ser._2385_012028.pdf"],
+bo:["Bobcat S7X","https://www.bobcat.com/na/en/company/news-media/press-releases/bobcat-unveils-worlds-first-all-electric-skid-steer-loader-and-autonomous-concept-machine"]};
+const srcs=a=>a.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(" · ");
+const bar=(l,v,p,r)=>`<div class="hb${r?" r":""}"><span>${l}</span><b>${v}</b><u><i style="width:${p}%"></i></u></div>`;
+const pick=(k,o,cur)=>`<div class="pick">${o.map(x=>`<button type="button" data-set="${k}" data-v="${x[0]}" aria-pressed="${String(x[0])===String(cur)}">${x[1]}</button>`).join("")}</div>`;
+const st={chain:2,cur:100,vol:100,job:"push",wind:1500,inv:1,volt:650};
+
+const CH=[["Battery","Stores the energy and sets the voltage that every other part has to live with."],["PDU","The switchboard. It connects, fuses and isolates the battery from each drive."],["Inverter","Turns battery DC into controlled AC. It decides how much current the motor gets, so it decides the torque."],["Motor","Turns that current into torque. When the machine brakes, it works backwards as a generator."],["Gearbox or pump","Converts fast rotation into what the job needs: slow, strong wheels, or oil flow."],["Wheels, bucket or swing","The job itself. Every choice upstream starts here."]];
+const vChain=()=>`<h4>Tap each link</h4><div class="chain">${CH.map((c,i)=>`<button type="button" data-set="chain" data-v="${i}" aria-pressed="${i===+st.chain}"><i>${i?"↓":"•"}</i>${c[0]}</button>`).join("")}</div><p style="margin:12px 0 0"><b>${CH[st.chain][0]}.</b> ${CH[st.chain][1]}</p>`;
+
+function curveSvg(){const I=st.cur/100,U=st.vol/100,X=n=>44+n*330,Y=t=>214-t*180,nb=.4*U;let d=`M${X(0)} ${Y(I)}L${X(nb)} ${Y(I)}`;for(let i=1;i<=30;i++){const n=nb+(U-nb)*i/30;d+=`L${X(n).toFixed(1)} ${Y(I*nb/n).toFixed(1)}`}const a=d+`L${X(U)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+const p1=I>=.8,p2=U>=.8&&I*nb/.8>=.3,dot=(x,y,ok,t,an,dx)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="${ok?"var(--ink)":"var(--bg)"}" stroke="var(--ink)" stroke-width="3"/><text x="${X(x)+dx}" y="${Y(y)-14}" text-anchor="${an}">${t}</text>`;
+return[`<svg viewBox="0 0 390 246" role="img" aria-label="Motor torque against speed, with two jobs marked"><path d="${a}" fill="var(--red)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="4"/><path d="M44 20V214H380" fill="none" stroke="var(--ink)" stroke-width="1.5"/>${dot(.06,.78,p1,"Push into pile","start",-4)}${dot(.8,.28,p2,"Drive fast","middle",0)}<text x="212" y="238" text-anchor="middle">Speed</text><text transform="translate(26 118) rotate(-90)" text-anchor="middle">Torque</text></svg>`,p1&&p2?"This pairing reaches both jobs.":p1?"Strong enough to push, but it runs out of voltage at speed.":p2?"Fast enough, but it lacks the current to push into the pile.":"Too little current and too little voltage: both jobs are out of reach."]}
+const vCurve=()=>{const c=curveSvg();return`<h4>Move the sliders until both dots are filled</h4><div id="cv">${c[0]}</div><label for="r-cur">Inverter current <span id="o-cur">${st.cur}%</span></label><input id="r-cur" type="range" min="50" max="100" step="5" value="${st.cur}"><label for="r-vol">Battery voltage <span id="o-vol">${st.vol}%</span></label><input id="r-vol" type="range" min="50" max="100" step="5" value="${st.vol}"><p id="cvt" style="margin:8px 0 0;font-weight:700">${c[1]}</p><p class="cap">Simplified shape, not a specific motor.</p>`};
+
+const vTypes=()=>`<div class="mt">${[["Permanent magnet","Compact and efficient, so it is the usual first choice.","Magnets cost money, and a spinning motor makes voltage even when you switch it off."],["Magnet-assisted reluctance","Gets part of its torque from the rotor's shape, so it leans less on magnets.","Needs an inverter whose software knows this motor type."],["Induction","No magnets, tough and forgiving. In one study its peak efficiency was only about 1 point below a magnet motor.","Usually needs more inverter current for the same job."],["Switched reluctance","Very simple rotor with no magnets or windings. Komatsu uses it in the wheels of a giant mining loader.","Needs its own type of converter, and noise needs care."]].map(m=>`<div><b>${m[0]}</b><span>${m[1]}</span><span><strong>Watch:</strong> ${m[2]}</span></div>`).join("")}</div>`;
+
+const vSic=()=>`<h4>Heat lost in the switches, 1200 V parts on an 800 V bus</h4><p style="margin:0 0 8px;font-weight:700">Working hard (200 kW)</p>${bar("IGBT","100",100)}${bar("SiC","under 50",49,1)}<p style="margin:16px 0 8px;font-weight:700">Working lightly (50 kW)</p>${bar("IGBT","100",100)}${bar("SiC","about 25",25,1)}<p class="cap">IGBT set to 100 in each case. Figures come from a SiC supplier, so read them as a best case.</p>`;
+
+/* A made-up motor with round numbers: winding, cont Nm, cont A, nominal rpm, max rpm, peak Nm with one 400 A inverter, with two */
+const WD=[[1500,900,200,1500,3000,1600,2000],[2000,850,235,2000,3800,1350,2000],[2400,800,260,2400,4000,1150,1950],[3000,720,290,3000,4200,900,1700],[3500,650,310,3500,4500,750,1400]];
+const JOB={push:{n:"Loader wheels",c:750,k:1900,s:3700,sl:"top speed",i:4},pump:{n:"Excavator pump",c:700,k:1100,s:2200,sl:"full-power speed",i:3}};
+const f0=x=>x.toLocaleString("en-US");
+const vLab=()=>{const w=WD.find(x=>x[0]===+st.wind),j=JOB[st.job],pk=+st.inv===2?w[6]:w[5],ck=[["All-day torque",w[1],j.c,"Nm"],["Short peak torque",pk,j.k,"Nm"],[j.sl[0].toUpperCase()+j.sl.slice(1),w[j.i],j.s,"rpm"]],ok=ck.every(c=>c[1]>=c[2]);
+return`<h4>1. Pick the job</h4>${pick("job",[["push","Loader wheels"],["pump","Excavator pump"]],st.job)}<h4>2. Pick the motor winding</h4>${pick("wind",WD.map(x=>[x[0],f0(x[0])+" rpm"]),st.wind)}<h4>3. Pick the inverters</h4>${pick("inv",[[1,"One 400 A"],[2,"Two 400 A"]],st.inv)}<ul class="ck">${ck.map(c=>`<li class="${c[1]>=c[2]?"":"no"}"><b>${c[1]>=c[2]?"Enough":"Too low"}</b>${c[0]}: ${f0(c[1])} ${c[3]}, needs ${f0(c[2])}</li>`).join("")}</ul><p style="margin:0;font-weight:700">${ok?(st.job==="pump"&&+st.inv===2?"It works, but one inverter may already be enough. Try it.":"This pairing does the job."):"Not yet. Change the winding or the number of inverters."}</p><p class="cap">Continuous current: ${w[2]} A. The motor and the two jobs are made-up examples with round numbers.</p>`};
+
+const vPeak=()=>`<h4>Same shift, two very different loads</h4><svg viewBox="0 0 390 250" role="img" aria-label="Loader power is spiky with braking below zero; excavator power is steadier and higher on average"><text x="6" y="18">Wheel loader: spikes and braking</text><path d="M6 92H384" stroke="var(--line)" stroke-width="2"/><path d="M6 84L26 80L36 34L52 32L60 84L78 78L90 50L104 108L116 82L134 76L146 36L162 34L170 84L190 78L202 48L216 108L228 82L246 78L258 34L274 32L282 84L302 78L314 50L328 108L340 82L384 78" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round"/><text x="6" y="146">Excavator: steadier, all day</text><path d="M6 236H384" stroke="var(--line)" stroke-width="2"/><path d="M6 192L30 178L52 184L74 172L96 190L118 176L140 182L162 170L186 188L208 176L230 184L252 172L276 190L298 176L320 184L342 172L384 186" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/></svg><p class="cap">Sketch to show the pattern, not measured data. Below the grey line, energy flows back to the battery.</p><p style="margin:12px 0 0"><b>Real example.</b> The Volvo EC230 Electric motor is rated 110 kW all day and 160 kW at peak.</p>`;
+
+const vVolt=()=>{const A=v=>Math.round(150000/v),T={96:"Fits compact machines only. At 150 kW the current is impractical.",400:"Works well for small and mid-size machines, with parts shared with cars. Uses 650 or 750 V switches.",650:"The common choice for mid-size loaders and excavators. Uses 1200 V switches.",800:"Lowest current and thinnest cables. Uses 1200 V switches, where SiC helps most."};return`<h4>Battery current needed for 150 kW</h4>${pick("volt",[96,400,650,800].map(v=>[v,v+" V"]),st.volt)}${[96,400,650,800].map(v=>bar(v+" V",f0(A(v))+" A",A(v)/A(96)*100,v===+st.volt)).join("")}<p style="margin:8px 0 0"><b>${st.volt} V.</b> ${T[st.volt]}</p><p class="cap">Real machines: Liebherr L 507 E (about 6 t) 322 V, Volvo L120 Electric (about 20 t) 600 V, Volvo EC230 Electric (about 23 t) 650 V.</p>`};
+
+const vGear=()=>`<h4>Peak torque each motor must make, same 14 t loader</h4>${[["One motor, 2-speed gearbox",923],["One motor, single gear",2307],["Two motors, one per axle",1154],["Four geared wheel motors",577],["Four gearless wheel motors",16991]].map(x=>bar(x[0],f0(x[1])+" Nm",Math.max(2,x[1]/16991*100),x[1]>9000)).join("")}<p class="cap">Worked example using the calculator's "Mid 14 t" preset. Motor size follows torque, which is why gearless wheels are rare.</p>`;
+
+const vPump=()=>`<div class="mt">${[["Steady speed, variable pump","The motor just holds speed and the pump adjusts itself, as on a diesel.","Easy pairing: a simple inverter setting and few peaks. You keep paying idle losses."],["Variable speed, fixed pump","The motor speeds up only when oil is needed.","Harder pairing: the inverter needs spare current to accelerate the pump quickly, and torque at very low speed to hold a load."],["Variable speed and variable pump","Both adjust, so the drive can always sit near its best point.","Most efficient in principle, and the most software work."]].map(m=>`<div><b>${m[0]}</b><span>${m[1]}</span><span><strong>Pairing:</strong> ${m[2]}</span></div>`).join("")}</div>`;
+
+const real=a=>`<div class="mt">${a.map(m=>`<div><b>${m[0]}</b><span>${m[1]}</span><span><strong>Seen in:</strong> ${m[2]}</span></div>`).join("")}</div>`;
+const vLoad=()=>real([["Central drive","One motor, a gearbox and normal axles. Easiest to fit into a diesel design.","Typical diesel conversions: one drive motor, sometimes fed by two inverters, a gearbox with two or more speeds, and a second motor for the pump."],["Two drive motors, shared gearbox","Two motors share the work, while a gearbox still handles the range of speeds.","The Volvo L120 Electric has two motors for propulsion, one for hydraulics, and a 4-speed transmission."],["One motor per axle","No shaft between front and rear. Software decides how much each axle pulls.","An 18 t research loader that gives the front axle about twice the gearing of the rear."],["One motor per wheel","Best grip control, but four of everything.","Komatsu WE1850 mining loader: four wheel motors with 99:1 gearing. A diesel generator feeds them, not a battery."]]);
+const vExc=()=>real([["One motor, everything else hydraulic","The motor simply replaces the engine. Swing and tracks still run on oil.","Volvo EC230 Electric: 450 kWh battery, one 160 kW peak motor, hydraulic swing and travel."],["Add an electric swing","A second motor turns the upper body and gets energy back every time it stops.","Komatsu hybrid excavators, with an ultracapacitor catching the short braking bursts."],["Keep the oil, waste less of it","A smarter pump and boom energy recovery replace the usual setup.","Newer hydraulic systems with better pumps and energy recovery. The saving depends on the digging cycle."],["One small drive per cylinder","No central valve, so little throttling loss. Motors, inverters and cost multiply.","Mostly research. One 2022 study warns that motors get large because all the power passes through them."]]);
+const vRec=()=>`<h4>Battery size shows the difference</h4>${bar("Volvo L120 Electric loader, about 20 t","282 kWh",282/4.5,0)}${bar("Volvo EC230 Electric excavator, about 23 t","450 kWh",100,1)}<p class="cap">Similar weight, much bigger battery for the machine that digs all day.</p><ol style="margin:14px 0 0;padding-left:22px">${["<b>Job:</b> how much force, how fast, for how long?","<b>Gears or pump:</b> turn that into motor torque and speed.","<b>Motor:</b> enough all-day torque first, then peak and top speed.","<b>Inverter:</b> enough amps for the all-day load, then for the peak.","<b>Battery:</b> voltage that suits both, energy for the shift, power for the peak.","<b>Check the weak link:</b> full, empty, hot and cold."].map(x=>`<li style="margin:6px 0">${x}</li>`).join("")}</ol>`;
+
+const L=[
+{id:"chain",p:"Basics",s:"The chain",t:"Every electric drive is the same six-link chain",v:vChain,b:["Loaders and excavators use the same building blocks. They differ in how many chains they have and what sits at the end.","A drive is only as good as its weakest link. A big motor on a small inverter behaves like a small motor."],r:"The battery offers energy, the inverter decides, the motor delivers.",q:"Your loader feels weak when pushing, but the motor is rated for much more torque. What do you check first?",o:["The size of the tyres","Whether the inverter can supply enough current","The 24 V battery"],a:1,e:"Torque follows current. If the inverter cannot supply the amps, the motor never reaches its rating.",x:[]},
+{id:"curve",p:"Basics",s:"Torque and speed",t:"Current buys torque, voltage buys speed",v:vCurve,b:["These two rules explain most pairing decisions.","At low speed the inverter's current sets the limit. That is the loader pushing into a pile.","At high speed the battery's voltage sets the limit. Torque falls away as the motor runs faster."],r:"Weak at low speed? Look at amps. Weak at high speed? Look at volts.",q:"A loader pushes well but cannot reach its road speed when the battery is nearly empty. Why?",o:["Battery voltage has dropped, so the motor runs out of voltage sooner","The inverter current is too high","The motor has too many magnets"],a:0,e:"An emptier battery has lower voltage, which cuts the speed the motor can reach. This is why you check a pairing at low charge too.",x:[]},
+{id:"types",p:"Basics",s:"Motor types",t:"Four motor types, one question: what do you give up?",v:vTypes,b:["All four can move a loader or drive a pump. They trade size, cost, magnets and inverter current.","The inverter must be able to control the type you pick. Many heavy-duty inverters support magnet, induction and magnet-assisted reluctance motors. Check before you choose."],r:"Magnets save space and current. No magnets saves cost and supply risk.",q:"You want no magnets at all and a motor most standard inverters can run. Which fits best?",o:["Permanent magnet","Magnet-assisted reluctance","Induction"],a:2,e:"Induction motors have no magnets and run on ordinary three-phase inverters. Expect to need somewhat more current.",x:["im","ko"]},
+{id:"sic",p:"Basics",s:"Inverter types",t:"IGBT is the proven choice; SiC pays back at light load",v:vSic,b:["The switches inside the inverter are either silicon IGBTs or silicon carbide (SiC).","SiC wastes less energy, and the gap is widest when the machine works lightly. Loaders spend a lot of time there.","SiC costs more and switches faster, which needs more care with electrical noise and motor insulation."],r:"Pay for SiC when the machine runs many hours at part load and a smaller battery is worth money.",q:"Where does SiC help the most?",o:["Long hours at part load","A machine that is rarely used","A 24 V lighting circuit"],a:0,e:"The savings are largest at light and medium load, and they only pay back if the machine works many hours.",x:["sic","zf"]},
+{id:"lab",p:"Pairing",s:"Pairing lab",t:"The same motor can be a pusher or a runner",v:vLab,b:["One motor body comes with different windings. A slow winding gives more torque per amp. A fast winding gives more speed but needs more amps.","A second inverter does not raise the all-day torque, because heat sets that. It raises the short peak.","A loader can use this for pushing: one drive motor, two inverters."],r:"Choose the winding for speed, then add inverter current until you reach the peak.",q:"Why might a loader use two inverters on one drive motor, but only one on the pump motor?",o:["The pump needs a higher voltage","Inverters must always outnumber motors","Two inverters give the extra current for peak pushing torque, which the pump motor does not need"],a:2,e:"Peak torque follows current. Try it in the lab: a second inverter raises the short peak a lot, but not the all-day torque.",x:[]},
+{id:"peak",p:"Pairing",s:"All-day or peak",t:"Size for the all-day load, then check the peak",v:vPeak,b:["Every motor and inverter has two ratings. The continuous one is about heat and lasts all day. The peak one lasts seconds or a minute or so.","Loaders are peak machines: hard pushes, then braking. Excavators are all-day machines: the pump rarely rests.","So a loader drive needs a generous peak, while an excavator pump drive needs a strong continuous rating."],r:"Loader: buy peak. Excavator: buy continuous.",q:"Two drives have the same peak. Drive B has a higher continuous rating. Which suits an excavator pump?",o:["Drive A, because it is cheaper","Drive B","Either, because the peak is the same"],a:1,e:"The pump works hard for most of the shift, so heat is the limit. The continuous rating decides.",x:["ve"]},
+{id:"volt",p:"Pairing",s:"Voltage",t:"Higher voltage means less current for the same power",v:vVolt,b:["Double the voltage and the current halves. Cables, connectors and contactors get smaller.","But the battery, inverter, motor and charger must all suit that voltage. Pick it once, for the whole machine.","Battery voltage moves: high when full, low when empty. The inverter has to work across the whole range."],r:"Small machine, low voltage. Big machine, 600 V and up.",q:"You move a 150 kW drive from 400 V to 800 V. What happens to the battery current?",o:["It doubles","It stays the same","It halves"],a:2,e:"Power is voltage times current, so twice the voltage needs half the current: 375 A becomes about 188 A.",x:["li","vl","ve"]},
+{id:"gear",p:"Pairing",s:"Gears",t:"Gears let a small fast motor do a big slow job",v:vGear,b:["Motors are cheapest and smallest when they spin fast. Wheels turn slowly and need huge torque. Gears bridge the two.","One gear must serve both pushing and road speed. If it cannot, add a second gear, a bigger motor or more motors.","Removing gears saves parts, but the motor then has to make all the torque itself."],r:"If one gear cannot both push and travel, add a gear before you add a giant motor.",q:"Why are gearless wheel motors rare on loaders?",o:["They would need many times more torque, so they become very large","They cannot run in reverse","They need a diesel engine"],a:0,e:"With no gearing, the motor must make the full wheel torque. In the example that is about 29 times the torque of a geared wheel motor.",x:[]},
+{id:"pump",p:"Pairing",s:"Pumps",t:"For a pump, speed makes flow and torque makes pressure",v:vPump,b:["Faster motor, more oil, faster cylinder. More torque, more pressure, more lifting force.","That means you pair a pump motor by asking two questions: how much flow, and at what pressure?","Giving the pump its own motor means it can slow down or stop when no one is lifting."],r:"Wheels want peak torque at zero speed. Pumps want steady torque in a narrow speed band.",q:"You switch from a steady-speed pump to a variable-speed one. What does the inverter now need more of?",o:["Fuses","Spare current for fast acceleration","24 V outputs"],a:1,e:"The motor must speed the pump up in a fraction of a second when the operator moves the joystick. That takes extra torque, so extra current.",x:[]},
+{id:"loader",p:"Vehicles",s:"Loader builds",t:"Four ways to build an electric wheel loader",v:vLoad,b:["The big choice is how to drive the wheels. More motors give better control and fewer shafts, but also more inverters, cables and safety work.","The bucket almost always gets its own pump motor, so lifting and driving no longer fight over one engine."],r:"Start with central drive. Move motors toward the wheels only when grip or space pays for it.",q:"You are converting an existing diesel loader with a small budget. Which build first?",o:["One motor per wheel","Central drive with a gearbox","One small drive per cylinder"],a:1,e:"It reuses the axles and frame, and needs the fewest motors and inverters.",x:["vn","vl","da","ko"]},
+{id:"exc",p:"Vehicles",s:"Excavator builds",t:"Four ways to build an electric excavator",v:vExc,b:["Here the big choice is how much to leave hydraulic. The tracks matter less, because the machine mostly stands still.","Swing is the natural first function to electrify: it starts and stops all day, and each stop can return energy.","Improving the hydraulics can matter as much as adding motors."],r:"Loader choices are about wheels. Excavator choices are about oil.",q:"Which function is the most natural first step beyond a single pump motor?",o:["Tracks","Cab heating","Swing"],a:2,e:"Swing repeats in every cycle and its braking energy can be caught electrically. Track drives need high voltage passed through the rotating joint, for a small share of the work.",x:["ve","kh","pa"]},
+{id:"recipe",p:"Vehicles",s:"The recipe",t:"Six steps pair any machine, always starting from the job",v:vRec,b:["You now have every piece. Work from the job back to the battery, never the other way round.","Then try it yourself in the machine builder below."],r:"Job, gears, motor, inverter, battery, weak link.",q:"A supplier offers a great price on a motor. What do you need to know before anything else?",o:["What the job needs in force, speed and time","The colour of the cables","Whether it uses SiC"],a:0,e:"Without the job you cannot tell whether the motor is too small, too big or simply the wrong speed.",x:["vl","ve"]}];
+
+let li=Math.max(0,L.findIndex(l=>l.id===LS.get("emLesson","chain")));const ans=LS.get("emChecks",{});
+const El=id=>document.getElementById(id);
+function drawTabs(){const n=L.filter(l=>l.id in ans).length,g=L.filter(l=>ans[l.id]===l.a).length;El("prog").textContent=n?`${n} of ${L.length} questions answered, ${g} right. Your answers are saved in this browser.`:"One idea and one question per lesson. Your answers are saved in this browser.";El("lt").innerHTML=L.map((l,i)=>`<button type="button" data-i="${i}" aria-current="${i===li}">${i+1}. ${l.s}${l.id in ans?(ans[l.id]===l.a?" ✓":" ↺"):""}</button>`).join("");const b=El("lt").children[li],t=El("lt");t.scrollLeft=b.offsetLeft-t.offsetLeft-16}
+function drawQ(){const l=L[li],a=ans[l.id],d=a!==undefined;El("lq").innerHTML=`<h4>${l.q}</h4><div class="o">${l.o.map((o,i)=>`<button type="button" data-o="${i}" class="${d&&i===l.a?"ok":d&&i===a?"bad":""}">${o}${d&&i===l.a?" (correct)":d&&i===a?" (your answer)":""}</button>`).join("")}</div>${d?`<p class="ex2" role="status"><b>${a===l.a?"Right.":"Not quite."}</b> ${l.e}</p>`:""}`}
+function drawLesson(){const l=L[li];El("les").innerHTML=`<span class="part">${l.p} · lesson ${li+1} of ${L.length}</span><h3>${l.t}</h3><div class="lg"><div>${l.b.map(p=>`<p>${p}</p>`).join("")}<div class="rem">${l.r}</div></div><div class="viz" id="viz">${l.v()}</div></div>${l.x.length?`<p class="src2">Sources: ${srcs(l.x)}</p>`:""}<div class="q" id="lq"></div><div class="nav2"><button type="button" data-n="-1" ${li?"":"disabled"}>Back</button><button type="button" data-n="1" ${li<L.length-1?"":"disabled"}>Next lesson</button></div>`;drawQ()}
+function goL(i){li=i;LS.set("emLesson",L[i].id);drawTabs();drawLesson()}
+El("lt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)goL(+b.dataset.i)});
+El("les").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.n){goL(li+ +b.dataset.n);El("les").scrollIntoView({block:"start"})}else if(b.dataset.o){ans[L[li].id]=+b.dataset.o;LS.set("emChecks",ans);drawQ();drawTabs();El("lq").querySelector(`[data-o="${b.dataset.o}"]`).focus({preventScroll:true})}else if(b.dataset.set){const k=b.dataset.set,v=b.dataset.v;st[k]=v;El("viz").innerHTML=L[li].v();El("viz").querySelector(`[data-set="${k}"][data-v="${v}"]`).focus({preventScroll:true})}});
+El("les").addEventListener("input",e=>{const k={"r-cur":"cur","r-vol":"vol"}[e.target.id];if(!k)return;st[k]=+e.target.value;El("o-"+k).textContent=st[k]+"%";const c=curveSvg();El("cv").innerHTML=c[0];El("cvt").textContent=c[1]});
+drawTabs();drawLesson();
+
+/* ---------- machine builder ---------- each drive: name, count, inverter, motor, output, pairing tip */
+const BO={
+loader:[["prop","How do you drive the wheels?",[
+["one","One central motor","2-speed gearbox, normal axles",[["Wheel drive",1,"One large inverter, or two sharing the motor","One motor with high peak torque","2-speed gearbox and axles","Check amps for the push first, then top speed in high gear."]],["Fewest drives","Fits a diesel frame"],["Gear shifts must feel smooth","Losses in shafts and gears"],0,"Typical diesel conversion"],
+["two","Two motors, shared gearbox","Motors share the load",[["Wheel drive",2,"One mid-size inverter per motor","Two mid-size motors","Shared gearbox and axles","At light load one motor can rest, so the other runs nearer its best point."]],["Smaller, repeatable motors","Power can be shared"],["More complex gearbox"],0,"Volvo L120 Electric has two propulsion motors and a 4-speed transmission"],
+["axle","One motor per axle","No shaft between front and rear",[["Front and rear axle",2,"One mid-size inverter per axle","One motor per axle","Fixed gear in each axle","The front axle carries most of the load with a full bucket, so size it for more pull."]],["Software splits the pull","No long driveshafts"],["One gear must push and travel","High-voltage cable through the hinge"],1,"An 18 t research loader"],
+["hub","One motor per wheel","Gear set inside each wheel",[["Four wheels",4,"One small inverter per wheel","Compact, fast motor in each wheel","High-ratio gears in the wheel","A wrong torque on one wheel can steer the machine, so safety checks matter most here."]],["Best grip control","Free space in the middle"],["Four of everything","Heat, mud and shock at the wheel"],2,"Komatsu WE1850 mining loader, fed by a diesel generator"]]],
+["work","How do you power the bucket and steering?",[
+["con","Steady-speed pump","Reuses the diesel hydraulics",[["Bucket and steering",1,"One mid-size inverter, simple speed hold","One motor with strong all-day torque","Variable pump and valve","Check continuous torque at working pressure."]],["Lowest risk"],["Pump keeps spinning at idle"],0,""],
+["var","Variable-speed pumps","Separate pumps for bucket and steering",[["Bucket pump",1,"Mid-size inverter with spare current","Light rotor that speeds up fast","Fixed pump and valve","Size the inverter for acceleration, not only for lifting."],["Steering pump",1,"Small inverter","Small motor","Small pump","Steering must work even when the bucket pump rests."]],["Pumps rest when idle"],["Response needs careful tuning"],1,""],
+["eha","One drive per cylinder","Lift, tilt and steering each get their own",[["Lift, tilt and steering",3,"Three inverters that work in both directions","Three small, fast-reacting motors","A small pump at each cylinder","The lift drive can recover energy as the arms come down."]],["No central valve losses","Recovers lowering energy"],["Most parts and cost"],2,""]]]],
+excavator:[["work","How do you power boom, arm and bucket?",[
+["pump","One motor, standard hydraulics","The motor replaces the engine",[["Main pumps",1,"One large inverter, sized for all-day current","The biggest motor on the machine","Main pumps and valve","Continuous rating comes first: this drive rarely rests."]],["Proven and quick to build"],["Valve losses stay, so the battery is large"],0,"Volvo EC230 Electric"],
+["smart","One motor, smarter hydraulics","Better pump plus boom energy recovery",[["Main pumps",1,"One large inverter","One motor, which may be smaller","High-efficiency pump with boom recovery","Lower losses shrink the motor, inverter and battery together."]],["Large energy saving without extra motors"],["New pump and control software"],0,"Newer high-efficiency hydraulic systems"],
+["eha","One drive per cylinder","No main pump for digging",[["Boom, arm and bucket",3,"Three inverters that work in both directions","Three fast-reacting motors","A small pump at each cylinder","The boom drive is the largest, and it recovers energy as the boom comes down."]],["Least throttling loss"],["Large motors on the boom and arm","Mostly still research"],2,"Mostly research machines"]]],
+["swing","How do you turn the upper body?",[
+["hyd","Hydraulic swing","Runs on oil from a pump",[],["No extra inverter"],["Braking energy usually becomes heat"],0,"Volvo EC230 Electric"],
+["el","Electric swing with gears","Recovers energy at every stop",[["Swing",1,"One inverter, high peak and low average","One mid-size motor","Gear set and ring gear","Check that the battery can accept the short braking burst. If not, add an ultracapacitor."]],["Recovers braking energy","Pump is free for digging"],["Extra inverter and motor"],0,"Komatsu hybrid excavators"],
+["ring","Gearless ring motor","Motor built around the swing ring",[["Swing",1,"Inverter with very high current at low speed","Very large ring motor","No gears","Without gears the motor makes the full swing torque itself."]],["No gear play or wear"],["Heavy, costly and rare"],2,""]]],
+["travel","How do you drive the tracks?",[
+["hyd","Hydraulic travel","Oil passes through the centre joint",[],["Simple and proven"],["Inefficient, but used little"],0,"Volvo EC230 Electric"],
+["el","Electric track motors","One motor per track",[["Tracks",2,"One inverter per track","Sealed motor with high low-speed torque","Gear set in each sprocket","High voltage must cross the rotating joint through a slip ring."]],["Efficient on long moves"],["Slip ring adds cost and risk"],1,""]]]]};
+const bs={loader:{prop:"one",work:"con"},excavator:{work:"pump",swing:"hyd",travel:"hyd"}};
+let bm="loader";
+function drawBuild(){const g=BO[bm],s=bs[bm],ch=g.map(x=>x[2].find(o=>o[0]===s[x[0]]));let dr=ch.flatMap(o=>o[3]);
+if(bm==="excavator"&&s.work==="eha"){const h=[s.swing==="hyd"&&"swing",s.travel==="hyd"&&"travel"].filter(Boolean);if(h.length)dr=dr.concat([[`Pump for ${h.join(" and ")}`,1,"One mid-size inverter","One mid-size motor","Pump and valve",`You kept hydraulic ${h.join(" and ")}, so you still need a pump for ${h.length>1?"them":"it"}.`]])}
+const n=dr.reduce((a,d)=>a+d[1],0),two=bm==="loader"&&s.prop==="one",re=[...new Set(ch.map(o=>o[7]).filter(Boolean))];
+const a3=Math.max(...ch.map(o=>o[6])),nm3="ABC"[a3];
+El("bopt").innerHTML=g.map(x=>`<h3>${x[1]}</h3><div class="op">${x[2].map(o=>`<button type="button" data-g="${x[0]}" data-o="${o[0]}" aria-pressed="${s[x[0]]===o[0]}"><b>${o[1]}</b>${o[2]}</button>`).join("")}</div>`).join("");
+El("bout").innerHTML=`<div class="cnt"><div><b>${n}</b>${n===1?"motor":"motors"} to pair</div><div><b>${two?n+" or "+(n+1):n}</b>${n===1&&!two?"inverter":"inverters"} on the battery bus</div></div>${dr.map(d=>`<div class="dr"><b>${d[0]}${d[1]>1?` (${d[1]} drives)`:""}</b><div class="dl"><span><b>Inverter</b>${d[2]}</span><span><b>Motor</b>${d[3]}</span><span><b>Output</b>${d[4]}</span></div><p><strong>Pairing tip:</strong> ${d[5]}</p></div>`).join("")}<div class="sg"><div><b>What you gain</b><ul>${ch.flatMap(o=>o[4]).map(x=>`<li>${x}</li>`).join("")}</ul></div><div><b>What it costs you</b><ul>${ch.flatMap(o=>o[5]).map(x=>`<li>${x}</li>`).join("")}</ul></div></div>${re.length?`<p style="margin:14px 0 0;font-size:15px"><b>Options seen in:</b> ${re.join("; ")}.</p>`:""}<button type="button" class="go3" data-arch="${a3}">See the closest 3D layout (${nm3})</button>`;
+document.querySelectorAll("[data-mach]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mach===bm))}
+El("bopt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const{g,o}=b.dataset;bs[bm][g]=o;drawBuild();El("bopt").querySelector(`[data-g="${g}"][data-o="${o}"]`).focus({preventScroll:true})});
+drawBuild();
+</script>
+<script src="../vendor/three-128.min.js"></script>
+<script src="../vendor/orbit-128.js"></script>
+<script>
+{
+const COMP={
+bat:{ch:["Cost and mass: the pack is usually the most expensive single part and adds tonnes.", "Cold weather cuts power and charge acceptance sharply below about 0 °C.", "High C-rates and high temperatures shorten cycle life."],opt:["Size energy to the shift plus opportunity charging rather than a whole day on one charge.", "Pre-condition the pack before shifts and fast charging.", "Use the pack's mass as counterweight and remove steel ballast."],n:"HV battery pack and BMS",b:"Energy storage",d:"hv",role:"Stores the machine's energy and sets the DC bus voltage that every other HV component sees.",
+does:"Cells in series set voltage, cells in parallel set capacity. The battery management system (BMS) measures every cell voltage and temperature, estimates state of charge and health, balances cells and tells the VCU how much charge and discharge power is allowed right now. In earth-moving machines the pack also does mechanical work: it sits where the diesel and counterweight were, so its mass is part of the stability design.",
+pr:["Energy E = V<sub>nom</sub> × Ah; usable energy is limited by the SoC window and end-of-life capacity.","Terminal voltage sags under load: V = OCV − I·R<sub>int</sub>. Cold cells have higher resistance, so peak power drops in winter.","C-rate = power / energy. Long steady duty (excavators) is energy-driven; short spiky duty (loaders) also needs power and regen acceptance.","LFP: longer cycle life, better thermal stability, flat voltage curve. NMC: higher energy density, so less mass and volume."],
+sel:["Energy: average duty power × shift hours ÷ (usable SoC window × end-of-life factor). Count charging opportunities such as a lunch-break fast charge before oversizing.","Voltage: follow the inverter and motor ecosystem. 600 to 800 V roughly halves current versus 400 V (thinner cables, smaller contactors) but needs 1200 V semiconductors.","Power: check peak and 30 s discharge power at low SoC and low temperature, not only at 50% and 25 °C.","Regen: the charge power limit decides how much braking and lowering energy can be recovered, especially near full charge.","Mechanics: IP67 or IP69K, vibration and shock profile, protected position, and mass distribution for tipping load."],
+spec:[["Energy","40-600 kWh"],["Nominal voltage","48-96 V compact; 400-800 V mid/large"],["Chemistry","LFP dominant in construction"],["Preferred cell temp","~20-35 °C"]]},
+chg:{n:"Charging inlet and charger interface",b:"Energy storage",d:"hv",role:"Brings grid energy into the pack, as AC through an onboard charger or as DC straight to the bus.",
+does:"With AC charging an onboard charger (OBC) rectifies and controls the current. With DC fast charging the off-board charger does the conversion and the machine's BMS commands current and voltage over a communication link. On construction sites the source is often a mobile battery container or a yard grid connection.",
+pr:["Constant current then constant voltage (CC-CV): power tapers near full charge.","Charge power = min(charger rating, inlet and cable rating, BMS allowed charge power at the present SoC and temperature).","Communication per IEC 61851 and ISO 15118 for CCS; heavy machines are moving toward MCS for megawatt-class charging."],
+sel:["Match charge power to the shift pattern: replacing 150 kWh in a 1 h break needs roughly 150-180 kW DC including losses and taper.","Pick the inlet standard customer sites will have: CCS2 in Europe, GB/T in China, MCS for large machines.","Battery thermal system must cope with charging heat; fast charging cold cells without preheating risks lithium plating.","Large excavators can also run tethered on a cable, which needs cable management and an onboard rectifier or transformer."],
+spec:[["AC via OBC","11-43 kW"],["DC (CCS2)","50-350 kW"],["MCS","up to ~1 MW+"]]},
+pdu:{n:"PDU / HV junction box",b:"HV distribution",d:"hv",role:"The HV switchboard: connects, protects and isolates the battery from every HV load.",
+does:"Contains the main positive and negative contactors, a pre-charge circuit, a fuse per branch, a current sensor and often the insulation monitoring device (IMD) and HV interlock loop (HVIL). At start-up it charges the DC-link capacitors of all inverters before closing the main contactor; on a fault it opens the circuit.",
+pr:["Pre-charge: DC-link capacitance C charges through resistor R with time constant τ = R·C; about 5τ reaches over 99% of pack voltage. Skipping it welds contactors with inrush current.","DC arcs do not self-extinguish (no zero crossing as in AC), so contactors need magnetic blow-outs and a DC breaking rating.","Floating IT system: HV is isolated from the chassis; the IMD watches insulation resistance (requirements are typically in the order of 100-500 Ω/V).","Fuse coordination: each fuse must clear before its cable overheats (I²t) yet survive normal peaks."],
+sel:["Continuous current from the sum of simultaneous loads with a diversity factor; peak from the worst case (full rimpull plus full hydraulics).","Contactor breaking current ≥ the maximum fault current the pack can push through system resistance.","Pre-charge resistor sized for the total DC-link capacitance of all inverters and the start-up time target.","Provide a fused branch for every HV consumer from day one; adding one later is expensive."],
+spec:[["Continuous current","250-1000 A"],["Voltage class","up to 1000 V DC"],["Pre-charge time","~100-500 ms"]]},
+dcdc:{n:"DC/DC converter and 24 V system",b:"HV distribution",d:"lv",role:"Replaces the diesel alternator: steps HV down to 24 V for controllers, lights, displays and valves.",
+does:"An isolated DC/DC converter feeds the 24 V bus and keeps the LV battery charged. The LV battery must stay: it wakes the controllers and BMS, closes the contactors and keeps safety functions alive when HV is off.",
+pr:["Isolated (transformer-based) topology keeps HV galvanically separated from the chassis.","LV power = sum of loads × diversity; at 24 V the current is about 27 times higher than at 650 V for the same power.","Efficiency ~93-96%: the losses become coolant heat."],
+sel:["Size for the worst case: work lights, HVAC blower, wipers, solenoid valves, controllers, plus LV battery charging.","Input voltage range must cover the full pack window.","Decide whether it must run during charging (BMS, coolant pumps active)."],
+spec:[["Power","2-10 kW"],["Output","24-28 V"],["Cooling","Liquid or air"]]},
+tinv:{ch:["Thermal cycling of power modules under repeated stall and regen pulses.", "EMC from fast switching, especially SiC, on long machine cables.", "Functional safety of torque control."],opt:["SiC where duty is mostly part load, to raise average efficiency.", "One inverter family across traction, pump and swing drives.", "Current limits from a real-time thermal model rather than a fixed rating."],n:"Traction inverter",b:"ePropel",d:"hv",role:"Turns DC bus power into controlled 3-phase AC so the traction motor makes exactly the torque requested.",
+does:"Power semiconductors (IGBT or SiC MOSFET) switch at kHz rates to synthesise sinusoidal currents. Field-oriented control regulates torque and flux separately. When the machine brakes the inverter works in reverse and pushes energy back to the DC bus (four-quadrant operation).",
+pr:["PWM / SVPWM: maximum line-to-line voltage ≈ V<sub>dc</sub>/√2 rms, so the DC bus caps the speed where full torque is available.","Losses = conduction + switching (∝ frequency). SiC cuts switching loss, raising part-load efficiency and allowing 800 V systems.","Semiconductor junction temperature limits peak current, so the inverter derates with coolant temperature.","Safe states: Active Short Circuit (ASC) or controlled freewheel prevent uncontrolled regen from a spinning PM motor."],
+sel:["Continuous Arms ≥ motor RMS current over the duty cycle; peak Arms for 10-60 s ≥ current at peak rimpull torque.","DC voltage range covers battery minimum (empty, cold, loaded) to maximum (full, regenerating).","Control software supports your motor type (PMSM, IPM, SynRM, induction) and position sensor (resolver or encoder).","Functional safety: torque monitoring and safe states matching the target performance level; CAN J1939 or CANopen integration."],
+spec:[["Current","150-600 Arms cont."],["DC voltage","400 V or 800 V class"],["Switching","4-16 kHz"],["Efficiency","97-99%"]]},
+tmot:{ch:["Stall thermal limit when pushing into a pile.", "Rare-earth magnet cost and supply; demagnetisation risk at high temperature.", "Bearing currents and insulation stress from fast-switching inverters."],opt:["Match the efficiency map to the duty cycle, not to the peak point.", "Better cooling (oil spray, water jacket) to raise continuous torque.", "Magnet-reduced designs (PM-assisted SynRM) for cost and supply resilience."],n:"Traction motor",b:"ePropel",d:"hv",role:"Converts electrical power into torque at the transmission input, and back into electricity under braking.",
+does:"Most OEMs use permanent-magnet synchronous motors (interior PM or PM-assisted synchronous reluctance) for torque density and efficiency. A loader asks for full torque near zero speed when pushing into a pile, so thermal capability at stall matters more than top speed.",
+pr:["P = T·ω, so P[kW] = T[Nm] × n[rpm] / 9550.","Constant torque up to base speed (current-limited), then constant power through field weakening (voltage-limited).","Back-EMF rises with speed; at overspeed a PM motor can generate above bus voltage if control is lost.","Continuous rating is thermal (winding and magnet temperature); peak ratings last seconds to a minute (S2 and S9 duty classes)."],
+sel:["Peak torque × total ratio × efficiency ÷ wheel radius ≥ required rimpull (adhesion limit μ·m·g).","Max speed ÷ total ratio ≥ top travel speed. If both cannot be met with one ratio, add a 2-speed gearbox.","RMS torque over a real loading cycle (short V-cycle, load and carry) below continuous torque.","Voltage constant matched to the DC bus so base speed lands where the machine works most."],
+spec:[["Peak power","50-300 kW"],["Peak torque","300-3000 Nm"],["Max speed","3000-8000 rpm"],["Peak efficiency","94-97%"]]},
+gbx:{ch:["Shift quality without a torque converter.", "Gear whine becomes audible with no diesel to mask it.", "Torque spikes from motor inertia during wheel impacts."],opt:["Torque-filled, speed-synchronised shifts using motor control.", "Single speed if the ratio spread allows; fewer parts and losses.", "Helical gears and stiff housings for low noise."],n:"Transmission / reduction gearbox",b:"eDrive",d:"mech",role:"Multiplies motor torque and reduces speed for the axles; replaces torque converter and powershift box.",
+does:"Electric loaders use a fixed reduction with drop box, or a 2-speed (sometimes 3-speed) powershift box to get both high rimpull and transport speed from one motor. The drop box sends torque front and rear through propeller shafts. Without a torque converter the motor itself provides soft, controllable torque at stall.",
+pr:["T<sub>out</sub> = T<sub>in</sub> × i × η and n<sub>out</sub> = n<sub>in</sub> / i.","Ratio spread = ratio needed for rimpull ÷ ratio allowed by top speed. Above 1, one fixed ratio cannot do both: add a gear or more motor torque.","Gear mesh efficiency ~97-98% per stage; churning losses grow with speed and oil viscosity."],
+sel:["Input speed and torque ratings match motor peak, including inertia torque spikes.","Shift strategy: can the motor fill torque during shifts, or must the box shift under load?","Parking brake integration and output flanges for driveshafts.","Oil cooling and filtration, and whether motor and gearbox share a housing (integrated eDrive)."],
+spec:[["Ratio (excl. axle)","~3-12"],["Speeds","1, 2 or 3"],["Efficiency","95-98%"]]},
+axle:{ch:["Losses in differentials and hubs.", "Wet-brake drag when not braking.", "Blending regen with friction braking."],opt:["Low-drag wet brakes and low-viscosity oil.", "Regen-first brake blending.", "Limited-slip strategy coordinated with motor torque."],n:"Axles, final drives and wet brakes",b:"Driveline",d:"mech",role:"Delivers torque to the wheels through a differential and planetary hub reductions, and houses the service brakes.",
+does:"Loader axles have a differential (often limited-slip or lockable) and outboard planetary reductions in each hub, so most torque multiplication happens at the wheel and the shafts stay light. Wet multi-disc brakes inside the axle give service and emergency braking; on an electric machine the motor does most normal braking regeneratively.",
+pr:["Rimpull F = T<sub>wheel</sub> / r<sub>dyn</sub>, limited by adhesion μ·m·g (μ about 0.5-0.7 on gravel).","Hub ratio ~4-6 times differential ~3-5 gives a large total axle ratio.","Regenerative braking returns kinetic energy ½·m·v² minus losses, up to the BMS charge limit."],
+sel:["Axle load rating for operating mass plus payload; the front axle carries most of it at full lift.","Friction brake capacity per ISO 3450 independent of regen (battery full or HV off).","Total ratio (gearbox × axle) consistent with motor speed and rimpull targets."],
+spec:[["Hub ratio","4-6"],["Differential","3-5"],["Brakes","Wet multi-disc"]]},
+pinv:{ch:["Speed-variable pumps demand high peak current for fast acceleration.", "Holding pressure at zero speed is a stall condition."],opt:["Feed-forward speed commands from joystick signals.", "Share the platform with the traction inverter."],n:"Pump inverter",b:"eHydraulics",d:"hv",role:"Controls the electric motor that drives the hydraulic pump, by speed or by torque.",
+does:"In an electrified hydraulic system the inverter is the throttle. It can run the pump motor at constant speed like a diesel (simple, retrofit-friendly) or vary speed on demand, which removes idle losses and lets a fixed-displacement pump replace a variable one. During boom lowering it can regenerate.",
+pr:["Speed control: flow Q ∝ pump speed; pressure is set by the load.","Torque control: torque ∝ pressure × displacement.","Response: speed-variable pumps need fast acceleration (high torque, low inertia) to keep hydraulics feeling crisp."],
+sel:["Same logic as traction: continuous current from RMS shaft power, peak current from the motor's peak torque.","Fast speed loop and pressure feedback if using speed-variable pump control.","Share one inverter platform with traction where possible to cut part numbers and software variants."],
+spec:[["Current","100-500 Arms cont."],["Control","Speed, torque or pressure"],["Efficiency","97-99%"]]},
+pmot:{ch:["High torque at low speed when holding pressure.", "Fast acceleration for hydraulic response.", "Cooling in a tight compartment."],opt:["Low-inertia rotor for response.", "Run where pump and motor efficiency islands overlap."],n:"Pump drive motor",b:"eHydraulics",d:"hv",role:"Replaces the diesel crankshaft for the hydraulics: turns the pump.",
+does:"Usually a PMSM or induction motor running in the 1500-2500 rpm band where hydraulic pumps work best. In loaders it drives the work pump and often steering; in excavators it drives the main pumps and pilot pump and carries most of the machine's energy.",
+pr:["Shaft torque T = V·p / (20π·η<sub>hm</sub>), with V in cc and p in bar.","Hydraulic power P[kW] = p[bar] × Q[l/min] / 600; shaft power = hydraulic power / pump efficiency.","Lower speed at low demand cuts both pump and motor losses."],
+sel:["Continuous torque ≥ RMS of pressure × displacement over the dig or loading cycle.","Speed range within pump limits: minimum speed for lubrication, maximum self-priming speed.","Interface: SAE flange and spline matching the pump, through-drive for tandem pumps."],
+spec:[["Power","40-250 kW"],["Speed","1500-2500 rpm typ."],["Mounting","SAE B-D flange"]]},
+hpump:{ch:["Low-speed efficiency and lubrication when speed-variable.", "Noise and pressure ripple become the dominant sounds.", "Matching the flow-control concept to the valve system."],opt:["Combine speed and displacement control.", "Lower load-sensing margin and standby pressure.", "Low-noise pump designs."],n:"Hydraulic pump",b:"eHydraulics",d:"hyd",role:"Turns shaft power into hydraulic flow and pressure.",
+does:"Variable axial-piston pumps dominate excavators; loaders use piston or gear pumps. With an electric drive you can keep a variable load-sensing pump on a constant-speed motor, or use speed-variable control. The second saves energy but needs careful control tuning.",
+pr:["Q = V × n × η<sub>v</sub> / 1000 (l/min, V in cc/rev).","Load sensing: pump pressure stays a margin (~15-30 bar) above the highest load to limit throttling.","Open circuit for work functions; closed circuit for hydrostatic drives."],
+sel:["Displacement = max flow ÷ (speed at max flow × volumetric efficiency).","Pressure rating with margin over the relief setting (typically 250-350 bar).","Speed range overlapping the motor's; check low-speed efficiency if speed-variable.","Noise: with no engine, pump noise becomes the loudest sound on the machine."],
+spec:[["Displacement","45-280 cc/rev"],["Pressure","250-350 bar"],["Overall efficiency","~85-92%"]]},
+valve:{ch:["Throttling losses when functions at different pressures share a pump.", "Overrunning loads (boom down) waste energy across meter-out edges.", "Controllability when flow saturates."],opt:["Independent metering (separate meter-in and meter-out edges).", "Electro-hydraulic control coordinated with pump speed.", "Regeneration circuits for boom and arm."],n:"Main control valve",b:"Hydraulics",d:"hyd",role:"Meters pump flow to each actuator in proportion to the operator's command.",
+does:"Proportional spools, pilot or electro-hydraulically operated, direct flow to cylinders and motors. Load-sensing and flow-sharing sections keep functions moving together. Throttling across valves is the largest single loss in conventional hydraulics, which is why electrification and independent metering go together.",
+pr:["Throttling loss = Δp × Q, turned into heat.","Meter-in and meter-out edges set speed and stability under overrunning loads.","Electro-hydraulic (EH) valves let the controller coordinate valve opening with pump speed."],
+sel:["Section count and flow per section for each function.","EH actuation if the VCU coordinates pump speed and valve opening.","Regeneration, float and combining functions (for example boom and arm summation)."],
+spec:[["Flow","100-500 l/min"],["Actuation","Pilot or EH"],["Concept","LS / flow sharing"]]},
+cyl:{n:"Work cylinders",b:"Work function",d:"hyd",role:"Linear actuators that turn hydraulic pressure into force at the tool.",
+does:"Double-acting cylinders convert pressure into force. Lowering a loaded boom releases potential energy that conventional machines throttle into heat; electrified machines can recover part of it.",
+pr:["F = p × A on the piston side, p × (A − a<sub>rod</sub>) on the rod side.","Speed v = Q / A.","Potential energy E = m·g·h is available when lowering."],
+sel:["Bore from maximum force at relief pressure; rod diameter from buckling under compression.","End-of-stroke cushioning.","Position sensors if automation is planned (return-to-dig, boom kick-out, grade control)."],
+spec:[["Pressure","250-350 bar"],["Bore","80-200 mm"]]},
+steer:{ch:["Steering always needs flow, even when the work pump idles.", "Emergency steering is mandatory."],opt:["Dedicated e-pump or EHA run on demand.", "Steer-by-wire for automation."],n:"Articulated steering",b:"Hydraulics",d:"hyd",role:"Two cylinders bend the loader at its centre hinge to steer.",
+does:"A steering unit (orbital or electro-hydraulic) meters flow to the steering cylinders. A priority valve guarantees steering flow before the work hydraulics. Electric loaders often give steering its own electric pump so it works when the work pump is idle.",
+pr:["Priority flow: steering demand is met first, the remainder goes to work functions.","Emergency steering is required if the main supply fails (ISO 5010).","Steer-by-wire (EH steering) enables joystick steering and automation."],
+sel:["Steering flow and pressure at maximum steering rate at standstill (worst case).","Dedicated e-pump vs shared pump with priority valve: efficiency vs part count.","Emergency steering source: ground-driven pump, accumulator or LV-powered e-pump."],
+spec:[["Articulation","±35-45°"],["Pressure","150-250 bar"]]},
+thermal:{n:"Thermal management",b:"Thermal",d:"th",role:"Keeps battery, power electronics and motors in their temperature windows.",
+does:"Usually two or more coolant loops: a warm loop for inverters, motors and DC/DC and a cool loop for the battery with a chiller and heater. Hydraulic oil keeps its own cooler. Fans and pumps are now electric, so they run only as hard as needed.",
+pr:["Heat removed Q̇ = ṁ · c<sub>p</sub> · ΔT.","Losses to remove = power × (1 − η): a 200 kW drive at 95% means ~10 kW of heat.","A heat pump can reuse drive losses to heat the cab and battery in winter."],
+sel:["Sum each component's losses at continuous duty; size radiators for maximum ambient (often 45-50 °C).","Coolant flow and pressure drop for every component in series or parallel; respect each datasheet's maximum inlet temperature.","Battery heating power for cold charging and chiller capacity for fast charging."],
+spec:[["E-drive coolant","up to ~65 °C inlet typ."],["Battery","~20-35 °C"],["Fluid","50/50 water-glycol"]]},
+hvac:{n:"HVAC e-compressor",b:"Auxiliaries",d:"th",role:"Electrically driven compressor for cab climate and, often, battery chilling.",
+does:"With no engine belt the AC compressor has its own HV motor and inverter. It can serve both cab air and the battery chiller. In cold climates cab heating becomes a major energy consumer unless a heat pump or fuel-fired heater is used.",
+pr:["A heat pump with COP 2-3 delivers 2-3 kW of heat per kW of electricity.","Climate loads can take a noticeable share of shift energy in extreme climates."],
+sel:["Cooling capacity for the cab plus battery chiller during fast charging.","HV voltage range match; integrated or separate inverter.","Heat-pump capability for cold markets."],
+spec:[["Electrical power","3-10 kW"],["Voltage","400/800 V class"]]},
+vcu:{n:"Vehicle control unit and operator controls",b:"Controls",d:"lv",role:"The machine's brain: turns operator inputs into torque, speed and flow commands within the battery's power limits.",
+does:"Reads joysticks, pedals and sensors; shares power between propel, hydraulics and auxiliaries; enforces BMS limits; runs energy management (when to regenerate, how hard to charge). Talks to inverters, BMS, PDU and display over CAN (J1939 or CANopen).",
+pr:["Power budget: sum of load requests ≤ BMS discharge limit; lowest-priority loads are cut first.","Functional safety: performance levels per ISO 13849 or ISO 19014 for unintended motion.","Coordinated control of pump speed, valve opening and traction torque."],
+sel:["IO count and CAN channels for all ECUs; safety-rated if it monitors torque.","Software platform for OEM application code, diagnostics and updates.","Telematics for energy, charging and duty-cycle data."],
+spec:[["Supply","12/24 V"],["Bus","CAN J1939 / CANopen"]]},
+swinv:{n:"Swing inverter",b:"eSwing",d:"hv",role:"Drives the electric swing motor and recovers braking energy when the upper structure stops.",
+does:"Accelerates and decelerates the upper structure with precise torque. During deceleration it returns kinetic energy to the DC bus instead of burning it across a hydraulic relief valve. Some hybrids add an ultracapacitor on the bus to absorb these short, high-power pulses.",
+pr:["Swing braking energy E = ½·J·ω² arrives in 1-2 s, so power is high and duration short.","Four-quadrant operation: motoring while accelerating, generating while braking.","Torque control gives smooth swing without hydraulic hunting."],
+sel:["Peak current for acceleration torque; regen current within the battery charge limit.","Fast torque response and fine low-speed control for bucket placement feel.","Consider an ultracap or high-power cells if charge acceptance limits recovery."],
+spec:[["Current","100-400 Arms peak"],["Duty","High peak, low RMS"]]},
+swing:{ch:["Short, high-power regen pulses versus battery charge limits.", "Gear backlash and shock loads.", "Matching hydraulic swing feel."],opt:["Torque profile shaping for fast cycles.", "Full regenerative braking.", "Ultracap or high-power cells if acceptance is limiting."],n:"Electric swing drive (eSwing)",b:"eSwing",d:"mech",role:"Rotates the upper structure: e-motor, multi-stage planetary reducer and pinion on the slewing ring.",
+does:"Swinging between dig face and truck is a large share of every cycle, and hydraulic swing turns most of its braking energy into heat. An electric motor on the swing reducer gives regenerative braking and better control. A spring-applied parking brake holds the upper on slopes.",
+pr:["Slew torque T = J·α + friction, with α = ω / t<sub>accel</sub>.","Kinetic energy E = ½·J·ω²; J grows with reach and bucket load (radius squared).","Total ratio (planetary × pinion-to-ring) of roughly 100-250 links motor speed to 8-13 rpm swing speed."],
+sel:["Motor peak torque × ratio × η ≥ required slew torque with full bucket at maximum reach.","Motor max speed ÷ ratio ≥ target swing speed.","Reducer and slewing ring rated for shock loads and brake holding torque.","Low torque ripple and good position resolution for fine positioning."],
+spec:[["Swing speed","8-13 rpm"],["Slew torque","~20-200 kNm by class"],["Motor peak","30-150 kW"]]},
+joint:{ch:["Seal wear and leakage at high pressure.", "HV slip-ring insulation and contact wear when travel is electric."],opt:["Fewer hydraulic passages once travel is electric.", "Insulation monitoring that covers the rotating interface."],n:"Center joint and slip ring",b:"Rotating interface",d:"hyd",role:"Passes oil, and if needed electricity, between the rotating upper structure and the undercarriage.",
+does:"The rotary manifold carries travel motor supply and return, drain and pilot lines through the swing center. If the battery sits in the upper but travel becomes electric, an HV slip ring must carry power and signals, a reliability and safety challenge. That is one reason most electric excavators keep hydraulic travel.",
+pr:["Leakage at rotating seals grows with pressure and wear.","An HV slip ring must keep insulation and contact resistance stable under vibration and dust."],
+sel:["Number of ports and flow per port for travel and attachments.","HV slip ring rating (current, voltage, IP) if electrifying travel.","Position is fixed by the slewing ring center, so plan it in the platform layout early."],
+spec:[["Ports","~5-10 hydraulic"],["Slip ring","optional HV and signals"]]},
+travel:{ch:["Hydraulic double conversion losses.", "Centre joint leakage.", "High drawbar pull at low speed."],opt:["Two-speed displacement and pump speed control.", "Switch to electric travel where travel is a large energy share."],n:"Travel motors and final drives",b:"Propel (tracks)",d:"hyd",role:"Drive each track through a planetary final drive.",
+does:"Most electric excavators keep hydraulic two-speed travel motors with integrated brakes and planetary final drives, fed through the center joint. Electric travel motors are appearing on compact machines. Travel is a small share of excavator energy but needs high drawbar pull.",
+pr:["Drawbar pull F = T<sub>sprocket</sub> / r<sub>sprocket</sub>, limited by track-to-ground adhesion.","Two-speed displacement switching trades pull for speed.","High final-drive ratios keep the motor small."],
+sel:["Drawbar pull close to machine weight for slopes and counter-rotation.","Travel speeds typically around 3 and 5.5 km/h.","Spring-applied, hydraulically released brake in the final drive."],
+spec:[["Speed","~3 / 5.5 km/h"],["Final drive","Planetary"]]},
+boomrec:{ch:["Recovery must not change lowering speed or feel.", "Battery or accumulator acceptance limits."],opt:["Recover where boom-down is frequent and loaded.", "Reuse energy within the same cycle where possible."],n:"Boom energy recovery",b:"eHydraulics",d:"hyd",role:"Captures the potential energy of boom, arm and bucket as they come down.",
+does:"Options: a hydraulic accumulator that stores oil from the boom cylinder for reuse; a hydraulic motor on the boom return line driving a generator; or running a suitable pump as a motor so the e-motor regenerates into the bus. The energy per lowering is m·g·h of the front attachment and load.",
+pr:["E = m·g·h: 4 t of front attachment lowered 3 m ≈ 118 kJ.","Round-trip efficiency through hydraulic and electric machines is roughly 40-60%.","Accumulators store energy as compressed gas, well suited to frequent short cycles."],
+sel:["Cycle analysis: how often and how far the boom comes down under load.","Battery charge acceptance for short pulses.","Control quality: recovery must not change lowering speed or operator feel."],
+spec:[["Energy per lowering","~50-200 kJ (20 t class)"],["Round-trip η","~40-60%"]]}
+,
+eaxle:{n:"e-axles (front and rear)",b:"eDrive",d:"hv",role:"Puts a motor, single-speed reduction and differential into each axle housing.",
+does:"Each e-axle is a complete drive unit: the motor sits parallel or coaxial to the axle, and a fixed reduction feeds the differential and planetary hubs. Two of them replace the central motor, gearbox, drop box and propeller shafts.",
+pr:["Wheel torque = motor torque × fixed ratio × η; with no gearshift the motor speed range must cover both rimpull and top speed.","Independent axles allow any front/rear torque split, for drive and for regen.","Axle load shifts forward as the bucket fills and lifts, so traction capacity moves to the front axle."],
+sel:["Per-axle peak torque from that axle's maximum adhesion share; the front axle carries most of the load with a full bucket.","Fixed ratio = motor max speed ÷ wheel speed at top speed; then check rimpull at that ratio.","IP69K sealing, stone guard and cooling for a motor at axle height.","Flex-rated HV connector and cable for the front e-axle through the articulation joint."],
+ch:["Ratio spread with a single fixed ratio.","Ground clearance, impact and water exposure.","Two inverters and HV routing through the articulation joint."],
+opt:["Load-following torque split and single-axle drive at light load.","Different ratios front and rear to widen the efficient range.","Same motor and inverter on both axles."],
+spec:[["Motor per axle","60-150 kW peak"],["Total ratio","fixed, ~20-40"],["Inverters","2"]]},
+hub:{n:"Hub (wheel-end) motors",b:"ePropel + wheel-end gear",d:"hv",role:"A motor and planetary reduction inside each wheel; no differential and no propeller shaft.",
+does:"Each wheel is driven independently. A compact high-speed motor inside the rim drives a high-ratio planetary, so most torque multiplication happens at the wheel. Software provides the differential, traction control and torque vectoring.",
+pr:["Per-wheel torque = motor torque × hub ratio × η; four motors share the rimpull.","Electronic differential: in a curve the outer wheels turn faster; the controller balances torque rather than locking speed.","Torque density (Nm per kg and per litre) is the key motor figure because rim space is fixed."],
+sel:["Motor diameter and length must fit inside the rim together with brake and planetary.","Peak torque per wheel = one quarter of rimpull ÷ (hub ratio × η), with margin for uneven wheel loads.","Sealing (IP69K), shock and vibration rating for the wheel end.","Wheel speed sensing and independent torque monitoring for functional safety."],
+ch:["Sealing, shock and cooling at the wheel end.","Four inverters, four HV runs to moving wheel ends.","Safety of per-wheel torque (unintended yaw)."],
+opt:["Torque vectoring and per-wheel slip control.","High-speed motor with high hub ratio for compactness.","Deactivate wheels at light load."],
+spec:[["Motors","4"],["Hub ratio","~15-40, multi-stage planetary"],["Peak per wheel","40-100 kW"]]},
+eha:{n:"Electro-hydraulic actuators (EHA)",b:"eHydraulics",d:"hyd",role:"A self-contained motor and pump per cylinder: valveless, pump-controlled motion.",
+does:"A servo-motor drives a bidirectional pump connected directly to both chambers of a cylinder. Pump speed and direction set cylinder speed and direction, replacing a central pump and metering valve. When the load overruns, the pump becomes a motor and the e-motor regenerates.",
+pr:["Cylinder speed v = pump flow ÷ area, and pump flow ∝ motor speed: motion is controlled by speed, not by throttling.","Four-quadrant operation: pumping or motoring, in either direction.","Piston and rod areas differ, so a small accumulator and check valves balance the flow."],
+sel:["Motor and inverter peak power = force × speed of that actuator, plus holding torque at low speed.","Pump displacement from maximum cylinder speed and motor speed.","Load-holding valves and safe behaviour on power loss.","Cooling paths for motor, pump and the small oil volume."],
+ch:["Cost of many motors, pumps and inverters.","Heat in a compact unit with little oil.","Response, stiffness and smoothness at low speed."],
+opt:["Right-size each unit to its function's duty.","Direct regen into the DC bus and energy sharing between actuators.","Integrate motor, pump and inverter on the cylinder."],
+spec:[["Power per unit","10-100 kW"],["Pressure","up to ~300 bar"],["Units","1 per actuator"]]},
+etrav:{n:"Electric travel drives",b:"ePropel (tracks)",d:"hv",role:"An electric motor and planetary final drive in each sprocket.",
+does:"Replaces the hydraulic travel motors. Each sprocket has its own motor and final drive, controlled by its own inverter for straight tracking, steering by speed difference and counter-rotation. With the battery in the upper structure, power reaches them through an HV slip ring.",
+pr:["Drawbar pull = motor torque × final drive ratio × η ÷ sprocket radius.","Skid steering: a speed difference between the tracks turns the machine.","Regeneration when braking or travelling downhill."],
+sel:["Peak torque for drawbar pull close to machine weight at low speed.","Sealing for work in water and mud; spring-applied brake in the final drive.","Speed range covering low and high travel speed without a 2-speed motor."],
+ch:["Shock loads and water ingress at the sprocket.","Power transfer through the slip ring.","Software-based straight tracking."],
+opt:["Removes hydrostatic double conversion losses.","Downhill regen.","Field weakening instead of a 2-speed motor."],
+spec:[["Power per side","30-70 kW"],["Final drive ratio","planetary, ~40-80"]]},
+hswing:{n:"Hydraulic swing motor (hybrid)",b:"Hydraulics",d:"hyd",role:"A conventional hydraulic swing motor and reducer whose braking energy goes to accumulators.",
+does:"Pump flow through the main valve drives a hydraulic motor on the swing reducer. Conventional machines burn swing braking energy across relief valves; in this hybrid the braking oil is routed into accumulators and reused.",
+pr:["Swing braking energy ½·J·ω² ends up as oil pressure in the accumulator instead of heat.","Hydraulic motor torque = displacement × Δp ÷ 20π (cc and bar give Nm)."],
+sel:["Motor displacement and relief settings for the required slew torque.","Recovery valve and accumulator sized for one braking event."],
+ch:["Accumulator pressure must suit the next use of the oil.","Valve complexity and operator feel."],
+opt:["Pre-charge tuned to measured braking pressures.","Reuse for swing acceleration in the next cycle."],
+spec:[["Slew torque","20-200 kNm by class"],["Recovery","hydraulic, accumulator"]]},
+ddswing:{n:"Direct-drive swing ring motor",b:"eSwing",d:"hv",role:"A large-diameter torque motor built around the slewing ring: gearless swing.",
+does:"A ring of stator coils on one side of the slewing bearing and a magnet ring on the other form a motor around it. It produces the full slew torque directly at swing speed, with no reducer and no pinion.",
+pr:["Torque ∝ air-gap shear stress × rotor surface × radius: large diameter is how direct-drive motors reach high torque.","At about 10 rpm, producing tens of kNm means high current and copper losses.","No gear backlash, so position control is direct and very precise."],
+sel:["Torque at swing speed = full slew torque (there is no ratio to help).","Air-gap tolerance against slewing bearing deflection under digging loads.","Inverter current at low frequency and a high-resolution ring encoder."],
+ch:["Mass and cost of a torque-sized motor.","Air-gap stability under shock and contamination.","Copper losses at low speed."],
+opt:["Zero backlash and fewer wear parts.","Structural integration with the slewing bearing.","Full electric swing regen."],
+spec:[["Torque","~20-200 kNm by class"],["Speed","8-13 rpm"],["Diameter","~1.5-2 m"]]},
+trinv:{n:"Travel inverters (2×)",b:"ePropel (tracks)",d:"hv",role:"Drive the two electric travel motors independently.",
+does:"Two inverters set each track's torque and speed for straight travel, steering and counter-rotation. They sit in the upper structure; their AC output crosses the slip ring to the motors.",
+pr:["Independent torque control per track replaces hydraulic flow control.","Regeneration when braking or travelling downhill."],
+sel:["Peak current for drawbar pull at stall, continuous current for long travel.","EMC and long AC cables through the slip ring (voltage reflections, shielding)."],
+ch:["Long switched cables through a rotating contact.","Coordinated control for straight tracking."],
+opt:["Same inverter platform as the pump and swing drives.","Torque coordination to minimise track slip."],
+spec:[["Current","100-300 Arms"],["Count","2"]]}
+};
+const DCOL={hv:"--hv",hyd:"--hyd",mech:"--mech",lv:"--lv",th:"--th"};
+const DNAME={hv:"HV electrical",hyd:"Hydraulic",mech:"Mechanical",lv:"24 V and controls",th:"Thermal"};
+
+const LMODES=[["all","Architecture","All components of this layout. The rear frame carries battery and power electronics; the front frame carries boom and bucket."],
+["drive","Propel","Battery → PDU → traction inverter → motor → drop box → propeller shafts → axles. Pushing into a pile means full torque at near-zero speed."],
+["work","Work hydraulics","Battery → pump inverter → pump motor → pump → valve → lift, tilt and steering cylinders."],
+["regen","Regen braking","Braking reverses the propel path: wheels back-drive the motor and the inverter returns energy to the battery, up to the BMS charge limit."],
+["charge","Charging","Charger → inlet → PDU → battery, with the thermal system conditioning the cells."],
+["aux","Thermal and auxiliaries","DC/DC feeds 24 V controls; e-compressor and electric pumps and fans cool drives and battery."]];
+const XMODES=[["all","Architecture","All components of this layout. Battery and power electronics ride in the rotating upper structure; tracks and final drives sit in the undercarriage."],
+["dig","Dig","Battery → pump inverter → main motor → pumps → main control valve → boom, arm and bucket cylinders. This path carries most of the shift energy."],
+["swing","Swing","Battery → swing inverter → swing motor → planetary reducer → slewing ring."],
+["regen","Energy recovery","Swing braking returns kinetic energy through the swing inverter; boom lowering returns potential energy through the recovery circuit and pump motor."],
+["travel","Travel","Pump flow passes the valve and the centre joint down to the travel motors and final drives."],
+["charge","Charging","Charger or site cable → inlet → PDU → battery, with thermal conditioning."],
+["aux","Thermal and auxiliaries","DC/DC feeds 24 V controls; e-compressor and electric pumps and fans cool drives and battery."]];
+const CHG=[["e","chg","pdu","bat"],["c","thermal","bat"]];
+const M={
+loader:{name:"Wheel loader",modes:LMODES,
+overview:"Load-and-carry machine. Power is spiky and the machine brakes constantly, so peak power, rimpull and regenerative braking shape the design. Traction dominates energy in load-and-carry work; hydraulics take a bigger share in short truck-loading cycles.",
+dims:"Modelled as a 14 t class loader: 7.8 m long with bucket on the ground, 3.4 m high, 3.0 m wheelbase, Ø1.5 m tyres, 2.6 m bucket.",
+names:{cyl:"Lift and tilt cylinders"},
+notes:{bat:"Mounted at the rear where the engine was, so it also acts as counterweight for tipping load.",cyl:"Two lift cylinders raise the boom; the tilt cylinder curls the bucket through a Z-bar linkage.",thermal:"Packaged where the diesel radiator used to be, at the rear grille."},
+mod:{bat:"3 stacked LFP packs, each 1.6 × 1.1 × 0.3 m (~125 kWh, ~0.9 t). About 375 kWh and 2.7 t in total, matching the 14 t workbench preset.",chg:"DC inlet on the left side of the rear hood, about 0.22 × 0.22 m.",pdu:"0.45 × 0.45 × 0.22 m box at the front of the battery bay, close to the inverters to keep HV cables short.",dcdc:"0.35 × 0.3 × 0.12 m liquid-cooled unit (~4 kW) beside the PDU.",cyl:"Two lift cylinders (bore ~150 mm) and one tilt cylinder (bore ~180 mm) on a Z-bar linkage.",steer:"Two steering cylinders (bore ~80 mm) across the centre hinge.",thermal:"Radiator about 1.2 × 1.0 m with an electric fan at the rear grille.",hvac:"Roof-mounted unit, about 0.9 × 1.0 m.",vcu:"Controller in the cab next to the seat; joystick and display on the right-hand console."},
+cam:{t:[1.6,1.75,0],k:1.25},mid:[0.6,1.3,0],
+arch:[
+{label:"A · Central drive",sub:"One motor, a gearbox and normal axles. One steady-speed pump.",
+order:["bat","chg","pdu","dcdc","tinv","tmot","gbx","axle","pinv","pmot","hpump","valve","cyl","steer","thermal","hvac","vcu"],
+notes:{tinv:"One inverter for the whole driveline.",pmot:"Drives the work pump; steering takes priority flow from the same pump."},
+mod:{tinv:"0.45 × 0.32 × 0.14 m (~20 L), liquid-cooled; three orange AC cables run down to the traction motor.",tmot:"Ø0.40 × 0.45 m PMSM (~130 kW peak, ~1000 Nm) bolted to the drop box under the cab.",gbx:"2-speed drop box, about 0.5 × 0.6 × 0.5 m; outputs drive front and rear propeller shafts.",axle:"Two rigid axles at 3.0 m wheelbase with differentials, planetary hubs and wet brakes; Ø1.5 m tyres (20.5R25 class).",pinv:"Same inverter platform as traction, 0.45 × 0.28 × 0.14 m.",pmot:"Ø0.32 × 0.38 m motor (~60 kW) at the front of the battery bay, run at constant speed.",hpump:"Ø0.2 × 0.26 m variable load-sensing pump flanged to the motor; ~105 cc/rev.",valve:"4-section load-sensing valve, about 0.45 × 0.3 × 0.25 m, on the front frame between the boom towers."},
+flows:{drive:[["e","bat","pdu","tinv","tmot"],["m","tmot","gbx","axle:R"],["m","gbx","axle:F"]],work:[["e","bat","pdu","pinv","pmot"],["m","pmot","hpump"],["h","hpump","valve","cyl:lift"],["h","valve","cyl:tilt"],["h","hpump","steer"]],regen:[["m","axle:F","gbx"],["m","axle:R","gbx","tmot"],["e","tmot","tinv","pdu","bat"]],charge:CHG,aux:[["e","pdu","dcdc","vcu"],["e","pdu","hvac"],["e","pdu","thermal"],["c","thermal","tinv"],["c","thermal","tmot"]]},
+hv:[["bat","pdu"],["chg","pdu"],["pdu","tinv"],["pdu","pinv"],["pdu","dcdc"],["tinv","tmot"],["pinv","pmot"],["pdu","hvac"]],
+hose:[["hpump","valve"],["valve","cyl:lift"],["valve","cyl:tilt"],["hpump","steer"]],
+sld:[["tinv","tmot","Drop box → propeller shafts → axles"],["pinv","pmot","LS pump → valve → lift, tilt, steering"],["dcdc",null,"24 V bus: VCU, lights, valves, LV battery"],["hvac",null,"Cab climate and battery chiller"],["thermal",null,"Electric coolant pumps and fans"]],
+prop:{t:"Central traction motor, 2-speed drop box, propeller shafts, rigid axles",how:"One traction motor replaces engine and torque converter. A 2-speed drop box gives a low ratio for rimpull and a high ratio for transport, and propeller shafts carry torque to conventional planetary axles with differentials.",
+req:["One motor and one inverter sized for full rimpull torque (through the low ratio) and full travel power.","A gearbox that shifts under load, or a motor that fills torque during shifts, because there is no torque converter to smooth them.","Propeller shaft through the articulation joint, as on the diesel machine."],
+ch:["Shift quality: without a torque converter, ratio changes show up as jerks unless motor torque is ramped precisely.","Stall pushing into a pile keeps motor and inverter at high current and near-zero speed: winding and power-module hot spots.","Driveline losses (gearbox, propeller shafts, two differentials, hubs) cost roughly 8 to 15% between motor and wheel."],
+opt:["Choose ratios so the dominant duty (short V-cycle at 5 to 15 km/h) sits in the motor's high-efficiency island.","Schedule shifts on load and speed; drop to a single ratio if the spread allows it.","Reuse diesel-platform axles and frame to minimise development cost and risk."],
+fit:"Electrifying an existing diesel platform with the lowest development risk and a single motor and inverter."},
+work:{t:"One e-pump at constant speed with a variable load-sensing pump",how:"The electric motor runs the existing load-sensing pump at a fixed speed, like a diesel at rated rpm. Valve block and cylinders are unchanged, and steering takes priority flow from the same pump.",
+req:["Pump motor sized like the diesel's hydraulic share at rated speed.","Inverter in simple speed control with a fixed set-point.","Unchanged valve, cylinders and hydraulic controls."],
+ch:["Standby losses: the pump turns and holds margin pressure even when nothing moves.","Throttling across the valve stays, so most of the gain comes from the motor, not from the hydraulics.","One shared pump couples steering and work: fast steering can starve the lift, and vice versa."],
+opt:["Auto-idle: drop motor speed or stop the pump when joysticks are neutral, with a fast restart.","Lower load-sensing margin and standby pressure.","Use inverter speed control to trim flow at the low end instead of running at full rpm."],
+fit:"Fastest route to market, reusing the hydraulic system already validated on the diesel machine."}},
+{label:"B · Dual e-axle",sub:"One motor per axle. Two variable-speed pumps.",
+order:["bat","chg","pdu","dcdc","tinv","eaxle","pinv","pmot","hpump","valve","cyl","steer","thermal","hvac","vcu"],
+names:{tinv:"Traction inverters (2×)",pinv:"Pump inverters (2×)",pmot:"e-pump motors: work and steering",hpump:"Fixed-displacement pumps (2×)",valve:"Open-centre control valve"},
+notes:{eaxle:"With a loaded bucket most of the weight sits on the front axle, so the torque split should follow axle load.",pmot:"Steering gets its own e-pump, so the priority valve disappears and each pump runs only when needed."},
+mod:{tinv:"Two 0.45 × 0.3 × 0.13 m inverters stacked in the bay, one per e-axle; the front one feeds HV across the articulation joint.",eaxle:"Each axle carries a Ø0.36 × 0.42 m motor parallel to the axle with a single-speed reduction into the differential; no drop box and no propeller shafts.",pinv:"Two compact inverters for the work and steering e-pumps.",pmot:"Two Ø0.26 × 0.3 m motors: work (~55 kW) and steering (~15 kW), both speed-variable.",hpump:"Two fixed-displacement pumps (~90 and ~30 cc/rev); flow is set by motor speed.",valve:"4-section valve with no pump regulator loop; pump speed sets flow."},
+md:{drive:"Battery → PDU → two traction inverters → one e-axle each. No drop box and no propeller shaft through the articulation joint; front/rear torque split is set in software.",work:"Two e-pumps run speed-variable: the work pump feeds valve and cylinders, the steering pump feeds steering only. Flow = displacement × motor speed.",regen:"Both e-axles regenerate; the controller shifts braking toward the axle carrying more load."},
+flows:{drive:[["e","bat","pdu","tinv","eaxle:R"],["e","tinv","eaxle:F"]],work:[["e","bat","pdu","pinv","pmot"],["m","pmot","hpump"],["h","hpump","valve","cyl:lift"],["h","valve","cyl:tilt"],["h","hpump","steer"]],regen:[["e","eaxle:F","tinv"],["e","eaxle:R","tinv","pdu","bat"]],charge:CHG,aux:[["e","pdu","dcdc","vcu"],["e","pdu","hvac"],["e","pdu","thermal"],["c","thermal","tinv"],["c","thermal","eaxle:R"]]},
+hv:[["bat","pdu"],["chg","pdu"],["pdu","tinv"],["pdu","pinv"],["pdu","dcdc"],["tinv","eaxle:R"],["tinv","eaxle:F"],["pinv","pmot"],["pdu","hvac"]],
+hose:[["hpump","valve"],["valve","cyl:lift"],["valve","cyl:tilt"],["hpump","steer"]],
+sld:[["tinv","eaxle","Rear and front e-axles: motor, reduction, differential, hubs"],["pinv","pmot","Work pump → valve; steering pump → steering"],["dcdc",null,"24 V bus: VCU, lights, valves, LV battery"],["hvac",null,"Cab climate and battery chiller"],["thermal",null,"Electric coolant pumps and fans"]],
+prop:{t:"Two e-axles: motor, single-speed reduction and differential integrated in each axle",how:"Each axle carries its own motor (parallel or coaxial to the axle), a fixed reduction, the differential and planetary hubs. Front and rear are driven independently, so there is no drop box and no propeller shaft.",
+req:["Two motors and two inverters, each sized for its axle's share of rimpull; the front takes the larger share with a loaded bucket.","Motor torque × fixed ratio must cover full rimpull and motor top speed must cover travel speed, because there is no gearshift.","Flex-rated HV cable and coolant hoses across the articulation joint to the front axle."],
+ch:["Ratio spread: one fixed ratio per axle must cover pushing and transport, which can force a bigger motor or a wider field-weakening range.","Packaging: a motor on the axle reduces ground clearance and sits in mud, water and the impact zone (IP69K, stone guards, sealing).","Front-axle oscillation and articulation strain HV cables, connectors and coolant lines."],
+opt:["Torque split control: follow dynamic axle load for traction and regen; drive on one axle at light load so that motor runs in its efficient zone.","Use slightly different ratios front and rear to widen the combined efficient speed range.","Common motor, inverter and axle part numbers front and rear."],
+fit:"New platforms designed around electric drive, where propeller shafts and drop box can be removed and traction control matters."},
+work:{t:"Two speed-variable e-pumps (work and steering) with fixed displacement",how:"Each pump has its own motor and inverter. Flow is set by motor speed, so pumps stand still or turn slowly when no function is used, and there is no load-sensing pump regulator.",
+req:["Motors that accelerate from low speed to full flow in roughly 100 to 200 ms for responsive hydraulics.","High torque at low speed: pressure can be high while flow is near zero (holding, end of stroke).","Pressure sensors and a controller that coordinates pump speed with valve opening."],
+ch:["Response: motor and pump inertia build flow more slowly than a swash-plate pump changes displacement.","Pump lubrication and efficiency at very low speed; many pumps need a minimum speed.","Holding pressure at zero flow is a stall condition that heats the motor unless valves hold the load."],
+opt:["Combine speed and displacement control (variable pump on variable speed) to choose the most efficient operating point.","Feed-forward pump speed from joystick commands instead of waiting for pressure feedback.","Size the dedicated steering pump small and run it only on demand."],
+fit:"A clear efficiency step over drop-in, mainly by removing idle and standby losses, with moderate hydraulic redesign."}},
+{label:"C · Hub drive",sub:"One motor per wheel. One small drive per cylinder.",
+order:["bat","chg","pdu","dcdc","tinv","hub","pinv","eha","cyl","steer","thermal","hvac","vcu"],
+names:{tinv:"Hub motor inverters (4×)",pinv:"EHA servo inverters (3×)",steer:"Steering (EHA-driven)"},
+notes:{hub:"Software replaces the mechanical differential: each wheel gets its own torque command (electronic differential and torque vectoring).",eha:"Valves do not disappear entirely: load-holding valves keep the boom from dropping if power is lost.",steer:"A small EHA feeds the steering cylinders directly."},
+mod:{tinv:"Four inverters, about 0.4 × 0.25 × 0.12 m each, stacked in the bay; one per wheel.",hub:"Four Ø0.6 × 0.3 m motors inside the rims, each with a high-ratio planetary; the axles become plain beams with no differential.",pinv:"Three small servo inverters for the lift, tilt and steering EHAs.",eha:"Compact motor-pump units (motor Ø0.18 m, ~15 to 40 kW) next to each lift cylinder and on top of the tower for tilt; no central valve block.",cyl:"Same cylinders, each pressurised directly by its own EHA.",steer:"Steering cylinders fed by a dedicated small EHA under the cab."},
+md:{drive:"Battery → PDU → four inverters → four wheel-end motors. No gearbox, propeller shaft or differential; each wheel gets its own torque command.",work:"Each cylinder has its own servo-motor and pump (EHA): battery → servo inverter → EHA → cylinder. No central pump and no metering valve.",regen:"All four wheels regenerate, and the lift EHA turns boom lowering into electricity because its pump runs backwards as a motor."},
+flows:{drive:[["e","bat","pdu","tinv","hub:RL"],["e","tinv","hub:RR"],["e","tinv","hub:FL"],["e","tinv","hub:FR"]],work:[["e","bat","pdu","pinv","eha:lift"],["h","eha:lift","cyl:lift"],["e","pinv","eha:tilt"],["h","eha:tilt","cyl:tilt"],["e","pinv","steer"]],regen:[["e","hub:FL","tinv"],["e","hub:FR","tinv"],["e","hub:RR","tinv","pdu","bat"],["h","cyl:lift","eha:lift"],["e","eha:lift","pinv","pdu"]],charge:CHG,aux:[["e","pdu","dcdc","vcu"],["e","pdu","hvac"],["e","pdu","thermal"],["c","thermal","tinv"],["c","thermal","hub:RL"]]},
+hv:[["bat","pdu"],["chg","pdu"],["pdu","tinv"],["pdu","pinv"],["pdu","dcdc"],["tinv","hub:RL"],["tinv","hub:RR"],["tinv","hub:FL"],["tinv","hub:FR"],["pinv","eha:lift"],["pinv","eha:tilt"],["pinv","steer"],["pdu","hvac"]],
+hose:[["eha:lift","cyl:lift"],["eha:tilt","cyl:tilt"]],
+sld:[["tinv","hub","Four wheel-end motors with planetary hubs"],["pinv","eha","Lift, tilt and steering EHAs → cylinders"],["dcdc",null,"24 V bus: VCU, lights, valves, LV battery"],["hvac",null,"Cab climate and battery chiller"],["thermal",null,"Electric coolant pumps and fans"]],
+prop:{t:"Four geared hub motors (wheel-end drive), no mechanical differential",how:"A compact high-speed motor sits in each wheel with a high-ratio planetary reduction. The axles become plain beams. The controller sets torque per wheel, acting as differential, limited-slip and traction control in one.",
+req:["Four motors and four inverters, each sized for a quarter of rimpull, with very high torque density to fit inside a 25-inch rim.","Functional safety for per-wheel torque: an unintended torque difference can steer the machine, so torque monitoring needs a high integrity level.","HV and coolant routed to every wheel end through articulation and axle oscillation."],
+ch:["Wheel-end environment: shock, water, mud and heat from wet brakes all sit next to the motor; sealing and cooling are hard.","Four inverters and more HV cabling raise cost and the number of failure points.","Thermal: four small motors have less thermal mass, so long stall pushing is the limiting case."],
+opt:["Torque vectoring: less tyre scrub in tight turns and slip control per wheel, cutting tyre wear and energy.","High-speed motor plus high planetary ratio for compact size; identical units on all four wheels.","Switch off some wheels at light load (transport) so the active motors run in their efficient zone."],
+fit:"Large or autonomous machines where torque vectoring and packaging freedom pay back; widely used as wheel motors in large mining haul trucks."},
+work:{t:"Electro-hydraulic actuators (EHA): one servo-pump per cylinder, valveless",how:"Each cylinder has a compact motor and bidirectional pump that push oil straight into and out of the cylinder. Motor speed and direction set cylinder speed, so the central pump and metering valve disappear. When the load pulls the cylinder (boom lowering), the pump runs as a motor and the e-motor regenerates.",
+req:["A four-quadrant servo-motor and inverter per actuator, sized for that actuator's peak force × speed.","Handling of unequal piston and rod-side volumes, usually with a small accumulator and check valves.","Load-holding valves and a defined safe state if power or control is lost."],
+ch:["Cost and count: several motors, pumps and inverters instead of one pump and one valve.","Heat: each compact unit has little oil and must shed its own losses.","Dynamics and stiffness: low-speed smoothness, pressure ripple and response must match operator feel."],
+opt:["Size each EHA to its function's real duty, not to the sum of peaks.","Recover boom potential energy straight into the DC bus and share it between actuators.","Integrate motor, pump and inverter on the cylinder to cut hoses and leak points."],
+fit:"Emerging; strongest case where actuators often lower loads and efficiency is worth the cost."}}]},
+excavator:{name:"Excavator",modes:XMODES,
+overview:"Stationary digging machine. Hydraulics do most of the work, so pump and valve efficiency dominate, and swing and boom lowering are the big recoverable energies. Power is high and steady for the whole shift, so installed battery energy (kWh) is the main sizing driver.",
+dims:"Modelled as a 22 t class excavator: 4.45 m track length, 2.4 m track gauge, 0.6 m shoes, 2.85 m tail swing radius, 5.7 m boom, 2.9 m arm, 1.1 m bucket.",
+names:{cyl:"Boom, arm and bucket cylinders",pinv:"Main pump inverter",pmot:"Main pump motor",hpump:"Main hydraulic pumps"},
+notes:{bat:"In the rear of the upper structure; the pack replaces part of the counterweight, so its mass and centre of gravity enter the stability calculation.",thermal:"Hydraulic oil cooling stays large unless throttling losses are designed out.",cyl:"Boom down and arm in are overrunning loads that offer recoverable energy.",chg:"Large excavators are also offered tethered to site power by cable."},
+mod:{bat:"4 LFP packs in two layers, each 0.95 × 0.4 × 1.6 m (~140 kWh, ~1 t). About 560 kWh and 4 t in total, matching the 22 t workbench preset.",chg:"DC inlet on the left side of the rear house.",pdu:"0.45 × 0.45 × 0.25 m box in the right-hand compartment.",dcdc:"0.35 × 0.26 × 0.12 m unit beside the PDU.",cyl:"Two boom cylinders (bore ~120 mm), one arm cylinder (~135 mm) and one bucket cylinder (~120 mm).",joint:"Rotary manifold Ø0.26 m at the swing centre, passing oil down to the travel motors.",thermal:"Roof-mounted cooling module, about 1.0 × 0.9 m, with an electric fan.",hvac:"Cab roof unit, about 0.8 × 0.75 m.",vcu:"Controller in the cab; joysticks give electro-hydraulic commands."},
+cam:{t:[2.1,2.3,0],k:1.6},mid:[0,1.8,0],
+arch:[
+{label:"A · Central e-pump",sub:"One pump motor, electric swing, hydraulic tracks.",
+order:["bat","chg","pdu","dcdc","pinv","pmot","hpump","valve","cyl","boomrec","swinv","swing","joint","travel","thermal","hvac","vcu"],
+notes:{pmot:"The largest load on the machine: drives the main double pump and pilot pump and uses most of the shift energy.",valve:"Two pump circuits with flow summation (boom and arm combining) are typical from about 13 t upward."},
+mod:{pinv:"0.45 × 0.4 × 0.16 m inverter for a ~150 kW motor.",pmot:"Ø0.48 × 0.55 m motor (~150 kW) in the right-hand compartment, where the diesel drove the pumps.",hpump:"Tandem axial piston pump, Ø0.3 × 0.55 m, about 2 × 130 cc/rev.",valve:"6-section main control valve, about 0.6 × 0.35 × 0.3 m, between pump unit and boom foot.",boomrec:"Hydraulic accumulator Ø0.26 × 0.6 m near the boom foot, one of the recovery options.",swinv:"0.4 × 0.3 × 0.14 m inverter beside the pump inverter.",swing:"Motor Ø0.34 m on a 2-stage planetary reducer; its pinion drives the Ø1.4 m slewing ring.",travel:"Hydraulic two-speed travel motor with planetary final drive inside each rear sprocket."},
+md:{swing:"Battery → swing inverter → swing motor → planetary reducer → slewing ring. Electric torque control replaces the hydraulic swing motor."},
+flows:{dig:[["e","bat","pdu","pinv","pmot"],["m","pmot","hpump"],["h","hpump","valve","cyl:boom"],["h","valve","cyl:arm"],["h","valve","cyl:bucket"]],swing:[["e","bat","pdu","swinv","swing"]],regen:[["e","swing","swinv","pdu","bat"],["h","cyl:boom","boomrec","hpump"],["m","hpump","pmot"],["e","pmot","pinv","pdu"]],travel:[["e","bat","pdu","pinv","pmot"],["m","pmot","hpump"],["h","hpump","valve","joint","travel"]],charge:CHG,aux:[["e","pdu","dcdc","vcu"],["e","pdu","hvac"],["e","pdu","thermal"],["c","thermal","pinv"],["c","thermal","pmot"]]},
+hv:[["bat","pdu"],["chg","pdu"],["pdu","pinv"],["pdu","swinv"],["pdu","dcdc"],["pinv","pmot"],["swinv","swing"],["pdu","hvac"],["pdu","thermal"]],
+hose:[["hpump","valve"],["valve","cyl:boom"],["valve","cyl:arm"],["valve","cyl:bucket"],["valve","joint"],["joint","travel"],["cyl:boom","boomrec"]],
+sld:[["pinv","pmot","Main pumps → valve → cylinders and travel"],["swinv","swing","Planetary reducer → slewing ring"],["dcdc",null,"24 V bus: VCU, lights, pilot valves, LV battery"],["hvac",null,"Cab climate and battery chiller"],["thermal",null,"Electric coolant pumps and fans"]],
+prop:{t:"Electric swing with planetary reducer; hydraulic travel through the centre joint",how:"An electric motor drives the swing through a multi-stage planetary reducer and pinion on the slewing ring. Travel stays hydraulic: pump flow passes the centre joint to two-speed travel motors in the sprockets.",
+req:["Swing motor and inverter sized for acceleration torque through the reducer, and for full regenerative braking.","Battery and DC bus able to absorb short, high swing-braking pulses.","Proven centre joint; no HV crosses the swing centre."],
+ch:["Swing regen pulses are high-power and short; battery charge limits can clip recovery.","Hydraulic travel is a double conversion (electric → hydraulic → mechanical), the least efficient path on the machine.","Gear backlash and operator feel must match the hydraulic swing operators know."],
+opt:["Shape swing torque profiles for the fastest truck-loading cycle within operator comfort.","Recover all swing braking energy electrically instead of over relief valves.","Keep travel hydraulic to avoid slip-ring cost; travel is a small share of energy for most excavators."],
+fit:"A practical step up from the simplest build. Battery excavators such as the Volvo EC230 Electric still use hydraulic swing; adding an electric swing recovers braking energy with proven parts."},
+work:{t:"Central main e-pump with tandem pumps and main control valve",how:"One large motor drives a tandem variable pump and a pilot pump. The main control valve meters flow to boom, arm, bucket and travel, as on the diesel machine.",
+req:["Main motor sized for the pump's torque-limited power curve, usually the biggest motor on the machine.","Pump inverter able to deliver torque at maximum pressure across the speed range.","Unchanged main valve, cylinders and pilot circuit."],
+ch:["Throttling losses across the main valve when functions at different pressures share one pump.","Standby and flow-matching losses at part load.","Oil cooling still sized for large hydraulic losses."],
+opt:["Vary motor speed together with pump displacement to cut idle and standby losses.","Electro-hydraulic pilot control so the controller can coordinate pump speed and valve opening.","Add boom recovery to tackle the biggest single throttling loss (boom down)."],
+fit:"Fastest route from a diesel platform, reusing the whole hydraulic system."}},
+{label:"B · Electric travel + hybrid",sub:"Electric tracks, hydraulic swing that stores its braking energy.",
+order:["bat","chg","pdu","dcdc","pinv","pmot","hpump","valve","cyl","boomrec","hswing","trinv","joint","etrav","thermal","hvac","vcu"],
+names:{boomrec:"Hydraulic accumulator bank (hybrid)",joint:"Centre joint with HV slip ring"},
+notes:{pmot:"Still the largest load; it now also powers the hydraulic swing.",joint:"HV for the travel motors crosses the swing centre here; insulation monitoring must cover the rotating contacts."},
+mod:{pinv:"0.45 × 0.4 × 0.16 m inverter for a ~150 kW motor.",pmot:"Ø0.48 × 0.55 m motor (~150 kW) in the right-hand compartment.",hpump:"Tandem axial piston pump, Ø0.3 × 0.55 m, about 2 × 130 cc/rev.",valve:"6-section main control valve with an extra swing section and recovery valves.",boomrec:"Two Ø0.3 × 0.55 m accumulators storing oil from boom lowering and swing braking.",hswing:"Hydraulic swing motor on a planetary reducer; braking oil goes to the accumulators instead of over relief valves.",trinv:"Two 0.4 × 0.3 × 0.13 m travel inverters in the upper; their AC output crosses the slip ring.",joint:"Rotary manifold plus an HV slip ring (power rings for two 3-phase motors plus signals).",etrav:"Electric motor with planetary final drive inside each sprocket (~40 to 60 kW each)."},
+md:{swing:"Swing stays hydraulic: pump flow through the valve drives a hydraulic swing motor on the reducer.",regen:"Swing braking and boom lowering push oil into accumulators; the stored pressure later assists the pump, which makes this a hydraulic hybrid.",travel:"Battery → PDU → travel inverters → HV slip ring → electric motors in the sprockets. No hydraulic travel lines through the centre joint."},
+flows:{dig:[["e","bat","pdu","pinv","pmot"],["m","pmot","hpump"],["h","hpump","valve","cyl:boom"],["h","valve","cyl:arm"],["h","valve","cyl:bucket"]],swing:[["e","bat","pdu","pinv","pmot"],["m","pmot","hpump"],["h","hpump","valve","hswing"]],regen:[["h","hswing","boomrec"],["h","cyl:boom","boomrec"],["h","boomrec","hpump"]],travel:[["e","bat","pdu","trinv","joint","etrav"]],charge:CHG,aux:[["e","pdu","dcdc","vcu"],["e","pdu","hvac"],["e","pdu","thermal"],["c","thermal","pinv"],["c","thermal","pmot"]]},
+hv:[["bat","pdu"],["chg","pdu"],["pdu","pinv"],["pdu","trinv"],["pdu","dcdc"],["pinv","pmot"],["trinv","joint"],["joint","etrav"],["pdu","hvac"],["pdu","thermal"]],
+hose:[["hpump","valve"],["valve","cyl:boom"],["valve","cyl:arm"],["valve","cyl:bucket"],["valve","hswing"],["cyl:boom","boomrec"],["hswing","boomrec"]],
+sld:[["pinv","pmot","Main pumps → valve → cylinders and hydraulic swing"],["trinv","etrav","Through HV slip ring → travel motors"],["dcdc",null,"24 V bus: VCU, lights, pilot valves, LV battery"],["hvac",null,"Cab climate and battery chiller"],["thermal",null,"Electric coolant pumps and fans"]],
+prop:{t:"Electric travel motors in the sprockets via an HV slip ring; hydraulic swing",how:"Each sprocket gets an electric motor and planetary final drive. The battery rides in the rotating upper structure, so HV crosses the swing centre through a slip ring. Swing stays hydraulic, but its braking energy is captured in accumulators.",
+req:["An HV slip ring that carries continuous travel current with stable insulation under vibration and dust.","Travel motors with high torque at low speed (drawbar pull close to machine weight) and sealing for work in water.","Two travel inverters with coordinated torque for straight tracking and counter-rotation."],
+ch:["Slip-ring reliability and HV safety: insulation monitoring through a rotating contact.","Shock loads and water ingress at the sprocket final drives.","Straight-line tracking now depends on software; hydraulic machines got it from flow control."],
+opt:["Higher travel efficiency than hydrostatic drive (no pump-and-motor double conversion), plus downhill regen.","Field weakening for high travel speed instead of a 2-speed motor.","Removing travel passages simplifies the centre joint."],
+fit:"Machines that travel a lot on site (utility, roadbuilding) where hydraulic travel losses matter."},
+work:{t:"Hydraulic hybrid: central e-pump plus accumulator energy storage",how:"A central e-pump and main valve still drive the cylinders. Accumulators store oil under pressure when the boom lowers or the hydraulic swing brakes, and release it to assist the pump in the next cycle.",
+req:["Accumulators with gas pre-charge matched to boom and swing pressure ranges.","Extra valves to route recovery flow and control discharge without changing operator feel.","A controller that decides when to charge and when to discharge."],
+ch:["Energy density: accumulators store far less energy per kg than batteries, so they are bulky.","Pressure mismatch: stored energy is only usable at pressures the next motion needs.","Added valves, control tuning and validation effort."],
+opt:["Set pre-charge from measured boom-lowering and swing-braking pressures.","Use stored oil for the most frequent next motion (boom raise, swing acceleration).","Keeps battery charge-power demand low, because recovery happens hydraulically."],
+fit:"Lower-cost energy recovery without a high-power electric swing, built on existing hydraulic know-how."}},
+{label:"C · Direct-drive swing + EHA",sub:"Gearless swing, electric tracks, one small drive per cylinder.",
+order:["bat","chg","pdu","dcdc","pinv","eha","cyl","swinv","ddswing","trinv","joint","etrav","thermal","hvac","vcu"],
+names:{pinv:"EHA servo inverters (3×)",joint:"Centre joint with HV slip ring"},
+notes:{eha:"Valves do not disappear entirely: load-holding valves keep boom and arm from dropping on power loss.",cyl:"HV cables now run up the boom and arm to the EHAs, flexing at every pin."},
+mod:{pinv:"Three servo inverters, about 0.4 × 0.1 × 0.35 m each, for the boom, arm and bucket EHAs.",eha:"Boom EHA (~90 kW) at the boom foot, arm EHA (~70 kW) on the boom, bucket EHA (~45 kW) on the arm; each a motor and bidirectional pump.",cyl:"Same cylinders, each pressurised directly by its own EHA.",swinv:"Inverter for the low-speed, very high-torque ring motor.",ddswing:"Ring-shaped torque motor about Ø1.7 m built around the slewing ring: no gearbox, no pinion.",trinv:"Two travel inverters in the space freed by the main pump.",joint:"Rotary manifold reduced to a few lines, plus an HV slip ring for the travel motors.",etrav:"Electric motor with planetary final drive inside each sprocket (~40 to 60 kW each)."},
+md:{dig:"Each cylinder has its own servo-pump: battery → PDU → servo inverters → EHAs → cylinders. No main pump and no main control valve.",swing:"Battery → swing inverter → ring motor around the slewing ring. Torque goes straight to the upper structure with no reducer.",regen:"The ring motor brakes the swing electrically; the boom EHA runs as a generator when the boom lowers.",travel:"Battery → PDU → travel inverters → HV slip ring → electric motors in the sprockets."},
+flows:{dig:[["e","bat","pdu","pinv","eha:boom"],["h","eha:boom","cyl:boom"],["e","pinv","eha:arm"],["h","eha:arm","cyl:arm"],["e","pinv","eha:bucket"],["h","eha:bucket","cyl:bucket"]],swing:[["e","bat","pdu","swinv","ddswing"]],regen:[["e","ddswing","swinv","pdu","bat"],["h","cyl:boom","eha:boom"],["e","eha:boom","pinv","pdu"]],travel:[["e","bat","pdu","trinv","joint","etrav"]],charge:CHG,aux:[["e","pdu","dcdc","vcu"],["e","pdu","hvac"],["e","pdu","thermal"],["c","thermal","pinv"],["c","thermal","trinv"]]},
+hv:[["bat","pdu"],["chg","pdu"],["pdu","pinv"],["pdu","swinv"],["pdu","trinv"],["pdu","dcdc"],["pinv","eha:boom"],["pinv","eha:arm"],["pinv","eha:bucket"],["swinv","ddswing"],["trinv","joint"],["joint","etrav"],["pdu","hvac"],["pdu","thermal"]],
+hose:[["eha:boom","cyl:boom"],["eha:arm","cyl:arm"],["eha:bucket","cyl:bucket"]],
+sld:[["pinv","eha","Boom, arm and bucket EHAs → cylinders"],["swinv","ddswing","Gearless ring motor on the slewing ring"],["trinv","etrav","Through HV slip ring → travel motors"],["dcdc",null,"24 V bus: VCU, lights, LV battery"],["thermal",null,"Electric coolant pumps and fans"]],
+prop:{t:"Gearless direct-drive swing ring motor; electric travel",how:"A large-diameter, many-pole torque motor is built around the slewing ring and turns the upper structure directly at 8 to 13 rpm, with no planetary reducer or pinion. Travel is electric through the slip ring, as in layout B.",
+req:["Motor torque equal to the full slew torque (tens of kNm for a 20 t class) at very low speed; torque grows with rotor diameter² × length, so the motor must be large in diameter.","An inverter delivering very high current at low frequency, and precise position sensing on a large ring.","A stiff bearing and structure: ring deflection under digging loads must not close the motor air gap."],
+ch:["Mass and cost of a motor sized for torque rather than power.","Air-gap stability on a large ring exposed to shock and dirt.","Low-speed efficiency: copper losses dominate when making high torque at low speed."],
+opt:["No backlash: very precise positioning, smooth swing and fewer wear parts.","Integrate the motor with the slewing bearing so they share structure.","Full regenerative swing braking with no gear or relief-valve losses."],
+fit:"Niche today; attractive where precision, low maintenance and quiet operation justify the motor cost."},
+work:{t:"Electro-hydraulic actuators (EHA) on every cylinder",how:"Each cylinder has its own servo-motor and bidirectional pump. With no main control valve there are no throttling losses between functions at different pressures, and boom-lowering energy flows straight back to the DC bus.",
+req:["Per-actuator servo-motors and inverters sized for each function's peak power; the boom EHA is the largest.","HV cables and coolant along boom and arm to the arm and bucket units, flexing at each pin.","Load-holding valves and a safe-stop concept per cylinder."],
+ch:["Several high-power motors and inverters instead of one: cost and packaging on the attachment.","Combined motions (boom up, arm in, swing) need battery and bus to supply all peaks at once.","Robustness of motors and electronics mounted on boom and arm (shock, vibration, water)."],
+opt:["Highest efficiency ceiling of all options: throttling and standby losses disappear.","Share energy between actuators on the DC bus (a lowering boom powers the arm).","Keep inverters in the upper structure and only motor-pumps on the attachment to protect electronics."],
+fit:"Research and early products; the efficiency ceiling for excavator hydraulics."}}]}
+};
+
+let mach="loader",mode="all",sel=null;const ai={loader:0,excavator:0};
+const CF=()=>{const b=M[mach],a=b.arch[ai[mach]];return Object.assign({},b,a,{names:Object.assign({},b.names,a.names||{}),mod:Object.assign({},b.mod,a.mod||{}),notes:Object.assign({},b.notes,a.notes||{}),md:a.md||{}})};
+const $=id=>document.getElementById(id);
+const nm=id=>(CF().names[id])||COMP[id].n;
+const numOf=id=>CF().order.indexOf(id)+1;
+const DHEX={hv:0xe2000f,hyd:0x1b63ad,mech:0x777777,lv:0xb07000,th:0x0b7f74};
+function activeSet(){if(mode==="all")return null;const s=new Set();(CF().flows[mode]||[]).forEach(f=>f.slice(1).forEach(k=>s.add(k.split(":")[0])));return s}
+
+/* ---------- 3D ---------- */
+const stage=$("stage"),lblEl=$("lbls");
+let T=window.THREE,R,S,CAM,CTL,ROOT,COMPS={},ANCH={},BODYM=[],cabG,flowG,FL=[],xray=true,explode=0,visible=true,tween=null,ok3d=false,dirty=true;
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const std=(c,m=.3,r=.6)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+function add(g,m){m.castShadow=true;g.add(m);return m}
+function box(g,w,h,d,mat,x=0,y=0,z=0){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return add(g,m)}
+function cyl(g,r1,r2,h,mat,x=0,y=0,z=0,ax="y",seg=24){const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg),mat);m.position.set(x,y,z);if(ax==="x")m.rotation.z=Math.PI/2;if(ax==="z")m.rotation.x=Math.PI/2;return add(g,m)}
+function link(g,a,b,r,mat,seg=16){const A=V(...a),B=V(...b),d=B.clone().sub(A),L=d.length();const m=new T.Mesh(new T.CylinderGeometry(r,r,L,seg),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return add(g,m)}
+function beam(g,a,b,w,h,mat){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);const m=new T.Mesh(new T.BoxGeometry(L,h,w),mat);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,a[2]);m.rotation.z=Math.atan2(dy,dx);return add(g,m)}
+function prof(g,pts,depth,z,mat){const s=new T.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth,bevelEnabled:false}),mat);m.position.z=z-depth/2;return add(g,m)}
+
+let K,B;
+function mats(){
+K={pack:std(0x3c4148,.3,.55),lid:std(0x272a2e,.3,.5),orange:std(0xff6a00,.1,.45),alu:std(0xbfc3c8,.75,.32),cast:std(0x5b6066,.55,.5),dark:std(0x232528,.3,.55),steel:std(0x8c9095,.7,.35),chrome:std(0xf0f2f4,.95,.1),valve:std(0x37587a,.45,.4),yellow:std(0xf2c200,.1,.6),core:std(0x45484c,.4,.75),light:std(0xd3d6d9,.2,.55),cylp:std(0x4a4e53,.35,.5),blue:std(0x2c5d8f,.4,.45)};
+B={paint:std(0xcbc8be,.15,.5),frame:std(0x3a3d41,.35,.55),rubber:std(0x1c1c1c,0,.92),rim:std(0x9a9c9f,.55,.4),steel:std(0x84888d,.6,.4),glass:new T.MeshStandardMaterial({color:0x9cc4dc,transparent:true,opacity:.25,metalness:.1,roughness:.05,depthWrite:false})};
+BODYM=[B.paint,B.frame,B.rubber,B.rim,B.steel];
+}
+/* component part builders, local coords centred on 0 */
+function battery(g,L,H,W){box(g,L,H,W,K.pack);box(g,L*.97,.012,W*.97,K.lid,0,H/2+.006,0);for(let i=0;i<5;i++)box(g,L*.92,.02,.025,K.lid,0,H/2+.02,-W/2+W*(i+.5)/5);for(const s of[-1,1])box(g,.05,.07,.1,K.orange,L/2+.025,0,s*W*.25);box(g,.04,.06,.12,K.dark,-L/2-.02,0,0)}
+function inverter(g,L,H,W){box(g,L,H,W,K.alu);for(let i=0;i<8;i++)box(g,L*.86,.03,.01,K.alu,0,H/2+.015,-W/2+W*(i+.5)/8);for(let i=-1;i<=1;i++)cyl(g,.022,.022,.06,K.orange,L/2+.03,0,i*W*.25,"x");for(const s of[-1,1]){cyl(g,.027,.027,.06,K.orange,-L/2-.03,0,s*W*.2,"x");cyl(g,.013,.013,.05,K.dark,s*L*.3,-H*.1,W/2+.025,"z")}}
+function motor(g,D,L){const r=D/2;cyl(g,r,r,L,K.cast,0,0,0,"x",32);for(let i=1;i<6;i++)cyl(g,r+.014,r+.014,.02,K.cast,-L/2+L*i/6,0,0,"x",32);cyl(g,r+.035,r+.035,.035,K.cast,L/2-.018,0,0,"x",32);cyl(g,r*.45,r*.45,.05,K.cast,-L/2-.025,0,0,"x");cyl(g,.03,.03,.08,K.steel,L/2+.04,0,0,"x");box(g,L*.38,.08,D*.38,K.dark,0,r+.04,0);for(let i=-1;i<=1;i++)cyl(g,.016,.016,.05,K.orange,i*L*.1,r+.04,D*.19+.022,"z")}
+function gearbox(g,L,H,W){box(g,L,H,W,K.cast);cyl(g,W*.38,W*.38,L*1.06,K.cast,0,H*.2,0,"x",28);for(const s of[-1,1]){cyl(g,.1,.1,.08,K.cast,s*(L/2+.04),-H*.2,0,"x");cyl(g,.08,.08,.03,K.steel,s*(L/2+.095),-H*.2,0,"x")}box(g,L*.5,.03,W*.6,K.dark,0,H/2+.015,0)}
+function pump(g,D,L,n){const l=L/n;for(let i=0;i<n;i++){const x=-L/2+l*(i+.5);cyl(g,D/2,D/2*.88,l*.88,K.cast,x,0,0,"x",24);box(g,l*.35,D*.3,D*.55,K.cast,x,D/2+.02,0);cyl(g,.03,.03,.05,K.dark,x,D/2+.07,0)}box(g,.03,D*1.15,D*1.15,K.cast,-L/2,0,0)}
+function valve(g,L,H,W,n){const s=L/n;for(let i=0;i<n;i++){const x=-L/2+s*(i+.5);box(g,s*.93,H,W,K.valve,x,0,0);for(const z of[-1,1])cyl(g,.022,.022,.07,K.dark,x,H/2+.035,z*W*.25)}box(g,.05,H*1.05,W*1.05,K.valve,-L/2-.03,0,0);box(g,.05,H*1.05,W*1.05,K.valve,L/2+.03,0,0)}
+function pdu(g,L,H,W){box(g,L,H,W,K.dark);for(let i=0;i<5;i++)cyl(g,.022,.022,.05,K.orange,L/2+.025,-H*.15,-W*.4+W*.2*i,"x");box(g,.004,H*.3,W*.3,K.yellow,L/2+.002,H*.25,0)}
+function dcdc(g,L,H,W){box(g,L,H,W,K.alu);for(let i=0;i<6;i++)box(g,L*.85,.02,.01,K.alu,0,H/2+.01,-W/2+W*(i+.5)/6);for(const s of[-1,1])cyl(g,.02,.02,.05,K.orange,-L/2-.025,0,s*W*.2,"x");cyl(g,.018,.018,.04,K.dark,L/2+.02,0,0,"x")}
+function radiator(g,Tk,H,W){box(g,Tk,H,W,K.dark);box(g,Tk*1.02,H*.88,W*.9,K.core);const f=new T.Group();f.position.x=Tk/2+.06;g.add(f);const ring=new T.Mesh(new T.TorusGeometry(H*.36,.02,8,32),K.dark);ring.rotation.y=Math.PI/2;add(f,ring);cyl(f,.07,.07,.08,K.dark,0,0,0,"x");for(let i=0;i<5;i++){const b=box(f,.01,H*.3,.09,K.dark,0,0,0);b.rotation.x=i*Math.PI*2/5;b.translateY(H*.17)}}
+function hvac(g,L,H,W){box(g,L,H,W,K.light);for(let i=0;i<6;i++)box(g,L*.12,.01,W*.7,K.dark,-L*.35+i*L*.14,H/2+.005,0)}
+function vcu(g,L,H,W){box(g,L,H,W,K.dark);box(g,.04,H*.6,W*.5,K.steel,L/2+.02,0,0)}
+function inlet(g){box(g,.22,.22,.06,K.dark);for(const x of[-.04,.04])cyl(g,.028,.028,.03,K.light,x,.03,.035,"z");for(const x of[-.05,.05])cyl(g,.03,.03,.03,K.light,x,-.06,.035,"z")}
+function hcyl(g,a,b,bore,f=.56){const A=V(...a),Bv=V(...b),mid=A.clone().lerp(Bv,f).toArray(),R=bore/2+.025;link(g,a,mid,R,K.cylp,20);link(g,mid,b,bore*.3,K.chrome,16);for(const p of[a,b]){const s=new T.Mesh(new T.SphereGeometry(R*.8,12,8),K.steel);s.position.set(...p);add(g,s)}}
+function accu(g,r,h){cyl(g,r,r,h,K.blue);for(const s of[-1,1]){const m=new T.Mesh(new T.SphereGeometry(r,20,10),K.blue);m.position.y=s*h/2;add(g,m)}cyl(g,.03,.03,.08,K.steel,0,h/2+r+.02,0)}
+
+function comp(id,pos,fn,o={}){const g=new T.Group();g.position.set(...pos);fn(g);g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.userData.id=id}});g.userData={id,base:g.position.clone(),c0:V(...(o.c||pos)),off:V(0,0,0),fix:!!o.fix};ROOT.add(g);COMPS[id]=g;if(o.a)for(const k in o.a)ANCH[k]={id,p:V(...o.a[k])};return g}
+function pointOf(k){const a=ANCH[k];if(a)return a.p.clone().add(COMPS[a.id].userData.off);const g=COMPS[k];return g.userData.c0.clone().add(g.userData.off)}
+
+function tyre(b,x,y,z){const t=new T.Group();t.position.set(x,y,z);b.add(t);cyl(t,.75,.75,.52,B.rubber,0,0,0,"z",40);for(let i=0;i<24;i++){const a=i/24*Math.PI*2,l=box(t,.05,.15,.46,B.rubber,Math.cos(a)*.765,Math.sin(a)*.765,0);l.rotation.z=a}cyl(t,.46,.46,.54,B.rim,0,0,0,"z",32);cyl(t,.2,.2,.58,B.steel,0,0,0,"z",20)}
+function fender(b,x,y,z,r,w,t0,tl){const m=new T.Mesh(new T.CylinderGeometry(r,r,w,32,1,true,t0,tl),B.paint);m.material.side=T.DoubleSide;m.position.set(x,y,z);m.rotation.x=Math.PI/2;add(b,m)}
+function cab(b,x0,x1,y0,y1,z0,z1){const cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0;const gl=box(b,w,y1-y0,d,B.glass,cx,(y0+y1)/2,cz);gl.castShadow=false;box(b,w+.1,.1,d+.1,B.paint,cx,y1+.05,cz);for(const x of[x0,x1])for(const z of[z0,z1])box(b,.07,y1-y0,.07,B.frame,x,(y0+y1)/2,z)}
+function human(b,x,z){const m=std(0x8e949b,.1,.8);for(const s of[-1,1]){link(b,[x,.04,z+s*.1],[x,.86,z+s*.1],.07,m);link(b,[x,1.42,z+s*.25],[x,.9,z+s*.29],.05,m)}box(b,.24,.6,.44,m,x,1.16,z);const h=new T.Mesh(new T.SphereGeometry(.11,16,12),m);h.position.set(x,1.65,z);add(b,h);const hat=new T.Mesh(new T.SphereGeometry(.125,16,8,0,Math.PI*2,0,Math.PI/2),std(0xf2c200,.1,.6));hat.position.set(x,1.69,z);add(b,hat)}
+
+function ehaU(g,x,y,z,s=1){const u=new T.Group();u.position.set(x,y,z);g.add(u);cyl(u,.09*s,.09*s,.22*s,K.cast,-.06*s,0,0,"x",20);for(let i=1;i<4;i++)cyl(u,.1*s,.1*s,.012,K.cast,-.17*s+i*.055*s,0,0,"x",20);box(u,.12*s,.15*s,.15*s,K.cast,.11*s,0,0);cyl(u,.045*s,.045*s,.16*s,K.blue,.11*s,.15*s,0);box(u,.08*s,.05*s,.08*s,K.dark,-.06*s,.11*s,0);cyl(u,.014,.014,.04,K.orange,-.06*s,.11*s,.05*s,"z");return u}
+function invStack(g,n,L,H,W,ax="y"){for(let i=0;i<n;i++){const p=new T.Group();const o=(i-(n-1)/2)*(ax==="y"?H+.03:W+.03);if(ax==="y")p.position.y=o;else p.position.z=o;g.add(p);inverter(p,L,H,W)}}
+function axleBeam(g,x,diff){link(g,[x,.75,-.75],[x,.75,.75],diff?.1:.09,K.cast);if(diff){const d=new T.Mesh(new T.SphereGeometry(.27,24,16),K.cast);d.position.set(x,.75,0);d.scale.set(1,1,.8);add(g,d)}for(const z of[-1,1])cyl(g,.21,.21,.12,K.cast,x,.75,z*.6,"z")}
+function loaderBody(a){
+const b=new T.Group();ROOT.add(b);
+for(const z of[-.45,.45])box(b,3.9,.3,.12,B.frame,-.5,1.0,z);
+box(b,2.7,1.2,1.4,B.paint,-1.05,1.6,0);box(b,.28,1.15,2.2,B.paint,-2.5,1.125,0);
+for(const z of[-.98,.98]){fender(b,0,.75,z,.86,.6,Math.PI/2,Math.PI);fender(b,3,.75,z,.86,.6,Math.PI*.55,Math.PI*.55)}
+box(b,1.3,.1,2.3,B.frame,.9,1.45,0);cab(b,.3,1.55,1.5,3.22,-.75,.75);box(b,.45,.5,.5,B.frame,.95,1.75,0);box(b,.08,.35,.08,B.frame,1.3,1.75,.4);
+box(b,2.1,.45,.9,B.frame,2.65,1.1,0);for(const z of[-.42,.42])box(b,.7,1.4,.06,B.frame,1.95,1.7,z);box(b,.3,.3,.5,B.frame,1.55,1.05,0);
+for(const s of[-1,1])beam(b,[1.95,2.05,s*.55],[4.25,.5,s*.55],.1,.32,B.paint);
+link(b,[3.1,1.275,-.6],[3.1,1.275,.6],.09,B.paint);for(const z of[-.55,.55])link(b,[1.95,2.05,z-.08],[1.95,2.05,z+.08],.07,B.steel);
+beam(b,[2.9,2.0,0],[3.25,.8,0],.16,.14,B.paint);beam(b,[3.25,.8,0],[4.15,1.05,0],.12,.1,B.frame);
+const O=[[4.55,1.35],[4.22,1.26],[4.06,.92],[4.05,.5],[4.2,.16],[4.45,.02],[5.3,0],[5.32,.07]],I=[[4.5,.1],[4.3,.22],[4.16,.52],[4.17,.88],[4.3,1.15],[4.58,1.26]];
+prof(b,O.concat(I),2.6,0,B.paint);for(const z of[-1.28,1.28])prof(b,O.concat([[4.62,1.33]]),.04,z,B.paint);
+if(a===0){link(b,[.3,.73,0],[0,.75,0],.045,B.steel);link(b,[.84,.73,0],[3,.75,0],.045,B.steel)}
+for(const x of[0,3])for(const z of[-.98,.98])tyre(b,x,.75,z);
+human(b,6.1,1.9);return b}
+function buildLoader(){
+const a=ai.loader;loaderBody(a);
+comp("bat",[-1.25,1.55,0],g=>{for(const y of[-.36,0,.36]){const p=new T.Group();p.position.y=y;g.add(p);battery(p,1.6,.3,1.1)}});
+comp("chg",[-1.7,1.85,.73],inlet);
+comp("pdu",[-.08,2.0,-.25],g=>pdu(g,.45,.22,.45));
+comp("dcdc",[-.08,1.99,.33],g=>dcdc(g,.35,.12,.3));
+comp("thermal",[-2.22,1.6,0],g=>radiator(g,.12,1.0,1.2));
+comp("hvac",[.95,3.37,0],g=>hvac(g,.9,.14,1.0));
+comp("vcu",[1.3,2.05,.45],g=>vcu(g,.25,.08,.2));
+comp("cyl",[0,0,0],g=>{for(const z of[-.42,.42])hcyl(g,[1.85,.9,z],[2.95,1.376,z],.15);hcyl(g,[1.72,2.35,0],[2.9,2.0,0],.18)},{fix:1,c:[2.4,1.14,.42],a:{"cyl:lift":[2.4,1.14,.42],"cyl:tilt":[2.3,2.18,0]}});
+comp("steer",[0,0,0],g=>{for(const z of[-.55,.55])hcyl(g,[1.0,1.08,z],[1.98,1.08,z*.86],.08,.5);if(a===2)ehaU(g,1.2,1.22,0,.7)},{fix:1,c:[1.5,1.08,.52]});
+if(a===0){
+comp("tinv",[-.1,1.62,-.3],g=>inverter(g,.45,.14,.32));
+comp("tmot",[1.05,.95,0],g=>motor(g,.4,.45));
+comp("gbx",[.55,.85,0],g=>gearbox(g,.5,.6,.5));
+comp("axle",[0,0,0],g=>{for(const x of[0,3]){axleBeam(g,x,1);for(const z of[-1,1])cyl(g,.29,.29,.24,K.steel,x,.75,z*.84,"z")}},{fix:1,c:[0,.75,0],a:{"axle:R":[0,.75,0],"axle:F":[3,.75,0]}});
+comp("pinv",[-.1,1.62,.2],g=>inverter(g,.45,.14,.28));
+comp("pmot",[-.12,1.2,-.2],g=>motor(g,.32,.38));
+comp("hpump",[.2,1.2,-.2],g=>pump(g,.2,.26,1));
+comp("valve",[2.2,1.48,0],g=>valve(g,.42,.25,.3,4));
+}else if(a===1){
+comp("tinv",[-.1,1.62,-.3],g=>invStack(g,2,.45,.13,.3));
+comp("eaxle",[0,0,0],g=>{for(const[x,s]of[[0,1],[3,-1]]){axleBeam(g,x,1);for(const z of[-1,1])cyl(g,.29,.29,.24,K.steel,x,.75,z*.84,"z");const m=new T.Group();m.position.set(x+s*.42,.8,0);m.rotation.y=Math.PI/2;g.add(m);motor(m,.36,.42);box(g,.3,.32,.28,K.cast,x+s*.2,.78,0)}},{fix:1,c:[.42,.8,0],a:{"eaxle:R":[.42,.8,0],"eaxle:F":[2.58,.8,0]}});
+comp("pinv",[-.1,1.62,.2],g=>invStack(g,2,.4,.11,.26));
+comp("pmot",[-.15,1.18,-.09],g=>{for(const z of[-.21,.21]){const m=new T.Group();m.position.z=z;g.add(m);motor(m,.26,.3)}});
+comp("hpump",[.12,1.18,-.09],g=>{for(const[z,d]of[[-.21,.17],[.21,.13]]){const p=new T.Group();p.position.z=z;g.add(p);pump(p,d,.18,1)}});
+comp("valve",[2.2,1.48,0],g=>valve(g,.42,.25,.3,4));
+}else{
+comp("tinv",[-.1,1.62,-.05],g=>{for(const z of[-.22,.22]){const p=new T.Group();p.position.z=z;g.add(p);invStack(p,2,.4,.12,.25)}});
+comp("hub",[0,0,0],g=>{for(const x of[0,3]){axleBeam(g,x,0);for(const z of[-1,1]){cyl(g,.3,.3,.3,K.alu,x,.75,z*.78,"z",32);for(let i=0;i<4;i++)cyl(g,.31,.31,.015,K.alu,x,.75,z*(.66+i*.08),"z",32);cyl(g,.34,.34,.14,K.cast,x,.75,z*1.0,"z",32);box(g,.12,.07,.1,K.dark,x,1.08,z*.78)}}},{fix:1,c:[0,.75,.78],a:{"hub:RL":[0,.75,.78],"hub:RR":[0,.75,-.78],"hub:FL":[3,.75,.78],"hub:FR":[3,.75,-.78]}});
+comp("pinv",[-.12,1.22,0],g=>invStack(g,3,.32,.08,.24));
+comp("eha",[0,0,0],g=>{for(const z of[-.62,.62])ehaU(g,2.1,.95,z,1);ehaU(g,2.0,2.55,0,.9)},{fix:1,c:[2.1,.95,.62],a:{"eha:lift":[2.1,.95,.62],"eha:tilt":[2.0,2.55,0]}});
+}}
+function track(b,z){const s=new T.Shape();s.moveTo(-1.77,0);s.lineTo(1.77,0);s.absarc(1.77,.45,.45,-Math.PI/2,Math.PI/2,false);s.lineTo(-1.77,.9);s.absarc(-1.77,.45,.45,Math.PI/2,Math.PI*1.5,false);const h=new T.Path();h.moveTo(-1.77,.11);h.lineTo(1.77,.11);h.absarc(1.77,.45,.34,-Math.PI/2,Math.PI/2,false);h.lineTo(-1.77,.79);h.absarc(-1.77,.45,.34,Math.PI/2,Math.PI*1.5,false);s.holes.push(h);const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.6,bevelEnabled:false,curveSegments:16}),B.rubber);m.position.z=z-.3;add(b,m);box(b,3.3,.42,.5,B.frame,0,.47,z);for(const x of[-1.77,1.77])cyl(b,.33,.33,.5,B.steel,x,.45,z,"z",24);for(let x=-1.2;x<=1.21;x+=.48)cyl(b,.1,.1,.5,B.steel,x,.21,z,"z",12)}
+function excBody(a){
+const b=new T.Group();ROOT.add(b);const zc=-.15;
+for(const z of[-1.195,1.195])track(b,z);box(b,2.0,.4,1.8,B.frame,0,.72,0);
+box(b,3.6,.25,2.6,B.frame,-.25,1.18,0);box(b,2.3,1.2,2.7,B.paint,-1.45,1.9,0);box(b,.32,1.25,2.7,B.frame,-2.71,1.73,0);
+box(b,1.85,1.05,.9,B.paint,.62,1.83,-.9);if(a<2)box(b,.6,.85,.7,B.steel,1.15,1.78,-.9);
+cab(b,-.25,1.5,1.3,3.05,.45,1.35);box(b,.45,.5,.5,B.frame,.5,1.6,.9);
+box(b,.5,.35,.7,B.frame,.75,1.45,zc);beam(b,[.75,1.7,zc],[3.0,4.2,zc],.5,.55,B.paint);box(b,.55,.55,.5,B.paint,3.0,4.2,zc);beam(b,[3.0,4.2,zc],[5.6,3.6,zc],.45,.45,B.paint);
+beam(b,[5.25,4.35,zc],[5.6,3.6,zc],.32,.4,B.paint);beam(b,[5.6,3.6,zc],[6.6,.9,zc],.32,.4,B.paint);
+for(const p of[[.75,1.7],[5.6,3.6],[6.6,.9]])link(b,[p[0],p[1],zc-.3],[p[0],p[1],zc+.3],.06,B.steel);
+beam(b,[6.45,1.55,zc+.2],[6.33,1.22,zc+.2],.06,.08,B.frame);beam(b,[6.45,1.55,zc-.2],[6.33,1.22,zc-.2],.06,.08,B.frame);beam(b,[6.45,1.55,zc],[6.85,1.02,zc],.3,.08,B.frame);
+const O=[[6.5,1.08],[6.95,1.05],[7.2,.75],[7.2,.4],[7.0,.12],[6.6,0],[6.12,.02]],I=[[6.2,.1],[6.6,.12],[6.95,.25],[7.08,.45],[7.08,.72],[6.9,.93],[6.5,.98]];
+prof(b,O.concat(I),1.1,zc,B.paint);for(const s of[-1,1])prof(b,O.concat([[6.42,1.0]]),.04,zc+s*.53,B.paint);for(let i=0;i<5;i++)box(b,.16,.05,.08,B.steel,6.06,.03,zc-.44+i*.22);
+human(b,-3.7,2.0);return b}
+function etravC(){comp("etrav",[0,0,0],g=>{for(const z of[-.76,.76]){cyl(g,.25,.25,.3,K.alu,-1.77,.45,z,"z",28);for(let i=0;i<4;i++)cyl(g,.26,.26,.015,K.alu,-1.77,.45,z-.1+i*.065*Math.sign(z),"z",28);box(g,.14,.08,.12,K.dark,-1.77,.73,z);cyl(g,.016,.016,.05,K.orange,-1.77,.73,z*.88,"z")}},{fix:1,c:[-1.77,.45,.76]})}
+function buildExcavator(){
+const a=ai.excavator,zc=-.15;excBody(a);
+comp("bat",[-1.35,1.85,0],g=>{for(const x of[-.525,.525])for(const y of[-.25,.25]){const p=new T.Group();p.position.set(x,y,0);g.add(p);battery(p,.95,.4,1.6)}});
+comp("chg",[-1.4,2.0,1.38],inlet);
+comp("pdu",[.05,2.17,-.95],g=>pdu(g,.45,.25,.45));
+comp("dcdc",[.05,2.16,-.58],g=>dcdc(g,.35,.12,.26));
+comp("cyl",[0,0,0],g=>{for(const z of[-.33,.03])hcyl(g,[1.35,1.4,z],[2.4,3.25,z],.12);hcyl(g,[2.85,4.45,zc],[5.25,4.35,zc],.135);hcyl(g,[5.5,3.85,zc],[6.45,1.55,zc],.12)},{fix:1,c:[1.88,2.33,-.15],a:{"cyl:boom":[1.88,2.33,-.15],"cyl:arm":[4.05,4.4,-.15],"cyl:bucket":[5.98,2.7,-.15]}});
+comp("joint",[0,.95,0],g=>{cyl(g,.13,.13,.7,K.steel);for(let i=0;i<4;i++){const q=i*Math.PI/2;cyl(g,.02,.02,.14,K.dark,Math.cos(q)*.18,-.2+i*.06,Math.sin(q)*.18,Math.abs(Math.cos(q))>.5?"x":"z")}if(a>0)for(let i=0;i<4;i++)cyl(g,.15,.15,.03,K.orange,0,.12+i*.06,0)},{fix:1});
+comp("thermal",[-1.1,2.58,-.7],g=>{const r=new T.Group();r.rotation.z=Math.PI/2;g.add(r);radiator(r,.14,1.0,.9)});
+comp("hvac",[.62,3.17,.9],g=>hvac(g,.8,.14,.75));
+comp("vcu",[1.0,2.0,.95],g=>vcu(g,.25,.08,.2));
+if(a<2){
+comp("pinv",[.62,2.18,-.95],g=>inverter(g,.45,.16,.4));
+comp("pmot",[0,1.6,-.85],g=>motor(g,.48,.55));
+comp("hpump",[.55,1.6,-.85],g=>pump(g,.3,.55,2));
+comp("valve",[0,1.55,-.2],g=>valve(g,.55,.3,.35,a?7:6));
+}
+if(a===0){
+comp("boomrec",[1.1,1.75,.3],g=>accu(g,.13,.45));
+comp("swinv",[.62,2.16,-.52],g=>inverter(g,.4,.14,.3));
+comp("swing",[0,0,0],g=>{const r=new T.Mesh(new T.TorusGeometry(.7,.065,12,48),K.steel);r.rotation.x=Math.PI/2;r.position.y=1.0;add(g,r);cyl(g,.15,.15,.5,K.cast,-.45,1.2,.45);const m=new T.Group();m.position.set(-.45,1.67,.45);m.rotation.z=Math.PI/2;g.add(m);motor(m,.34,.44)},{fix:1,c:[-.45,1.5,.45]});
+comp("travel",[0,0,0],g=>{for(const z of[-.76,.76]){cyl(g,.25,.22,.3,K.cast,-1.77,.45,z,"z",24);cyl(g,.12,.12,.08,K.dark,-1.77,.45,z*.78,"z")}},{fix:1,c:[-1.77,.45,.76]});
+}else if(a===1){
+comp("boomrec",[0,0,0],g=>{for(const x of[1.0,1.32]){const p=new T.Group();p.position.set(x,1.72,.28);g.add(p);accu(p,.15,.4)}},{c:[1.16,1.72,.28]});
+comp("hswing",[0,0,0],g=>{const r=new T.Mesh(new T.TorusGeometry(.7,.065,12,48),K.steel);r.rotation.x=Math.PI/2;r.position.y=1.0;add(g,r);cyl(g,.15,.15,.5,K.cast,-.45,1.2,.45);cyl(g,.13,.11,.3,K.cast,-.45,1.6,.45);box(g,.14,.1,.18,K.cast,-.45,1.8,.45);for(const z of[-.05,.05])cyl(g,.02,.02,.08,K.dark,-.45,1.88,.45+z)},{fix:1,c:[-.45,1.5,.45]});
+comp("trinv",[.62,2.16,-.52],g=>invStack(g,2,.4,.12,.3));
+etravC();
+}else{
+comp("pinv",[.62,2.2,-.95],g=>invStack(g,3,.4,.09,.35));
+comp("eha",[0,0,0],g=>{ehaU(g,1.15,1.75,.3,1.5);ehaU(g,2.45,3.95,zc,1.2);ehaU(g,5.45,4.05,-.45,1.0)},{fix:1,c:[1.15,1.75,.3],a:{"eha:boom":[1.15,1.75,.3],"eha:arm":[2.45,3.95,zc],"eha:bucket":[5.45,4.05,-.45]}});
+comp("swinv",[.62,2.16,-.52],g=>inverter(g,.4,.14,.3));
+comp("ddswing",[0,0,0],g=>{const st=new T.Mesh(new T.TorusGeometry(.86,.1,14,64),K.dark);st.rotation.x=Math.PI/2;st.scale.z=1.2;st.position.y=1.0;add(g,st);const mg=new T.Mesh(new T.TorusGeometry(.7,.06,12,64),K.steel);mg.rotation.x=Math.PI/2;mg.position.y=1.0;add(g,mg);for(let i=0;i<24;i++){const q=i/24*Math.PI*2,bk=box(g,.06,.16,.12,K.cast,Math.cos(q)*.86,1.0,Math.sin(q)*.86);bk.rotation.y=-q}box(g,.18,.12,.14,K.dark,.62,1.0,.62);cyl(g,.02,.02,.06,K.orange,.62,1.08,.62)},{fix:1,c:[.62,1.0,.62]});
+comp("trinv",[.05,1.6,-.85],g=>invStack(g,2,.45,.13,.35));
+etravC();
+}}
+function curve(a,b){const A=pointOf(a),Bv=pointOf(b),m1=A.clone().lerp(Bv,.33),m2=A.clone().lerp(Bv,.66);const sag=Math.min(.18,A.distanceTo(Bv)*.08);m1.y-=sag;m2.y-=sag;return new T.CatmullRomCurve3([A,m1,m2,Bv])}
+function buildCables(){if(cabG){ROOT.remove(cabG);cabG.traverse(o=>o.geometry&&o.geometry.dispose())}cabG=new T.Group();ROOT.add(cabG);const hv=std(0xff6a00,.1,.45),hs=std(0x141414,.1,.7);CF().hv.forEach(p=>add(cabG,new T.Mesh(new T.TubeGeometry(curve(p[0],p[1]),32,.022,8),hv)));CF().hose.forEach(p=>add(cabG,new T.Mesh(new T.TubeGeometry(curve(p[0],p[1]),32,.02,8),hs)));dirty=true}
+const FCOL={e:0xe2000f,m:0x5a5d61,h:0x1b63ad,c:0x0aa594};
+function buildFlows(){if(!ok3d)return;flowG.clear();FL=[];(CF().flows[mode]||[]).forEach(f=>{const pts=f.slice(1).map(pointOf),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1]));const len=cum[cum.length-1],n=Math.max(4,Math.round(len/.28)),mat=new T.MeshBasicMaterial({color:FCOL[f[0]],depthTest:false,transparent:true,opacity:.95}),geo=new T.SphereGeometry(.055,10,8),ms=[];for(let i=0;i<n;i++){const s=new T.Mesh(geo,mat);s.renderOrder=10;flowG.add(s);ms.push(s)}FL.push({pts,cum,len,ms})});dirty=true}
+function updFlows(t){FL.forEach(F=>{F.ms.forEach((s,i)=>{let d=(i/F.ms.length*F.len+t*.9)%F.len,j=1;while(j<F.cum.length-1&&F.cum[j]<d)j++;const a=F.pts[j-1],b=F.pts[j],u=(d-F.cum[j-1])/((F.cum[j]-F.cum[j-1])||1);s.position.copy(a).lerp(b,u)})})}
+
+function applyXray(){BODYM.forEach(m=>{const tr=m===B.rubber||m===B.rim||m===B.steel?.35:.14;m.transparent=xray;m.opacity=xray?tr:1;m.depthWrite=!xray;m.needsUpdate=true});dirty=true}
+function apply3D(){if(!ok3d)return;const act=activeSet();for(const id in COMPS){const dim=!!act&&!act.has(id)&&id!==sel,on=id===sel;COMPS[id].traverse(o=>{if(!o.isMesh)return;const m=o.material;m.transparent=dim;m.opacity=dim?.12:1;m.depthWrite=!dim;m.emissive.setHex(on?DHEX[COMP[id].d]:0);m.emissiveIntensity=on?.55:1;m.needsUpdate=true})}lblEl.querySelectorAll(".lb").forEach(l=>{const id=l.dataset.id;l.classList.toggle("on",id===sel);l.classList.toggle("dim",!!act&&!act.has(id)&&id!==sel)});dirty=true}
+function setExplode(v){explode=v;const c=V(...CF().mid);for(const id in COMPS){const u=COMPS[id].userData;if(u.fix)continue;const d=u.c0.clone().sub(c);d.y*=1.6;if(d.length()<.05)d.set(0,1,0);d.normalize().multiplyScalar(v*1.1);u.off.copy(d);COMPS[id].position.copy(u.base).add(d)}buildCables();buildFlows()}
+function view(v){if(!ok3d)return;document.querySelectorAll("[data-v]:not([data-set])").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));const c=CF().cam,k=c.k*Math.pow(Math.max(1,1.2/CAM.aspect),.6),t=V(...c.t),o={iso:[6.4,2.9,7.8],side:[0,.6,11],top:[.01,13,0],rear:[-10.5,3.2,2]}[v];tween={from:CAM.position.clone(),to:t.clone().add(V(o[0]*k,o[1]*k,o[2]*k)),tf:CTL.target.clone(),tt:t,s:performance.now()};if(RM){CAM.position.copy(tween.to);CTL.target.copy(t);tween=null}dirty=true}
+function drawLabels(){lblEl.innerHTML=CF().order.map((id,i)=>`<button class="lb d-${COMP[id].d}" data-id="${id}" aria-label="${i+1}. ${nm(id)}">${i+1}<span>${nm(id)}</span></button>`).join("")}
+function updLabels(){const W=stage.clientWidth,H=stage.clientHeight;lblEl.querySelectorAll(".lb").forEach(l=>{const p=pointOf(l.dataset.id).project(CAM);if(p.z>1){l.style.display="none";return}l.style.display="";l.style.transform=`translate(${(p.x+1)/2*W}px,${(1-p.y)/2*H}px) translate(-50%,-50%)`})}
+function build3D(){if(!ok3d)return;if(ROOT){S.remove(ROOT);ROOT.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}ROOT=new T.Group();S.add(ROOT);COMPS={};ANCH={};cabG=null;mats();(mach==="loader"?buildLoader:buildExcavator)();explode=0;$("t-exp").value=0;buildCables();applyXray();flowG=new T.Group();ROOT.add(flowG);buildFlows();drawLabels();apply3D();$("scale").textContent=mach==="loader"?"14 t class · 7.8 m long":"22 t class · 4.45 m tracks";view("iso")}
+function init3D(){
+if(!T||!T.OrbitControls){$("msg").textContent="The 3D library could not load. The component list, detail panel and calculators below still work.";return}
+try{R=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){$("msg").textContent="This browser cannot create a 3D (WebGL) view. The component list and detail panel still work.";return}
+ok3d=true;$("msg").remove();R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;stage.prepend(R.domElement);
+S=new T.Scene();CAM=new T.PerspectiveCamera(35,1,.1,200);CTL=new T.OrbitControls(CAM,R.domElement);CTL.enableDamping=true;CTL.dampingFactor=.08;CTL.maxPolarAngle=Math.PI*.495;CTL.minDistance=2.5;CTL.maxDistance=35;CTL.addEventListener("change",()=>dirty=true);
+S.add(new T.HemisphereLight(0xffffff,0x808080,.8));const d=new T.DirectionalLight(0xffffff,.85);d.position.set(6,12,8);d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});d.shadow.bias=-.0005;S.add(d);const d2=new T.DirectionalLight(0xffffff,.35);d2.position.set(-7,6,-6);S.add(d2);
+const bg=getComputedStyle(stage).backgroundColor,gc=new T.Color(bg).multiplyScalar(.93);const gnd=new T.Mesh(new T.CircleGeometry(16,64),new T.MeshStandardMaterial({color:gc,roughness:1}));gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;S.add(gnd);const grid=new T.GridHelper(24,24,0x8a8a8a,0x8a8a8a);grid.material.transparent=true;grid.material.opacity=.22;grid.position.y=.003;S.add(grid);
+const rs=()=>{const W=stage.clientWidth,H=stage.clientHeight;R.setSize(W,H,false);CAM.aspect=W/H;CAM.updateProjectionMatrix();dirty=true};const ro=new ResizeObserver(rs);ro.observe(stage);rs();
+const io=new IntersectionObserver(e=>{visible=e[0].isIntersecting});io.observe(stage);
+const ray=new T.Raycaster(),pv=new T.Vector2();let down=null;
+R.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+R.domElement.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=R.domElement.getBoundingClientRect();pv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pv,CAM);const hit=ray.intersectObjects(Object.values(COMPS),true).find(h=>h.object.material.opacity>.5);select(hit?(hit.object.userData.id===sel?null:hit.object.userData.id):null,false)});
+const t0=performance.now();
+(function loop(now){requestAnimationFrame(loop);if(!visible)return;if(tween){const u=Math.min(1,(now-tween.s)/600),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;CAM.position.lerpVectors(tween.from,tween.to,e);CTL.target.lerpVectors(tween.tf,tween.tt,e);if(u>=1)tween=null;dirty=true}CTL.update();const anim=FL.length&&!RM;if(anim)updFlows((now-t0)/1000);else if(dirty&&FL.length)updFlows(0);if(dirty||anim){R.render(S,CAM);updLabels();dirty=false}})(t0);
+}
+
+/* ---------- panel and lists ---------- */
+function drawModes(){$("modes").innerHTML=CF().modes.map(md=>`<button data-m="${md[0]}" aria-pressed="${md[0]===mode}">${md[1]}</button>`).join("");{const c=CF();$("mdesc").textContent=c.md[mode]||c.modes.find(md=>md[0]===mode)[2]}}
+function drawList(){$("clist").innerHTML=CF().order.map((id,i)=>`<li><button data-id="${id}"><span class="num d-${COMP[id].d}" style="background:var(--c)">${i+1}</span>${nm(id)}</button></li>`).join("")}
+function neighbours(id){const s=new Set();Object.values(CF().flows).forEach(fs=>fs.forEach(f=>{const k=f.slice(1).map(x=>x.split(":")[0]);k.forEach((x,i)=>{if(x===id){if(k[i-1]&&k[i-1]!==id)s.add(k[i-1]);if(k[i+1]&&k[i+1]!==id)s.add(k[i+1])}})}));return [...s]}
+function optBlock(o,kind){return `<div class="ob"><h4 class="obh">${kind}</h4><p class="obt">${o.t}</p><p>${o.how}</p><p class="fit"><b>Best fit:</b> ${o.fit}</p><details class="more"><summary>Demands, challenges and improvements</summary><h4>What it demands from the system</h4><ul>${o.req.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Key challenges</h4><ul>${o.ch.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Ways to improve it</h4><ul>${o.opt.map(x=>`<li>${x}</li>`).join("")}</ul></details></div>`}
+function drawArch(){const b=M[mach];$("arch").innerHTML=b.arch.map((a,i)=>`<button data-a="${i}" aria-pressed="${i===ai[mach]}"><b>${a.label}</b><small>${a.sub}</small></button>`).join("")}
+function drawPanel(){
+const m=CF(),P=$("panel");
+if(!sel){P.innerHTML=`<span class="chip">${m.name} · layout ${m.label[0]}</span><h3>${m.label.slice(4)}</h3><p class="role">${m.overview}</p>
+${optBlock(m.prop,mach==="loader"?"Propulsion option":"Swing and travel option")}${optBlock(m.work,"Work function option")}
+<div class="mnote geo">${m.dims}</div>
+<h4>How to use this view</h4><ul><li>Switch layouts above the model to compare layouts; the components, cables and flows change with it.</li><li>Tap a numbered label or a part to open it here; choose a mode to animate one energy path.</li><li>X-ray hides the bodywork; Explode pulls components apart.</li></ul>`;return}
+const c=COMP[sel],i=numOf(sel),o=m.order,n=o.length,note=m.notes[sel],mod=m.mod[sel];
+const prev=o[(i-2+n)%n],next=o[i%n];
+P.innerHTML=`<div class="chips"><span class="chip d-${c.d}" style="background:var(--c);color:#fff">${i} · ${DNAME[c.d]}</span><span class="chip">System block: ${c.b}</span><span class="chip">Layout ${m.label[0]}</span></div>
+<h3>${nm(sel)}</h3><p class="role">${c.role}</p>${mod?`<div class="mnote geo"><b>In this model:</b> ${mod}</div>`:""}<p>${c.does}</p>${note?`<div class="mnote"><b>${m.name}:</b> ${note}</div>`:""}
+<details class="more"><summary>Engineering detail and formulas</summary><h4>Principles at work</h4><ul>${c.pr.map(x=>`<li>${x}</li>`).join("")}</ul>
+<h4>How to select and match it</h4><ul>${c.sel.map(x=>`<li>${x}</li>`).join("")}</ul>
+${c.ch?`<h4>Key challenges</h4><ul>${c.ch.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}${c.opt?`<h4>Optimization levers</h4><ul>${c.opt.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+<h4>Typical range (indicative)</h4><table class="spec">${c.spec.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table></details>
+<h4>Connects to</h4><div class="chips links">${neighbours(sel).map(k=>`<button data-go="${k}">${nm(k)}</button>`).join("")||"<span class='chip'>Standalone</span>"}</div>
+<div class="pn"><button data-go="${prev}">← ${numOf(prev)}. ${nm(prev)}</button><button data-go="${next}">${numOf(next)}. ${nm(next)} →</button></div>`;
+}
+function select(id,scroll){sel=id;apply3D();drawPanel();document.querySelectorAll("#clist button").forEach(b=>b.setAttribute("aria-current",b.dataset.id===sel?"true":"false"));if(scroll&&id&&window.innerWidth<=980)$("panel").scrollIntoView({behavior:"smooth",block:"start"})}
+
+function drawSLD(){
+const m=CF(),card=(id,sub)=>`<button class="card hv" data-go="${id}"><b>${nm(id)}</b>${sub?`<small>${sub}</small>`:""}</button>`;
+$("sld").innerHTML=`<div class="src">${card("bat","Cells, BMS, service disconnect")}${card("pdu","Main ± contactors, pre-charge, fuses, current sensor, IMD, HVIL")}${card("chg",mach==="excavator"?"DC fast charge or site cable":"DC fast charge or AC via OBC")}</div>
+<div class="bus"><span>DC bus 400-800 V</span></div>
+<div class="rows">${m.sld.map(r=>`<div class="br"><span class="fuse">Fuse</span>${card(r[0])}${r[1]?card(r[1]):"<span></span>"}<span class="out">${r[2]}</span></div>`).join("")}</div>`;
+}
+
+/* workbench */
+const F={bat:["Battery and HV bus",[["V","DC bus voltage","V",[48,96,400,650,800]],["h","Shift length","h",.5],["Pavg","Average duty power","kW",1],["Ppeak","Peak system power","kW",5],["soc","Usable SoC window","%",1],["eol","End-of-life capacity","%",1]]],
+prop:["Propel (rimpull and ratios)",[["m","Operating mass","t",.5],["mu","Tyre adhesion μ","",.05],["r","Dynamic wheel radius","m",.01],["v","Top speed","km/h",1],["n","Motor max speed","rpm",100],["T","Motor peak torque","Nm",10],["Pt","Motor peak power","kW",5]]],
+hyd:["Work hydraulics",[["Q","Max pump flow","l/min",5],["p","Max pressure","bar",5],["np","Pump speed at max flow","rpm",50],["lim","Power limit, % of p×Q corner","%",5]]],
+sw:["eSwing",[["J","Swing inertia, loaded at max reach","t·m²",5],["srpm","Swing speed","rpm",.5],["ta","Acceleration time","s",.1],["ratio","Swing drive ratio","",5],["stops","Swing stops per hour","/h",10]]]};
+const PRE={loader:[["Compact 5 t",{V:96,h:4,Pavg:10,Ppeak:45,soc:90,eol:80,m:5,mu:.6,r:.55,v:20,n:4500,T:400,Pt:30,Q:80,p:230,np:2200,lim:60}],
+["Mid 14 t",{V:650,h:6,Pavg:45,Ppeak:180,soc:90,eol:80,m:14,mu:.6,r:.8,v:38,n:4000,T:1000,Pt:130,Q:200,p:250,np:2000,lim:60}],
+["Large 25 t",{V:800,h:5,Pavg:85,Ppeak:320,soc:90,eol:80,m:25,mu:.6,r:.95,v:40,n:3500,T:2000,Pt:220,Q:320,p:280,np:1900,lim:60}]],
+excavator:[["14 t class",{V:400,h:8,Pavg:32,Ppeak:120,soc:90,eol:80,Q:260,p:343,np:1800,lim:50,J:60,srpm:12,ta:1.8,ratio:160,stops:150}],
+["22 t class",{V:650,h:8,Pavg:50,Ppeak:200,soc:90,eol:80,Q:440,p:343,np:1800,lim:50,J:120,srpm:11,ta:2,ratio:160,stops:150}],
+["36 t class",{V:800,h:8,Pavg:85,Ppeak:330,soc:90,eol:80,Q:600,p:343,np:1800,lim:50,J:300,srpm:9.5,ta:2.4,ratio:180,stops:120}]]};
+const W={loader:{...PRE.loader[1][1]},excavator:{...PRE.excavator[1][1]}};
+let preIdx={loader:1,excavator:1};
+const groups=()=>mach==="loader"?["bat","prop","hyd"]:["bat","hyd","sw"];
+function drawForm(){
+const w=W[mach];
+$("presets").innerHTML=PRE[mach].map((p,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===preIdx[mach]}" style="${i===preIdx[mach]?"background:var(--ink);color:var(--bg);border-color:var(--ink)":""}">${p[0]}</button>`).join("");
+$("form").innerHTML=groups().map(g=>`<fieldset><legend>${F[g][0]}</legend><div class="fg">${F[g][1].map(f=>`<label for="i-${f[0]}">${f[1]}<span class="iu">${Array.isArray(f[3])?`<select id="i-${f[0]}" data-k="${f[0]}">${f[3].map(o=>`<option ${o==w[f[0]]?"selected":""}>${o}</option>`).join("")}</select>`:`<input id="i-${f[0]}" data-k="${f[0]}" type="number" inputmode="decimal" step="${f[3]}" min="0" value="${w[f[0]]}">`}<span class="u">${f[2]}</span></span></label>`).join("")}</div></fieldset>`).join("");
+calc();
+}
+const fx=(x,d=0)=>isFinite(x)?x.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d}):"n/a";
+const stat=(v,u,l,key)=>`<div class="st${key?" key":""}"><div class="v">${v}<small>${u}</small></div><div class="l">${l}</div></div>`;
+function topo(tw,ih,n,nw){const r=[["Central motor, single ratio (A)",1,ih,tw/(ih*.9),n],["Central motor, 2-speed low gear (A)",1,ih*2.5,tw/(ih*2.5*.9),n],["Dual e-axle, single ratio (B)",2,ih,tw/(2*ih*.9),n],["4 geared hub motors (C)",4,ih,tw/(4*ih*.9),n],["4 direct-drive wheel motors",4,1,tw/(4*.97),nw]];return `<h3 style="margin-top:14px">Same rimpull, different topologies</h3><table class="eq stack wbt"><thead><tr><th>Topology</th><th>Motors</th><th>Total ratio</th><th>Peak torque per motor</th><th>Motor speed at top speed</th></tr></thead><tbody>${r.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${fx(x[2],1)}</td><td>${fx(x[3])} Nm</td><td>${fx(x[4])} rpm</td></tr>`).join("")}</tbody></table><p class="note">Motor size scales roughly with torque. A gearless wheel motor needs about ${fx(ih*.9/.97,0)}× the torque of a geared hub motor, which is why direct drive is rare for wheels. The 2-speed row assumes a ratio spread of 2.5.</p>`}
+function swtopo(Tsl,Tm,nm2,w){return `<h3 style="margin-top:14px">Reducer versus direct-drive swing</h3><table class="eq stack wbt"><thead><tr><th>Topology</th><th>Ratio</th><th>Peak motor torque</th><th>Motor speed</th></tr></thead><tbody><tr><td>Motor + planetary reducer (A)</td><td>${fx(w.ratio)}</td><td>${fx(Tm)} Nm</td><td>${fx(nm2)} rpm</td></tr><tr><td>Direct-drive ring motor (C)</td><td>1</td><td>${fx(Tsl/.97/1000,1)} kNm</td><td>${fx(w.srpm,1)} rpm</td></tr></tbody></table><p class="note">Same swing power, but the gearless motor must make about ${fx(Tsl/.97/Tm,0)}× more torque, so it is far larger and heavier; in return it removes backlash and gear wear.</p>`}
+function calc(){
+const w=W[mach],g=9.81,k=Math.sqrt(3)*(w.V/Math.SQRT2)*.85*.95;
+const E=w.Pavg*w.h/(w.soc/100*w.eol/100),C=w.Ppeak/E,Ipk=w.Ppeak*1000/w.V;
+const warn=[];if(Ipk>800)warn.push("Pack current above ~800 A: consider a higher bus voltage.");if(C>3)warn.push("Peak above 3C: check cell power capability, especially cold.");if(w.V<=60)warn.push("At 60 V DC or below, HV protection requirements do not apply, but current is very high.");
+let h=`<div class="rg"><h3>Battery and HV bus</h3><div class="stats">${stat(fx(E),"kWh","Installed energy at beginning of life",1)}${stat(fx(w.Pavg*w.h),"kWh","Usable energy needed per shift")}${stat(fx(C,2),"C","Peak C-rate")}${stat(fx(Ipk),"A","Pack current at peak power")}</div>${warn.length?`<ul class="warn">${warn.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`;
+if(mach==="loader"){
+ const Fn=w.mu*w.m*1000*g,nw=(w.v/3.6)/(2*Math.PI*w.r)*60,ih=w.n/nw,Fh=w.T*ih*.9/w.r,il=Fn*w.r/(w.T*.9),sp=il/ih,vl=w.n/il*2*Math.PI*w.r*60/1000,It=w.Pt*1000/k;
+ const ver=sp<=1?"A single fixed ratio gives both full rimpull and top speed.":sp<=2.6?"Ratio spread needs a 2-speed gearbox (or a larger motor with more peak torque).":"Spread is large: consider a 3-speed box, a higher-torque motor or two traction motors.";
+ h+=`<div class="rg"><h3>Propel</h3><div class="stats">${stat(fx(Fn/1000,1),"kN","Rimpull target at adhesion limit (μ·m·g)",1)}${stat(fx(Fh/1000,1),"kN","Rimpull with the top-speed ratio")}${stat(fx(ih,1),"","Total ratio set by top speed")}${stat(fx(il,1),"","Total ratio needed for full rimpull")}${stat(fx(sp,2),"×","Ratio spread")}${stat(fx(vl,1),"km/h","Top speed in the low ratio")}${stat(fx(It),"Arms","Traction inverter phase current at peak power")}</div><p class="verdict">${ver}</p>${topo(Fn*w.r,ih,w.n,nw)}</div>`;
+}
+const Vd=w.Q*1000/(w.np*.95),Ph=w.p*w.Q/600,Ps=Ph/.88*w.lim/100,Ts=Vd*w.p/(20*Math.PI*.92),Ip=Ps*1000/.95/k;
+h+=`<div class="rg"><h3>Work hydraulics</h3><div class="stats">${stat(fx(Vd),"cc/rev","Pump displacement needed",1)}${stat(fx(Ph),"kW","Corner hydraulic power (max p × max Q)")}${stat(fx(Ps),"kW","Pump motor rating at the power limit")}${stat(fx(Ts),"Nm","Shaft torque at max pressure, full stroke")}${stat(fx(Ip),"Arms","Pump inverter phase current")}</div><p class="note">Pumps are torque-limited, so the motor is rated below the corner power; the power limit sets that share.</p></div>`;
+if(mach==="excavator"){
+ const Jk=w.J*1000,om=w.srpm*2*Math.PI/60,Tsl=Jk*om/w.ta,Tm=Tsl/(w.ratio*.9),nm2=w.srpm*w.ratio,Pm=Tm*nm2/9550,Ek=.5*Jk*om*om/1000,Er=w.stops*Ek*.7/3600,sh=Er/w.Pavg*100;
+ h+=`<div class="rg"><h3>eSwing</h3><div class="stats">${stat(fx(Tsl/1000,1),"kNm","Slew torque to accelerate",1)}${stat(fx(Tm),"Nm","Swing motor peak torque")}${stat(fx(nm2),"rpm","Swing motor speed at full swing")}${stat(fx(Pm),"kW","Swing motor peak power")}${stat(fx(Ek),"kJ","Kinetic energy per swing stop")}${stat(fx(Er,1),"kWh/h","Recovered per hour at 70% round trip")}</div><p class="verdict">Swing recovery covers about ${fx(sh,1)}% of average power in this case; higher with frequent, fast truck-loading swings.</p>${swtopo(Tsl,Tm,nm2,w)}</div>`;
+}
+$("res").innerHTML=h;
+}
+
+function setArch(i){ai[mach]=i;mode="all";sel=null;drawArch();drawModes();drawList();build3D();select(null);drawSLD()}
+function setMach(m){mach=m;bm=m;drawBuild();mode="all";sel=null;drawArch();$("m-loader").setAttribute("aria-pressed",m==="loader");$("m-excavator").setAttribute("aria-pressed",m==="excavator");drawModes();drawList();build3D();select(null);drawSLD();drawForm()}
+
+$("arch").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setArch(+b.dataset.a)});
+$("m-loader").addEventListener("click",()=>setMach("loader"));
+$("m-excavator").addEventListener("click",()=>setMach("excavator"));
+$("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;drawModes();buildFlows();apply3D()});
+$("clist").addEventListener("click",e=>{const b=e.target.closest("button");if(b)select(b.dataset.id,true)});
+lblEl.addEventListener("click",e=>{const b=e.target.closest(".lb");if(b)select(b.dataset.id===sel?null:b.dataset.id,true)});
+$("panel").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)select(b.dataset.go,false)});
+document.querySelectorAll("[data-v]:not([data-set])").forEach(b=>b.addEventListener("click",()=>view(b.dataset.v)));
+$("t-xray").addEventListener("click",e=>{xray=!xray;e.currentTarget.setAttribute("aria-pressed",xray);if(ok3d)applyXray()});
+$("t-lbl").addEventListener("click",e=>{const on=lblEl.hidden;lblEl.hidden=!on;e.currentTarget.setAttribute("aria-pressed",on)});
+$("t-exp").addEventListener("input",e=>{if(ok3d)setExplode(+e.target.value)});
+$("sld").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){select(b.dataset.go,false);$("ex-title").scrollIntoView({behavior:"smooth"})}});
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;preIdx[mach]=+b.dataset.p;W[mach]={...PRE[mach][preIdx[mach]][1]};drawForm()});
+$("form").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){W[mach][k]=v;calc()}});
+$("form").addEventListener("submit",e=>e.preventDefault());
+document.querySelectorAll("[data-mach]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.mach!==mach)setMach(b.dataset.mach)}));
+$("bout").addEventListener("click",e=>{const b=e.target.closest("[data-arch]");if(!b)return;setArch(+b.dataset.arch);$("model").scrollIntoView({behavior:RM?"auto":"smooth"})});
+init3D();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({mach,W,preIdx,bs,ai}));
+const boot=d=>{d=d||{};for(const m of["loader","excavator"]){Object.assign(W[m],d.W?.[m]);Object.assign(bs[m],d.bs?.[m]);if(d.ai?.[m]>=0)ai[m]=d.ai[m]}Object.assign(preIdx,d.preIdx);setMach(d.mach==="excavator"?"excavator":"loader")};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>

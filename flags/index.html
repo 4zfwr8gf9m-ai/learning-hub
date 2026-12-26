@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-page="flags"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UQXeHsXYd5oCYxyMb/3NAlYeF9xq/cmAT34jOvuIPZs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><title>Flag quiz</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081a26);--ink:light-dark(#051c2c,#eef4f8);--soft:light-dark(#4c5b67,#a9bac7);--line:light-dark(#d3dae0,#27404f);--field:light-dark(#dfe8ff,#0f3046);--hit:light-dark(#2251ff,#00a9f4);--btn:light-dark(#051c2c,#00a9f4);--btnt:light-dark(#fff,#051c2c);--good:light-dark(#00704a,#5fd6a4);--bad:light-dark(#b3261e,#ff9b92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+header,#regions,main{max-width:1240px;margin:auto;padding-inline:max(16px,2vw)}
+header{display:flex;align-items:center;gap:8px;padding-block:4px}
+h1{font-size:22px;margin-right:auto}
+nav{display:flex}
+nav button{min-height:44px;padding:0 10px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+nav [aria-current]{color:var(--ink);border-color:var(--hit)}
+#regions{display:flex;gap:6px;overflow-x:auto;padding-block:4px;scrollbar-width:none}
+#regions button{flex:none;min-height:44px;padding:0 13px;border-radius:6px;font-size:15px;font-weight:500;color:var(--soft)}
+#regions [aria-pressed=true]{background:var(--field);color:var(--ink);font-weight:600}
+main{padding-block:6px 90px}
+.step{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:15px;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:3px;flex:1}.pips i{height:5px;flex:1;background:var(--line);border-radius:3px}.pips .ok{background:var(--good)}.pips .no{background:var(--bad)}.pips .now{background:var(--hit)}
+.stage{background:var(--field);margin-inline:calc(-1*max(16px,2vw));height:clamp(170px,32vh,300px);padding:18px;display:grid;grid-template-rows:minmax(0,1fr);place-items:center}
+.stage img{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 1px #0009) drop-shadow(0 3px 5px #0003)}
+h2{font-size:24px;margin:14px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{min-height:56px;padding:6px 12px;border:2px solid var(--line);border-radius:6px;text-align:start;font-weight:600;line-height:1.25;overflow-wrap:break-word}
+.opts button:not(:disabled):hover{border-color:var(--hit)}
+.opts button:disabled{cursor:default;color:var(--soft)}
+.opts .ok{border-color:var(--good);color:var(--good)!important}.opts .no{border-color:var(--bad);color:var(--bad)!important;text-decoration:line-through}
+.say{margin-top:12px}.say p{margin:0 0 6px;max-width:62ch}.say b{font-size:18px}
+.yours{display:flex;gap:12px;align-items:center;margin-top:10px}
+.yours img,li img,.grid img{width:64px;flex:none;filter:drop-shadow(0 0 1px #0009)}
+.foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:2}
+.pri,.sec{min-height:48px;border-radius:6px;padding:0 20px;font-weight:600;width:100%;border:1px solid var(--btn)}
+.pri{background:var(--btn);color:var(--btnt)}
+.score{font:600 76px/1 'Source Serif 4',Georgia,serif;margin:18px 0 6px}
+.acts{display:grid;gap:10px;margin:20px 0;max-width:520px}
+.src{font-size:14px;color:var(--soft);max-width:75ch;margin-top:28px}
+ul{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}li{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}li b{display:block}li span span{color:var(--soft);font-size:15px}
+.bar{height:8px;display:flex;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0 6px}.bar i{background:var(--good)}.bar i+i{background:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin-top:20px}
+.grid div{font-size:15px;font-weight:600;line-height:1.3}.grid img{width:100%;aspect-ratio:4/3;display:block;margin-bottom:6px}
+.grid span{display:block;font-weight:400;font-size:14px;color:var(--soft)}.grid .ok span{color:var(--good)}.grid .no span{color:var(--bad)}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){
+h1{font-size:28px}header{padding-block:10px}main{padding-bottom:40px}
+.quiz{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:0 36px;align-items:start}
+.quiz .step{grid-column:1/-1}.stage{margin:0;height:clamp(340px,62vh,600px);padding:40px}
+.side h2{font-size:34px;margin-top:4px}.opts button{min-height:64px}
+.foot{position:static;border:0;padding:14px 0 0}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px}}
+</style></head><body><script src="../app.js?v=59c8b25772"></script>
+<header><h1>Flag quiz</h1><nav aria-label="Views"><button id="v-quiz">Quiz</button><button id="v-all">All flags</button></nav></header>
+<div id="regions" role="group" aria-label="Region"></div>
+<main id="main"><p id="load" role="status">Loading the flags</p></main>
+<script>
+{
+// [code, name, region]. Codes are the keys of saved progress: never change one.
+const L=[
+["af","Afghanistan","Asia"],
+["al","Albania","Europe"],
+["dz","Algeria","Africa"],
+["ad","Andorra","Europe"],
+["ao","Angola","Africa"],
+["ag","Antigua and Barbuda","Americas"],
+["ar","Argentina","Americas"],
+["am","Armenia","Asia"],
+["au","Australia","Oceania"],
+["at","Austria","Europe"],
+["az","Azerbaijan","Asia"],
+["bs","Bahamas","Americas"],
+["bh","Bahrain","Asia"],
+["bd","Bangladesh","Asia"],
+["bb","Barbados","Americas"],
+["by","Belarus","Europe"],
+["be","Belgium","Europe"],
+["bz","Belize","Americas"],
+["bj","Benin","Africa"],
+["bt","Bhutan","Asia"],
+["bo","Bolivia","Americas"],
+["ba","Bosnia and Herzegovina","Europe"],
+["bw","Botswana","Africa"],
+["br","Brazil","Americas"],
+["bn","Brunei","Asia"],
+["bg","Bulgaria","Europe"],
+["bf","Burkina Faso","Africa"],
+["bi","Burundi","Africa"],
+["cv","Cabo Verde","Africa"],
+["kh","Cambodia","Asia"],
+["cm","Cameroon","Africa"],
+["ca","Canada","Americas"],
+["cf","Central African Republic","Africa"],
+["td","Chad","Africa"],
+["cl","Chile","Americas"],
+["cn","China","Asia"],
+["co","Colombia","Americas"],
+["km","Comoros","Africa"],
+["cr","Costa Rica","Americas"],
+["hr","Croatia","Europe"],
+["cu","Cuba","Americas"],
+["cy","Cyprus","Asia"],
+["cz","Czechia","Europe"],
+["dk","Denmark","Europe"],
+["dj","Djibouti","Africa"],
+["dm","Dominica","Americas"],
+["do","Dominican Republic","Americas"],
+["cd","DR Congo","Africa"],
+["ec","Ecuador","Americas"],
+["eg","Egypt","Africa"],
+["sv","El Salvador","Americas"],
+["gq","Equatorial Guinea","Africa"],
+["er","Eritrea","Africa"],
+["ee","Estonia","Europe"],
+["sz","Eswatini","Africa"],
+["et","Ethiopia","Africa"],
+["fj","Fiji","Oceania"],
+["fi","Finland","Europe"],
+["fr","France","Europe"],
+["ga","Gabon","Africa"],
+["gm","Gambia","Africa"],
+["ge","Georgia","Asia"],
+["de","Germany","Europe"],
+["gh","Ghana","Africa"],
+["gr","Greece","Europe"],
+["gd","Grenada","Americas"],
+["gt","Guatemala","Americas"],
+["gn","Guinea","Africa"],
+["gw","Guinea-Bissau","Africa"],
+["gy","Guyana","Americas"],
+["ht","Haiti","Americas"],
+["hn","Honduras","Americas"],
+["hu","Hungary","Europe"],
+["is","Iceland","Europe"],
+["in","India","Asia"],
+["id","Indonesia","Asia"],
+["ir","Iran","Asia"],
+["iq","Iraq","Asia"],
+["ie","Ireland","Europe"],
+["il","Israel","Asia"],
+["it","Italy","Europe"],
+["ci","Ivory Coast","Africa"],
+["jm","Jamaica","Americas"],
+["jp","Japan","Asia"],
+["jo","Jordan","Asia"],
+["kz","Kazakhstan","Asia"],
+["ke","Kenya","Africa"],
+["ki","Kiribati","Oceania"],
+["xk","Kosovo","Europe"],
+["kw","Kuwait","Asia"],
+["kg","Kyrgyzstan","Asia"],
+["la","Laos","Asia"],
+["lv","Latvia","Europe"],
+["lb","Lebanon","Asia"],
+["ls","Lesotho","Africa"],
+["lr","Liberia","Africa"],
+["ly","Libya","Africa"],
+["li","Liechtenstein","Europe"],
+["lt","Lithuania","Europe"],
+["lu","Luxembourg","Europe"],
+["mg","Madagascar","Africa"],
+["mw","Malawi","Africa"],
+["my","Malaysia","Asia"],
+["mv","Maldives","Asia"],
+["ml","Mali","Africa"],
+["mt","Malta","Europe"],
+["mh","Marshall Islands","Oceania"],
+["mr","Mauritania","Africa"],
+["mu","Mauritius","Africa"],
+["mx","Mexico","Americas"],
+["fm","Micronesia","Oceania"],
+["md","Moldova","Europe"],
+["mc","Monaco","Europe"],
+["mn","Mongolia","Asia"],
+["me","Montenegro","Europe"],
+["ma","Morocco","Africa"],
+["mz","Mozambique","Africa"],
+["mm","Myanmar","Asia"],
+["na","Namibia","Africa"],
+["nr","Nauru","Oceania"],
+["np","Nepal","Asia"],
+["nl","Netherlands","Europe"],
+["nz","New Zealand","Oceania"],
+["ni","Nicaragua","Americas"],
+["ne","Niger","Africa"],
+["ng","Nigeria","Africa"],
+["kp","North Korea","Asia"],
+["mk","North Macedonia","Europe"],
+["no","Norway","Europe"],
+["om","Oman","Asia"],
+["pk","Pakistan","Asia"],
+["pw","Palau","Oceania"],
+["ps","Palestine","Asia"],
+["pa","Panama","Americas"],
+["pg","Papua New Guinea","Oceania"],
+["py","Paraguay","Americas"],
+["pe","Peru","Americas"],
+["ph","Philippines","Asia"],
+["pl","Poland","Europe"],
+["pt","Portugal","Europe"],
+["qa","Qatar","Asia"],
+["cg","Republic of the Congo","Africa"],
+["ro","Romania","Europe"],
+["ru","Russia","Europe"],
+["rw","Rwanda","Africa"],
+["kn","Saint Kitts and Nevis","Americas"],
+["lc","Saint Lucia","Americas"],
+["vc","Saint Vincent and the Grenadines","Americas"],
+["ws","Samoa","Oceania"],
+["sm","San Marino","Europe"],
+["st","Sao Tome and Principe","Africa"],
+["sa","Saudi Arabia","Asia"],
+["sn","Senegal","Africa"],
+["rs","Serbia","Europe"],
+["sc","Seychelles","Africa"],
+["sl","Sierra Leone","Africa"],
+["sg","Singapore","Asia"],
+["sk","Slovakia","Europe"],
+["si","Slovenia","Europe"],
+["sb","Solomon Islands","Oceania"],
+["so","Somalia","Africa"],
+["za","South Africa","Africa"],
+["kr","South Korea","Asia"],
+["ss","South Sudan","Africa"],
+["es","Spain","Europe"],
+["lk","Sri Lanka","Asia"],
+["sd","Sudan","Africa"],
+["sr","Suriname","Americas"],
+["se","Sweden","Europe"],
+["ch","Switzerland","Europe"],
+["sy","Syria","Asia"],
+["tw","Taiwan","Asia"],
+["tj","Tajikistan","Asia"],
+["tz","Tanzania","Africa"],
+["th","Thailand","Asia"],
+["tl","Timor-Leste","Asia"],
+["tg","Togo","Africa"],
+["to","Tonga","Oceania"],
+["tt","Trinidad and Tobago","Americas"],
+["tn","Tunisia","Africa"],
+["tr","Türkiye","Asia"],
+["tm","Turkmenistan","Asia"],
+["tv","Tuvalu","Oceania"],
+["ug","Uganda","Africa"],
+["ua","Ukraine","Europe"],
+["ae","United Arab Emirates","Asia"],
+["gb","United Kingdom","Europe"],
+["us","United States","Americas"],
+["uy","Uruguay","Americas"],
+["uz","Uzbekistan","Asia"],
+["vu","Vanuatu","Oceania"],
+["va","Vatican City","Europe"],
+["ve","Venezuela","Americas"],
+["vn","Vietnam","Asia"],
+["ye","Yemen","Asia"],
+["zm","Zambia","Africa"],
+["zw","Zimbabwe","Africa"]
+];
+// Look-alikes: offered as wrong answers for each other, with a tip shown after the answer.
+const ALIKE=[
+['id mc','Indonesia and Monaco share the same red over white. Only the shape differs: Indonesia\'s flag is longer (2:3) and Monaco\'s is squarer (4:5).'],
+['pl id mc','Poland is white over red. Indonesia and Monaco are red over white.'],
+['td ro','Chad and Romania are almost identical. Chad\'s blue is slightly darker.'],
+['ad md ro','Andorra and Moldova add a coat of arms to blue, yellow and red. Romania has none, and Moldova\'s arms sit on an eagle.'],
+['ie ci','Ireland starts with green at the pole (left). Ivory Coast starts with orange.'],
+['it mx','Mexico has an eagle in the middle. Italy is plain.'],
+['nl lu','Same stripes, but Luxembourg\'s blue is much lighter than the Netherlands\'.'],
+['au nz','Australia has white stars and one big star under the Union Jack. New Zealand has four red stars.'],
+['ml gn sn','Mali runs green, yellow, red. Guinea is the reverse. Senegal is Mali with a green star.'],
+['cm sn','Cameroon has a red centre with a yellow star. Senegal has a yellow centre with a green star.'],
+['ec co ve','Ecuador has a coat of arms, Colombia is plain, and Venezuela has an arc of white stars.'],
+['sv ni hn','Honduras has five stars. El Salvador and Nicaragua have emblems, and Nicaragua\'s is a triangle.'],
+['si sk ru','Russia is plain. Slovenia has a small shield near the top, and Slovakia a large shield with a double cross.'],
+['rs sk','Serbia is red, blue, white. Slovakia is white, blue, red.'],
+['no is dk','Norway is red with a blue cross, Iceland is blue with a red cross, and Denmark is red with a white cross.'],
+['fi se','Finland is a blue cross on white. Sweden is a yellow cross on blue.'],
+['jo ps sd','Jordan has a white star in its red triangle. Palestine has no star. Sudan has a green triangle.'],
+['kw ae','Kuwait has a black shape at the pole. The United Arab Emirates has a red band.'],
+['iq sy eg ye','Yemen is plain, Egypt has a gold eagle, Iraq has green script, and Syria has a green top stripe with three red stars.'],
+['qa bh','Qatar is maroon with nine white points. Bahrain is red with five.'],
+['lv at','Latvia is dark red with a thin white stripe. Austria is brighter with three equal stripes.'],
+['in ne','India has a blue wheel. Niger has an orange disc.'],
+['bd jp pw','Bangladesh is red on green, Japan red on white, and Palau yellow on light blue.'],
+['tr tn','Türkiye has a white crescent on red. Tunisia has a red crescent inside a white disc.'],
+['us lr my','Liberia has a single star. Malaysia has a crescent and star.'],
+['cu pr us','Cuba has a red triangle with one white star.'],
+['gh bo et','Ghana has a black star, Bolivia a coat of arms, and Ethiopia a blue disc.'],
+['lt mm','Lithuania is plain. Myanmar has a large white star.'],
+['bg hu','Bulgaria is white, green, red. Hungary is red, white, green.'],
+['hu it','Hungary has horizontal stripes. Italy has vertical stripes.'],
+['sl uz ga','Sierra Leone is plain green, white, blue. Uzbekistan adds a crescent and stars. Gabon has a yellow middle stripe.'],
+['pe ca','Peru is plain. Canada has a maple leaf.'],
+['cg cd tz','Republic of the Congo has a yellow diagonal on green and red. DR Congo is blue with a star.'],
+['tt kn','Trinidad and Tobago has a plain black diagonal on red. Saint Kitts and Nevis adds two white stars and green.'],
+['ar gt','Argentina has a sun on horizontal stripes. Guatemala has vertical stripes.'],
+['gw st','Guinea-Bissau has one black star. Sao Tome and Principe has two.'],
+['bj gw','Benin has no star. Guinea-Bissau has a black star on the red band.'],
+['fj tv','Fiji has a shield. Tuvalu has nine yellow stars.'],
+['vn cn ma','Vietnam has one yellow star, China has five, and Morocco has a green star outline.'],
+['so fm','Somalia has one white star on light blue. Micronesia has four.'],
+['bb vc','Barbados has a black trident. Saint Vincent and the Grenadines has three green diamonds.'],
+['th cr','Thailand is red outside and blue in the middle. Costa Rica is the reverse.'],
+['ke mw','Kenya has a shield and spears. Malawi has a rising sun.'],
+['be de','Belgium has vertical stripes. Germany has horizontal stripes.'],
+['dz pk mv','Algeria has a red crescent, Pakistan a white one on dark green, and Maldives a white one in a green box on red.'],
+['py nl','Paraguay has an emblem in the centre. The Netherlands is plain.'],
+['mk kg','North Macedonia\'s sun rays reach the edges. Kyrgyzstan\'s sun is small and in the centre.'],
+['pg tl','Papua New Guinea has a yellow bird of paradise and white stars.'],
+['ch to ge','Switzerland is a white cross on red. Tonga is red with a red cross in a white corner. Georgia has five red crosses.'],
+['mr sa','Mauritania has a yellow crescent and star between red bands. Saudi Arabia has white script and a sword.'],
+['zm tm','Zambia has an orange eagle on the right. Turkmenistan has carpet patterns on the left.']
+].map(([g,t])=>[g.split(' '),t]);
+// Flags no one could separate at this size are never offered together.
+const TWINS=['id mc','td ro'];
+const NOTE={af:'This is the tricolour still used at the United Nations. Inside Afghanistan, the Taliban fly a white flag with black script.',hn:'Honduras went back to this darker blue in January 2026, after a few years of turquoise.',sy:'Syria adopted this flag after the fall of the Assad government in December 2024.',kg:'Kyrgyzstan straightened the sun\'s rays in December 2023.',np:'Nepal has the only national flag that is not a rectangle.'};
+const $=i=>document.getElementById(i),BY=Object.fromEntries(L.map(c=>[c[0],c])),REG=['World','Africa','Americas','Asia','Europe','Oceania'],N=20,KEY='flagQuiz';
+const main=$('main'),name=c=>BY[c][1];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=r=>L.filter(c=>r==='World'||c[2]===r).map(c=>c[0]);
+
+// ---- saved: f = per flag {n asked, w wrong, s right in a row, t last asked}, rounds = finished rounds, sess = current round
+let P={v:1,f:{},rounds:[],sess:null},F={},view='quiz',ready=false;
+const okSess=s=>s&&REG.includes(s.r)&&Array.isArray(s.q)&&s.q.length&&s.i>=0&&s.q.every(q=>BY[q.c]&&Array.isArray(q.o)&&q.o.length===6&&q.o.every(o=>BY[o]))?s:null;
+// Rounds saved before one-continent choices may hold countries from elsewhere: redraw the choices of questions not answered yet.
+const redraw=s=>{if(s&&s.r!=='World')for(const q of s.q)if(!q.a&&q.o.some(o=>BY[o][2]!==s.r)){q.o=choices(q.c,s.r);redrawn=true}return s};
+let redrawn=false;
+const clean=o=>{o=JSON.parse(JSON.stringify(o||{}));return{v:1,f:o.f||{},rounds:Array.isArray(o.rounds)?o.rounds:[],sess:redraw(okSess(o.sess))}};
+const merge=(a,b)=>{const f={...a.f};for(const k in b.f)if(!f[k]||b.f[k].t>f[k].t)f[k]=b.f[k];
+ const R=new Map([...a.rounds,...b.rounds].map(x=>[x.t,x]));
+ return{v:1,f,rounds:[...R.values()].sort((x,y)=>x.t-y.t).slice(-100),sess:!a.sess?b.sess:!b.sess?a.sess:b.sess.u>a.sess.u?b.sess:a.sess}};
+try{P=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+let ref=null,timer=0,busy=false,again=false;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+if(redrawn)keep();
+function save(){P.sess.u=Date.now();keep();clearTimeout(timer);if(ref)timer=setTimeout(push,1200)}
+async function push(){if(busy){again=true;return}busy=true;
+ try{const s=await ref.get();if(!s.metadata?.fromCache){if(s.exists)P=merge(P,clean(s.data()));await ref.set(JSON.parse(JSON.stringify(P)))}}catch{}
+ busy=false;if(again){again=false;push()}}
+async function connect(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+ const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress'),s=await d.get();ref=d;
+ if(s.metadata?.fromCache)return;
+ const was=JSON.stringify(P.sess);if(s.exists)P=merge(P,clean(s.data()));keep();
+ if(ready&&(JSON.stringify(P.sess)!==was||view==='all'))render();
+ if(Object.keys(P.f).length)push()}catch{}}
+
+// ---- building a round
+const state=c=>!P.f[c]?'new':P.f[c].s?'ok':'no';
+// In a one-continent round every choice comes from that continent, otherwise the outsiders give the answer away.
+function choices(c,r){
+ const out=[c],bad=x=>out.includes(x)||(r!=='World'&&BY[x][2]!==r)||TWINS.some(t=>{t=t.split(' ');return t.includes(x)&&out.some(o=>t.includes(o))});
+ const add=(l,max)=>{for(const x of shuffle(l)){if(max<1||out.length===6)return;if(BY[x]&&!bad(x)){out.push(x);max--}}};
+ add([...new Set(ALIKE.filter(g=>g[0].includes(c)).flatMap(g=>g[0]))],2);
+ add(pool(BY[c][2]),out.length>2?2:3);add(L.map(x=>x[0]),6);
+ return shuffle(out)}
+function start(r,missed){
+ const p=shuffle(pool(r)),no=p.filter(c=>state(c)==='no'),nu=p.filter(c=>state(c)==='new'),ok=p.filter(c=>state(c)==='ok').sort((a,b)=>P.f[a].t-P.f[b].t);
+ let pick;if(missed)pick=no.slice(0,N);else{const a=no.slice(0,8);pick=[...a,...nu,...ok,...no.slice(8)].slice(0,N)}
+ P.sess={r,m:missed?1:0,i:0,u:0,q:shuffle(pick).map(c=>({c,o:choices(c,r),a:null}))};save();view='quiz';render();scrollTo(0,0)}
+function answer(o){
+ const s=P.sess,q=s.q[s.i];if(!q||q.a)return;q.a=o;
+ const f=P.f[q.c]||{n:0,w:0,s:0},ok=o===q.c;P.f[q.c]={n:f.n+1,w:f.w+(ok?0:1),s:ok?f.s+1:0,t:Date.now()};
+ save();render();$('next').focus({preventScroll:true});
+ if(innerWidth<860){const b=$('say').getBoundingClientRect().bottom-(innerHeight-$('foot').offsetHeight);if(b>0)scrollBy(0,b+8)}}
+function next(){const s=P.sess;if(!s.q[s.i]?.a)return;s.i++;if(s.i>=s.q.length)P.rounds.push({t:Date.now(),s:right(s),of:s.q.length,r:s.r,m:s.m});save();render();scrollTo(0,0)}
+const right=s=>s.q.filter(q=>q.a===q.c).length;
+function tip(c,a){
+ if(a!==c){const g=ALIKE.find(g=>g[0].includes(c)&&g[0].includes(a));if(g)return g[1]}
+ return NOTE[c]||(ALIKE.find(g=>g[0].includes(c)&&g[1].includes(name(c)))||[])[1]||''}
+
+// ---- views. Names and codes come from the list above, so they are safe as markup.
+const img=(c,alt)=>`<img src="${F[c]}" alt="${alt}">`;
+function render(){
+ for(const v of['quiz','all'])v===view?$('v-'+v).setAttribute('aria-current','page'):$('v-'+v).removeAttribute('aria-current');
+ const s=P.sess;$('regions').innerHTML=REG.map(r=>`<button data-r="${r}" aria-pressed="${r===(view==='all'?reg:s.r)}">${r}</button>`).join('');
+ if(view==='all')return all();
+ if(s.i>=s.q.length)return result();
+ const q=s.q[s.i],a=q.a,t=a?tip(q.c,a):'';
+ main.innerHTML=`<div class="quiz"><div class="step"><span>${s.i+1} of ${s.q.length}</span><span class="pips" aria-hidden="true">${s.q.map((x,i)=>`<i class="${x.a?x.a===x.c?'ok':'no':i===s.i?'now':''}"></i>`).join('')}</span><span>${right(s)} right</span></div>
+<div class="stage">${img(q.c,a?'Flag of '+name(q.c):'Flag to identify')}</div>
+<div class="side"><h2>Which country is this?</h2><div class="opts">${q.o.map(o=>`<button data-o="${o}"${a?' disabled':''} class="${a?o===q.c?'ok':o===a?'no':'':''}">${name(o)}</button>`).join('')}</div>
+<div id="say" class="say" role="status">${a?`<p><b>${a===q.c?'Correct.':`The answer is ${name(q.c)}.`}</b></p>${t?`<p>${t}</p>`:''}${a!==q.c?`<div class="yours">${img(a,'')}<span>You picked ${name(a)}, which looks like this.</span></div>`:''}`:''}</div>
+${a?`<div class="foot" id="foot"><button class="pri" id="next">${s.i+1<s.q.length?'Next flag':'See your score'}</button></div>`:''}</div></div>`;
+ const nx=s.q[s.i+1];if(nx)new Image().src=F[nx.c]}
+function result(){
+ const s=P.sess,k=right(s),miss=s.q.filter(q=>q.a!==q.c),no=pool(s.r).filter(c=>state(c)==='no').length,p=pool(s.r),ok=p.filter(c=>state(c)==='ok').length;
+ main.innerHTML=`<div class="res"><div><p class="score">${k} of ${s.q.length}</p><p>${s.r==='World'?'Worldwide':'In '+s.r}, you got ${ok} of ${p.length} flags right the last time you saw them.</p>
+<div class="acts"><button class="pri" data-go="0">Next round</button>${no?`<button class="sec" data-go="1">Practise ${no===1?'the 1 flag':no>N?`${N} of the ${no} flags`:`the ${no} flags`} you missed</button>`:''}</div></div>
+<div>${miss.length?`<h2>Flags to review</h2><ul>${miss.map(q=>`<li>${img(q.c,'')}<span><b>${name(q.c)}</b><span>You picked ${name(q.a)}</span></span></li>`).join('')}</ul>`:'<h2>No mistakes this round</h2>'}</div></div>`}
+let reg='World';
+function all(){
+ const p=pool(reg),ok=p.filter(c=>state(c)==='ok').length,no=p.filter(c=>state(c)==='no').length;
+ main.innerHTML=`<h2>${ok} of ${p.length} flags right</h2><div class="bar" aria-hidden="true"><i style="width:${ok/p.length*100}%"></i><i style="width:${no/p.length*100}%"></i></div><p style="margin:0">Based on the last time you saw each one. ${no} missed, ${p.length-ok-no} not seen yet.</p>
+${no?`<div class="acts"><button class="sec" data-go="1">Practise ${no>N?`${N} of the ${no}`:'the'} missed flag${no===1?'':'s'}</button></div>`:''}
+<div class="grid">${p.map(c=>`<div class="${state(c)}">${img(c,'')}${name(c)}<span>${{ok:'Right last time',no:'Missed last time',new:'Not seen yet'}[state(c)]}</span></div>`).join('')}</div>
+<p class="src">The 197 flags cover the 193 United Nations members, its two observer states (Palestine and Vatican City), Kosovo and Taiwan. Every flag is drawn at 4:3 so its shape gives nothing away; real proportions differ. Drawings are from <a href="https://github.com/lipis/flag-icons">flag-icons</a> (MIT licence). Recent changes were checked in December 2026 against Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_sovereign_states_by_date_of_current_flag_adoption">list of flag adoption dates</a>, including <a href="https://en.wikipedia.org/wiki/Flag_of_Honduras">Honduras</a> and <a href="https://en.wikipedia.org/wiki/Flag_of_Afghanistan">Afghanistan</a>.</p>`}
+
+main.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.o)answer(b.dataset.o);else if(b.id==='next')next();else if(b.dataset.go)start(view==='all'?reg:P.sess.r,b.dataset.go==='1')});
+$('regions').addEventListener('click',e=>{const r=e.target.dataset.r;if(!r||!ready)return;if(view==='all'){reg=r;render()}else if(r!==P.sess.r||P.sess.i>=P.sess.q.length)start(r)});
+$('v-quiz').onclick=()=>{if(ready){view='quiz';render();scrollTo(0,0)}};
+$('v-all').onclick=()=>{if(ready){view='all';reg=P.sess.r;render();scrollTo(0,0)}};
+addEventListener('keydown',e=>{if(!ready||view!=='quiz'||e.ctrlKey||e.metaKey||e.altKey)return;const q=P.sess.q[P.sess.i];if(q&&!q.a&&e.key>='1'&&e.key<='6'&&e.key.length===1)answer(q.o[e.key-1])});
+
+(async()=>{
+ try{const r=await fetch('flags.json');if(!r.ok)throw 0;
+  let txt='';if(r.body?.getReader){const d=new TextDecoder(),rd=r.body.getReader();let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;txt+=d.decode(value,{stream:true});$('load').textContent=`Loading the flags, ${(n/1e6).toFixed(1)} of 1.3 MB`}}else txt=await r.text();
+  for(const[c,s]of JSON.parse(txt))F[c]=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
+ }catch{$('load').textContent='The flags could not be loaded. Check your connection and open the page again.';return}
+ ready=true;if(!P.sess)start('World');else render();connect()})();
+}
+</script></body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-page="motors">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' ; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electric motors and inverter pairing</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1a1c1e,#eceff1);--mut:light-dark(#5b636b,#a0a9b1);--line:light-dark(#e2e5e8,#2b3036);--panel:light-dark(#f2f3f4,#1a1d21);--red:#E2000F;--act:#E2000F;--pas:light-dark(#3E5A78,#8EA7C2);--em:light-dark(#0E7C86,#3FB5BF);--rot:light-dark(#4B545C,#59636C);--shaft:light-dark(#23282D,#D3D9DE);--gear:light-dark(#7A5C2E,#C79A54);--mec:light-dark(#8A939B,#9AA3AB)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.hot:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.band{background:var(--red);color:#fff;padding:26px 0 22px}
+.band h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;line-height:1.05;max-width:22ch}
+.band p{margin:10px 0 0;max-width:68ch;font-size:17px;opacity:.95}
+#learn{--redt:light-dark(#C4000D,#FF6B70);padding:30px 0 34px;border-bottom:1px solid var(--line)}
+#learn .lede{margin-bottom:18px}
+#learnbox{scroll-margin-top:8px}
+#learnbox h3{font-size:clamp(22px,2.8vw,28px);font-weight:800;line-height:1.15;margin:0 0 12px;max-width:32ch;outline:none}
+#learnbox h4{font-size:17px;font-weight:700;line-height:1.25;margin:0 0 6px}
+#learnbox p{margin:0 0 12px;max-width:66ch}#learnbox ul{margin:0 0 12px;padding-left:20px;max-width:66ch}#learnbox li{margin:5px 0}
+#learnbox .lfine{font-size:14px;color:var(--mut);margin:10px 0 0}.lfine a{color:inherit}
+#learnbox .lk{color:var(--redt);font-weight:700;font-size:15px;margin:0 0 6px}
+.lhome,.lsplit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+.lsplit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lside{background:var(--panel);padding:14px}.lside.in{max-width:460px;margin:0 0 16px}
+.lpic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;font:15px "Source Sans 3",Helvetica,Arial,sans-serif}.lpic text{fill:var(--ink)}.lpic .sm{font-size:14px}
+.lprog i,.lbars i{display:block;height:10px;background:var(--line);margin-top:6px}.lprog u,.lbars u{display:block;height:100%;background:var(--red)}
+.lacts,.lnav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.lacts.col{flex-direction:column;align-items:flex-start}
+.lbtn{border:1px solid var(--ink);background:var(--bg);border-radius:4px;padding:10px 16px;min-height:46px;font-weight:700;text-align:left}
+.lbtn.pri{background:#C4000D;border-color:#C4000D;color:#fff}
+#learnbox .llist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}#learnbox .llist li{margin:0;border-bottom:1px solid var(--line)}
+.llist button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 4px;border:0;background:none;text-align:left}
+.llist button:hover b{text-decoration:underline}.llist b,.llist small{display:block;line-height:1.3}.llist small{color:var(--mut);font-size:14px}
+.llist em{font-style:normal;font-size:14px;font-weight:700;color:var(--mut)}.llist .ok em{color:var(--em)}
+.llist .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px}.llist .ok .n{background:#0E7C86;border-color:#0E7C86;color:#fff}
+.lfinal{background:var(--panel);padding:16px 18px;margin-top:18px}
+.ltop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:15px}.lback{border:0;background:none;padding:0;min-height:44px;font-weight:700;color:var(--ink)}
+.lsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px 0 24px}
+.lsteps button{border:0;border-top:5px solid var(--line);background:none;padding:8px 0;min-height:44px;font-size:14px;font-weight:600;color:var(--mut);text-align:left;line-height:1.15}
+.lsteps .past{border-color:var(--ink)}.lsteps [aria-current]{border-color:var(--red);color:var(--ink);font-weight:800}
+.lbody{min-height:260px;font-size:17px}
+.lparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 26px}.lparts>div{border-top:3px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;align-items:flex-start}.lparts b{font-size:18px}#learnbox .lparts p{margin:4px 0 6px;font-size:16px}.lparts p b{font-size:inherit}
+.llab{background:var(--panel);padding:18px}.llab label{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:10px}.llab output{font-weight:800;white-space:nowrap}.llab input{width:100%;height:44px;margin:0;accent-color:var(--red)}
+#labout{margin-top:8px;font-size:16px}.lbars{display:grid;gap:12px;margin:4px 0 12px}.lbars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.lbars i{grid-column:1/-1;height:18px}
+#learnbox .lsay{margin:10px 0 0}#learnbox .lsay.bad{border-left:4px solid var(--red);padding-left:12px}
+.lopts{display:grid;gap:8px;max-width:760px}.lopts button{border:1px solid var(--mut);background:var(--bg);border-radius:4px;padding:12px 14px;min-height:52px;text-align:left;color:var(--ink);line-height:1.35}.lopts button:not(:disabled):hover{border-color:var(--ink);background:var(--panel)}.lopts button:disabled{cursor:default}
+.lopts em{display:block;font-style:normal;font-size:14px;font-weight:700}.lopts .right{border:2px solid var(--em)}.lopts .right em{color:var(--em)}.lopts .wrong{border:2px solid var(--red)}.lopts .wrong em{color:var(--redt)}
+.lwhy{max-width:760px;margin-top:14px;padding:12px 16px;background:var(--panel)}#learnbox .lwhy p{margin:2px 0 0}.lwhy b{color:var(--redt)}.lwhy.ok b{color:var(--em)}
+#learnbox .lkey{background:var(--ink);color:var(--bg);padding:14px 16px;max-width:760px}
+@media(max-width:800px){.lhome,.lsplit{grid-template-columns:minmax(0,1fr);gap:20px}.lhome .lside{order:2}.lhome .lpic,.lsplit .lside .lpic{max-width:320px}.lsteps button{font-size:13px}.lnav .pri{flex:1}}
+.sec h2{font-size:clamp(24px,3.2vw,36px);font-weight:800;line-height:1.1}.sec .lede{color:var(--mut);max-width:70ch;margin:10px 0 18px;font-size:17px}
+#learnbox ol:not(.llist){margin:0 0 12px;padding-left:22px;max-width:66ch}
+#learnbox .lgrp{margin:22px 0 8px;font-size:19px;font-weight:800}
+.hot[data-open]{cursor:pointer}.hot[data-open]:hover text,.hot[data-open]:focus-visible text{fill:var(--redt);text-decoration:underline}
+.ico{display:block;height:92px;width:auto;max-width:100%;margin:2px 0 8px}
+.llab select{width:100%;min-height:46px;margin:6px 0 8px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:4px}
+.ljob{margin:10px 0;display:grid;gap:10px}.ljob>div{border-top:1px solid var(--mut);padding-top:8px}.ljob dt{font-size:14px;color:var(--mut)}.ljob dd{margin:0;font-weight:700}
+.lside{position:relative}
+</style>
+</head>
+<body><script src="../app.js?v=59c8b25772"></script>
+<header class="band"><div class="wrap">
+<h1>Electric motors, inverters and shafts work as one machine</h1>
+<p>Learn how a motor turns, how to pair it with an inverter for efficiency and space, and which shaft fits a hydraulic pump or a mechanical drive.</p>
+</div></header>
+<section class="sec" id="learn"><div class="wrap">
+<h2>Learn it bit by bit, from the magnetic field to the shaft</h2>
+<p class="lede">Each lesson takes about five minutes: the idea, the parts, where it is used, why the design matters, then five questions.</p>
+<div id="learnbox"></div>
+<p class="lede" style="margin-top:28px;font-size:14px">Personal study page, not a publication of any company named here. Examples are generic or made up, and sources are linked in each lesson.</p>
+</div></section>
+<script src="lessons.js"></script>
+<script src="learn.js"></script>
+</body>
+</html>

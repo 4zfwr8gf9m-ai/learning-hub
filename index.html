@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-page="hub"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jSdpnE6OGUFS/8fx4J5l9eQ+AIrj/lFShOaLk/+SjN4=' 'sha256-imfuK4cpJ/a3RVVfVb2l4A+G4GEz1mjw28+M3hgQIZ0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta charset="utf-8">
+<title>Learning hub</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081a26);--ink:light-dark(#051c2c,#eef4f8);--soft:light-dark(#4c5b67,#a9bac7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;min-height:100%;margin:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}
+header p{margin:4px 0 0;color:var(--soft);font-size:15px}
+nav{flex:1;display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(200px,1fr)}
+nav a:last-child:nth-child(odd){grid-column:1/-1}
+nav a{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:10px;background:var(--c);color:var(--t);text-decoration:none;padding:14px}
+nav a:focus-visible{outline:3px solid #00a9f4;outline-offset:3px}
+nav a:active{opacity:.85}
+h2{font-size:21px;position:relative}
+a p{margin:5px 0 0;font-size:14px;position:relative}
+a svg{flex:1 1 0;contain:size;height:0;min-height:76px;width:100%;margin-top:8px;display:block}
+.last{align-self:flex-start;margin-top:8px;padding:3px 9px;border-radius:99px;background:var(--t);color:var(--c);font-size:13px;font-weight:600;position:relative}
+.last[hidden]{display:none}
+@media(min-width:760px){nav{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(260px,1fr)}
+nav a:last-child:nth-child(odd){grid-column:auto}nav a:last-child:nth-child(4n+3){grid-column:span 2}
+nav a{padding:20px}h2{font-size:26px}a p{font-size:16px}}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;font-size:14px;color:var(--soft)}
+.foot button,dialog button,.btn{font:500 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--soft);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#051c2ccc}
+dialog h2{font-size:26px;margin-bottom:8px}dialog h3{font-size:16px;font-weight:600;margin:22px 0 4px}dialog p,dialog ol{margin:0 0 12px;font-size:15px;line-height:1.5}dialog ol{padding-left:20px}
+dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+dialog .pri{background:#2251ff;border-color:#2251ff;color:#fff}
+dialog input[type=password]{flex:1 1 200px;min-height:44px;font:16px Inter,system-ui,sans-serif;padding:0 12px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)}
+dialog [hidden]{display:none}
+:is(.foot,dialog) :focus-visible{outline:3px solid #00a9f4;outline-offset:2px}
+</style></head><body>
+<div class="wrap">
+<header><h1>Learning hub</h1><p>Pick a topic to open it.</p></header>
+<nav aria-label="Topics">
+<a id="french" style="--c:#2251ff;--t:#fff" href="./french/"><h2>French</h2><p>Verbs, reading and DELF A2 practice</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(7 105 105)"><rect x="42" y="38" width="130" height="142" rx="8" fill="#051c2c" opacity=".35"/><rect x="34" y="28" width="130" height="142" rx="8" fill="#fff"/><path d="M34 36a8 8 0 0 1 8-8h114a8 8 0 0 1 8 8v26H34z" fill="#051c2c"/><g font-family="'Source Serif 4',Georgia,serif" font-weight="600"><text x="48" y="53" font-size="22" fill="#fff">être</text><g font-size="19" fill="#051c2c"><text x="48" y="90">je</text><text x="48" y="118">tu</text><text x="48" y="146">elle</text></g><g font-size="19" fill="#2251ff"><text x="98" y="90">suis</text><text x="98" y="118">es</text><text x="98" y="146">est</text></g></g><path d="M48 98h102M48 126h102" stroke="#d3dae0"/></g></svg></a>
+<a id="history" style="--c:light-dark(#051c2c,#1b3f56);--t:#fff" href="./history/"><h2>World history</h2><p>Timeline and exam</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="128" cy="26" r="13" fill="#ffd27a"/><path d="M66 90 104 40l38 50z" fill="#b98a4a"/><path d="M104 40l38 50h-26z" fill="#8a6230"/><path d="M8 90 58 18l50 72z" fill="#e6b96d"/><path d="M58 18l50 72H74z" fill="#b98a4a"/><path d="M0 90h160" stroke="#00a9f4" stroke-width="3"/><g fill="#fff"><circle cx="20" cy="90" r="4"/><circle cx="58" cy="90" r="4"/><circle cx="104" cy="90" r="4"/><circle cx="144" cy="90" r="4"/></g></svg></a>
+<a id="geography" style="--c:#006d77;--t:#fff" href="./geography/"><h2>World geography</h2><p>Five countries and a quiz</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><circle cx="80" cy="50" r="46" fill="#9edcff"/><path d="M47 18c10-8 22-11 31-10l6 8-10 6-2 10-12 5-4 9-12-4-8 3c1-10 5-20 11-27zM62 52l14 3 8 10-8 11-5 17c-6-3-9-9-10-17l-7-12zM97 22l14-6c8 6 13 15 15 25l-9 5-6-6-12 2-7-9z" fill="#d3dae0"/><path d="M96 48l17 2 6 9-8 10-6 13-8-3-3-14-6-8z" fill="#ffc62e"/><path d="M106 60c-7-9-11-14-11-20a11 11 0 0 1 22 0c0 6-4 11-11 20z" fill="#051c2c"/><circle cx="106" cy="40" r="4.5" fill="#fff"/></svg></a>
+<a id="machines" style="--c:#ffc62e;--t:#051c2c" href="./machines/"><h2>Loaders and excavators</h2><p>Lessons and 3D model</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M4 94h152" stroke="#051c2c" stroke-width="2"/><path d="M86 52 48 60 34 78" fill="none" stroke="#051c2c" stroke-width="7" stroke-linejoin="round"/><path d="M36 66 32 90H6l-2-5 18-4z" fill="#051c2c"/><path d="M74 46h70a8 8 0 0 1 8 8v22H70z" fill="#fff"/><path d="M70 64h82v12H70z" fill="#d3dae0"/><path d="M82 14h34l6 32H78z" fill="#051c2c"/><path d="M87 20h11v21H83zM103 20h9l4 21h-13z" fill="#9edcff"/><path d="m135 49-8 10h6l-3 9 9-11h-6z" fill="#2251ff"/><g fill="#051c2c"><circle cx="82" cy="78" r="16"/><circle cx="134" cy="78" r="16"/></g><g fill="#ffc62e"><circle cx="82" cy="78" r="7"/><circle cx="134" cy="78" r="7"/></g></svg></a>
+<a id="power" style="--c:#00a9f4;--t:#051c2c" href="./power/"><h2>EV power electronics</h2><p>Inverters in 3D</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M14 66 80 92v6L14 72zM146 66 80 92v6l66-26z" fill="#051c2c"/><path d="M80 40l66 26-66 26-66-26z" fill="#0b3a55"/><g fill="#ffc62e"><path d="m42 65 14-6 14 6-14 6zM66 55l14-6 14 6-14 6zM66 75l14-6 14 6-14 6zM90 65l14-6 14 6-14 6z"/></g><g stroke="#fff" stroke-width="2.5" fill="none"><path d="M56 65V30h-14M80 55V12M104 65V30h14"/></g><g fill="#fff"><circle cx="40" cy="30" r="5"/><circle cx="80" cy="9" r="5"/><circle cx="120" cy="30" r="5"/></g></svg></a>
+<a id="finance" style="--c:#dfe8ff;--t:#051c2c" href="./finance/"><h2>Financial statements</h2><p>Layouts and test questions</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M4 94h152" stroke="#051c2c" stroke-width="2"/><g fill="#051c2c"><path d="M10 10h22v84H10zM70 44h22v50H70zM130 70h22v24h-22z"/></g><g fill="#2251ff"><path d="M40 10h22v34H40zM100 44h22v26h-22z"/></g><path d="M32 10h8M62 44h8M92 44h8M122 70h8" stroke="#4c5b67" stroke-width="1.5"/></svg></a>
+<a id="flags" style="--c:#c8102e;--t:#fff" href="./flags/"><h2>Flag quiz</h2><p>Name the country, six choices</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M30 6v92" stroke="#051c2c" stroke-width="5" stroke-linecap="round"/><path d="M33 12c20-9 38 9 58 2s30-5 41-1v52c-11-4-21-6-41 1s-38-11-58-2z" fill="#fff"/><path d="M33 29c20-9 38 9 58 2s30-5 41-1v18c-11-4-21-6-41 1s-38-11-58-2z" fill="#2251ff"/><path d="m82 24 4.500 10 10.500 1-8 7.500 2.500 10.500-9.500-5.500-9.500 5.500 2.500-10.500-8-7.500 10.500-1z" fill="#ffc62e"/></svg></a>
+<a id="motors" style="--c:light-dark(#e6e9ec,#d3dae0);--t:#051c2c" href="./motors/"><h2>Electric motors</h2><p>Inverter pairing and shafts</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M104 40h52v20h-52z" fill="#4c5b67"/><path d="M134 44h22M134 50h22M134 56h22" stroke="#fff" stroke-width="2"/><circle cx="70" cy="50" r="46" fill="#051c2c"/><circle cx="70" cy="50" r="34.5" fill="none" stroke="#c98548" stroke-width="13" stroke-dasharray="9 9.06"/><circle cx="70" cy="50" r="25" fill="#fff"/><path d="M70 50 52.3 32.3a25 25 0 0 1 35.4 0zM70 50l17.7 17.7a25 25 0 0 1-35.4 0z" fill="#e2000f"/><path d="M70 50 87.7 32.3a25 25 0 0 1 0 35.4zM70 50 52.3 67.7a25 25 0 0 1 0-35.4z" fill="#2251ff"/><circle cx="70" cy="50" r="10" fill="#051c2c"/></svg></a>
+</nav>
+<div class="foot"><span data-sync="off" aria-live="polite">Sync is off on this device</span><button id="opensync">Sync and backup</button></div>
+<dialog id="syncbox" aria-labelledby="syncttl"><h2 id="syncttl">Sync and backup</h2>
+<div id="s-off"><p>Sync keeps your scores and lessons the same on every device. It uses one unlisted file on your own GitHub account.</p>
+<ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Learning%20hub" target="_blank" rel="noopener">Create a sync key on GitHub</a>. Leave only the "gist" box ticked, and choose how long it lasts.</li><li>Copy the key and paste it below. Do the same on each device, with the same key.</li></ol>
+<form id="s-form" class="row"><input id="s-key" type="password" autocomplete="off" placeholder="Paste your sync key" aria-label="Sync key"><button class="pri">Turn on sync</button></form></div>
+<div id="s-on"><p>Sync is on. Progress updates when you open a topic, answer a question or come back to the app.</p><p id="s-when"></p><p id="s-wide" hidden><b>Your key can do more on GitHub than it needs to.</b> Turn sync off here, delete the key on GitHub, then create one with only "gist" ticked.</p><div class="row"><button id="s-now">Sync now</button><button id="s-stop">Turn off on this device</button></div></div>
+<p id="s-msg" role="status"></p>
+<h3>Backup file</h3><p>One file with the progress from every topic. Loading a file adds to what is here.</p>
+<div class="row"><button id="s-save">Save a backup</button><label class="btn" tabindex="0">Load a backup<input id="s-file" type="file" accept=".json,application/json" hidden></label></div>
+<h3>Good to know</h3><p>The key stays on this device and can only reach your gists. An unlisted gist is hidden from search, but anyone with its exact address could read it.</p><p>Never share the key or paste it anywhere else. If you lose a device or think someone has seen the key, <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">delete it on GitHub</a>. It stops working everywhere at once.</p>
+<div class="row"><button id="s-close">Close</button></div></dialog>
+</div>
+<script src="app.js?v=59c8b25772"></script>
+<script>
+{
+const K='hubLast',tiles=[...document.querySelectorAll('nav a')];
+const mark=id=>tiles.forEach(a=>a.querySelector('.last').hidden=a.id!==id);
+try{mark(localStorage.getItem(K))}catch{}
+tiles.forEach(a=>a.addEventListener('click',()=>{mark(a.id);try{localStorage.setItem(K,a.id)}catch{}}));
+}
+</script><script>
+{
+const $=i=>document.getElementById(i),box=$('syncbox'),H=window.HubSync,say=t=>$('s-msg').textContent=t;
+const show=()=>{$('s-off').hidden=H.on&&H.state!=='auth';$('s-on').hidden=!H.on||H.state==='auth';$('s-when').textContent=H.when?'Last synced on this device: '+new Date(H.when).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})+'.':'';$('s-wide').hidden=!(H.on&&H.wide)};
+const open=()=>{show();say(H.state==='auth'?'GitHub no longer accepts the old key. Create a new one.':'');if(!box.open)box.showModal()};
+$('opensync').onclick=open;$('s-close').onclick=()=>box.close();
+box.addEventListener('close',()=>{if(location.hash==='#sync')history.replaceState(null,'',location.pathname)});
+if(location.hash==='#sync')open();addEventListener('hashchange',()=>{if(location.hash==='#sync')open()});
+$('s-form').onsubmit=async e=>{e.preventDefault();const k=$('s-key').value;if(!k.trim())return $('s-key').focus();say('Connecting');
+ const r=await H.connect(k);show();if(r==='ok')$('s-key').value='';
+ say(r==='ok'?'Sync is on.':r==='wide'?'That key can do more on your GitHub account than save progress, so it was not saved here. Delete it on GitHub, then create one with only "gist" ticked.':r==='auth'?'GitHub did not accept that key. Check that you copied all of it and ticked "gist".':'Could not reach GitHub. Check your connection. If your phone blocks GitHub, use a backup file instead.')};
+$('s-now').onclick=async()=>{say('Syncing');await H.sync();show();say(H.state==='ok'?'Everything is up to date.':H.state==='auth'?'GitHub no longer accepts the old key. Create a new one.':'Could not reach GitHub. Your progress is still saved here.')};
+$('s-stop').onclick=()=>{H.disconnect();show();say('Sync is off. Your progress is still on this device.')};
+$('s-save').onclick=async()=>{const n='learning-hub-backup.json',f=new File([H.dump()],n,{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]})}catch{}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e4);say('Backup saved.')};
+document.querySelector('label.btn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('s-file').click()}};
+$('s-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n=H.load(await f.text());e.target.value='';say(n?'Backup loaded.':'That file has no learning hub progress in it.')};
+}
+</script>
+</body></html>

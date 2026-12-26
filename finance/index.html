@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-page="finance"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oE1woD2bM4TdOybd4FjfQwRvx7XXmq2L3rHAa72Syr8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta charset="utf-8"><title>Financial statements trainer</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#1b1b1b,#f3f3f3);--mute:light-dark(#5a5a5a,#b5b5b5);--line:light-dark(#d9d9d9,#3b3b3b);--soft:light-dark(#f3f3f3,#222);--red:#e2000f;--redtx:light-dark(#c4000d,#ff6b70);--cost:light-dark(#8c8c8c,#8a8a8a);--plus:light-dark(#303030,#dcdcdc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",Arial,sans-serif;overflow-x:clip}
+.band{padding-inline:max(16px,calc((100vw - 1160px)/2))}
+header{background:var(--red);color:#fff;padding-block:20px 0}
+header p{margin:4px 0 16px;max-width:70ch}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
+h2{font-size:clamp(23px,3.6vw,34px);line-height:1.15;margin:0 0 8px;max-width:28ch;text-wrap:balance}
+h2.q{font-size:clamp(19px,2.2vw,22px);line-height:1.45;font-weight:600;max-width:62ch;text-wrap:pretty}
+h3{font-size:19px;line-height:1.25;margin:0 0 8px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+nav{display:flex;overflow-x:auto;gap:4px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:11px 14px;font-weight:600;border-radius:4px 4px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible{outline-color:#fff;outline-offset:-4px}
+main{padding-block:26px 48px}
+section{margin-top:40px}
+.lead{max-width:68ch;margin:0 0 18px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 24px;padding:0;border:0}
+.pick legend{font-weight:700;padding:0;margin-bottom:8px}
+.pick button{text-align:start;background:var(--soft);border:2px solid transparent;border-radius:4px;padding:10px 12px;min-height:44px}
+.pick b{display:block}.pick span{font-size:14px;color:var(--mute);line-height:1.35;display:block}
+.pick button[aria-pressed=true]{border-color:var(--red);background:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;margin-bottom:12px}
+.bar label{flex:1 1 200px;font-size:15px}.bar output{font-weight:700;float:right}
+input[type=range]{width:100%;height:32px;accent-color:var(--red);display:block;margin:0}
+.btn{background:var(--bg);border:1px solid var(--mute);border-radius:4px;padding:9px 14px;min-height:44px}
+.st{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.5fr) 84px 66px;gap:12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:7px 6px;min-height:46px}
+.row:hover{background:var(--soft)}
+.row .n{padding-inline-start:24px;position:relative}
+.row .n::before{content:"";position:absolute;left:5px;top:.5em;width:7px;height:7px;border:solid var(--redtx);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.row[aria-expanded=true] .n::before{transform:rotate(45deg)}
+.row.sub{font-weight:700;background:var(--soft)}
+.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pct{color:var(--mute);font-size:14px;font-weight:400}
+.tr{height:18px;position:relative;display:block}
+.tr i{position:absolute;top:0;bottom:0;background:var(--cost);min-width:2px}
+.tr i.up{background:var(--plus)}.sub .tr i{background:var(--red)}
+.head{font-size:14px;color:var(--mute);min-height:0;cursor:default}.head:hover{background:none}.head .n::before{display:none}
+.open{padding:12px 6px 18px 30px;border-bottom:1px solid var(--line)}
+.tip{max-width:76ch;margin:0 0 12px}.tip p{margin:0 0 6px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) 84px 66px;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.ln p{margin:0;font-size:15px;color:var(--mute);grid-column:1;max-width:72ch}
+.tag{font-size:13px;font-weight:400;border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-inline-start:6px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.kv dt{min-width:34%}.kv{margin:0;border-top:2px solid var(--ink)}.kv div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}.kv dd{margin:0;font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px;margin:0 0 22px}.kpi b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi span{font-size:14px;color:var(--mute);display:block;line-height:1.35}
+.note{font-size:14px;color:var(--mute);max-width:78ch}
+a{color:var(--redtx)}
+select{width:100%;max-width:420px;min-height:44px;background:var(--bg);border:1px solid var(--mute);border-radius:4px;padding:8px}
+label[for=trace]{display:block;margin-bottom:4px}
+.cyc{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;align-items:center;margin:0 0 24px;font-size:15px}
+.cyc div{position:relative;height:34px;background:var(--soft)}
+.cyc i{position:absolute;top:0;bottom:0;font-style:normal;font-size:14px;font-weight:600;padding:6px 8px;white-space:nowrap;overflow:hidden;color:#fff;background:#4a4a4a}
+.cyc i.b{background:#767676}.cyc i.r{background:var(--red)}
+.opts{display:grid;gap:8px;max-width:560px;margin:16px 0}
+.opts button{text-align:start}.opts .ok{background:var(--ink);color:var(--bg);font-weight:700}.opts .no{text-decoration:line-through;color:var(--mute)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-bottom:18px}.set label{display:block;font-weight:600;font-size:15px}.set select{margin-top:4px}.opts .on{border:2px solid var(--red);font-weight:700}.miss{border-top:1px solid var(--line);padding:12px 0;max-width:76ch}.miss p{margin:0 0 4px}.tb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 60px;gap:12px;align-items:center;padding:6px 0;max-width:640px}.tb span{height:14px;background:var(--soft)}.tb i{display:block;height:100%;background:var(--red)}
+.go{background:var(--red);color:#fff;border:0;font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) 74px 54px;gap:4px 8px}.row .tr{grid-column:1/-1;grid-row:2;height:9px;margin-inline-start:24px}.head .tr{display:none}.open{padding-inline-start:24px}.ln{grid-template-columns:minmax(0,1fr) 66px 54px;column-gap:8px}.ln p{grid-column:1/-1}.cyc{grid-template-columns:86px minmax(0,1fr)}.pick{grid-template-columns:minmax(0,1fr)}.bar label{flex-basis:100%}}
+</style></head><body><script src="../app.js?v=59c8b25772"></script>
+<header class="band"><h1>Financial statements trainer</h1>
+<p>One made-up industrial business, EUR million, in three formats: IFRS 2027, US and contribution. Tap any bucket to see what sits inside it and why.</p>
+<nav aria-label="Views" id="nav"></nav></header>
+<main class="band" id="main">
+<fieldset class="pick" id="pick"></fieldset>
+<h2 id="title"></h2><p class="lead" id="lead"></p>
+<div id="pre"></div>
+<div class="bar" id="sl"></div>
+<div class="bar" id="tools"><button class="btn" id="all"></button><button class="btn" id="reset">Reset sliders</button></div>
+<div class="st" id="st"></div>
+<div id="post"></div>
+<p class="note" id="foot">Personal study page. All figures are invented for learning. Costs are assumed to be either fully variable or fully fixed, and production is assumed to equal sales. Each company's own chart of accounts decides the final mapping.</p>
+</main>
+<script src="questions.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// id, name, amount, V variable / F fixed, function, nature, group, why
+const L=[
+['semi','Power modules and semiconductors',150,'V','cogs','mat','mat','IGBT or SiC modules. Every extra inverter needs another set, so the cost is variable.'],
+['mag','Magnets, copper and laminations',105,'V','cogs','mat','mat','The active material in a motor. Its price follows commodity markets, so watch hedging and price clauses.'],
+['cast','Housings, castings and mechanical parts',75,'V','cogs','mat','mat','Bought parts consumed one for one with output.'],
+['pcb','Circuit boards and electronics',55,'V','cogs','mat','mat','Control boards, gate drivers and connectors on the bill of materials.'],
+['dl','Assembly and test operators',70,'V','cogs','emp','dl','Hours booked straight to the product. Treated as variable, although in the short term labour is often sticky.'],
+['inb','Inbound freight and duties',22,'V','cogs','ext','ovc','The cost of getting parts to the factory. It belongs to the cost of the inventory, so it reaches cost of sales when the product sells.'],
+['out','Outbound freight',20,'V','sd','ext','ovc','Delivery to the customer. Variable, but shown here in selling and distribution. That is why it hits contribution but not gross profit. Some companies book it in cost of sales.'],
+['war','Warranty cost',14,'V','cogs','ext','ovc','An expected repair cost, booked when the product is sold and not when it fails.'],
+['scr','Scrap and rework',11,'V','cogs','mat','ovc','Material lost in production. A direct measure of process quality.'],
+['ene','Production energy',10,'V','cogs','ext','ovc','Power for machines and end of line testing. The base load is really fixed, so many companies split it.'],
+['con','Consumables and tool wear',9,'V','cogs','mat','ovc','Solder, adhesives, resin and cutting tools. Used by output but too small to trace to each unit.'],
+['com','Sales commissions',8,'V','sd','ext','ovc','Paid to agents per order, so variable. It is a selling cost, so it sits below gross profit.'],
+['pac','Packaging',6,'V','cogs','mat','ovc','Crates and protective packing used per shipment.'],
+['roy','Royalties per unit',4,'V','cogs','ext','ovc','Licence fees that are owed only when a unit is sold.'],
+['ind','Supervisors and indirect labour',38,'F','cogs','emp','fp','Needed to run the plant at any normal volume.'],
+['qua','Quality, planning and logistics staff',20,'F','cogs','emp','fp','Supports the factory as a whole, not a single unit.'],
+['mai','Maintenance contracts',14,'F','cogs','ext','fp','Mostly time based servicing.'],
+['ren','Site insurance, services and property tax',8,'F','cogs','ext','fp','Paid whether the line runs or not. Most rent is now depreciation of a lease asset under IFRS 16.'],
+['sal','Sales and application engineers',68,'F','sd','emp','sdf','Salaried teams that win and support OEM programmes.'],
+['mkt','Marketing and trade fairs',14,'F','sd','ext','sdf','Discretionary: management can cut it fast, but it does not move with units.'],
+['whs','Distribution centres',12,'F','sd','ext','sdf','Third party warehouse contracts for finished goods.'],
+['eng','Development engineers',40,'F','rd','emp','rdf','Research and early development is expensed at once. Later development can be capitalised if it meets the IAS 38 tests.'],
+['pro','Prototypes and validation',10,'F','rd','ext','rdf','Test benches, samples and certification.'],
+['hr','Finance, HR and legal',30,'F','ad','emp','adf','Runs the company and does not serve a specific product.'],
+['it','IT and licences',18,'F','ad','ext','adf','Cloud subscriptions are normally expensed. Larger owned software may be capitalised.'],
+['grp','Group services and advisers',12,'F','ad','ext','adf','Shared service charges, audit and consultants.'],
+['dfa','Depreciation of factories and machines',35,'F','cogs','dep','dep','Spreads past capex over its useful life. Inside cost of sales when costs are sorted by function.'],
+['dla','Depreciation of laboratories',4,'F','rd','dep','dep','Follows the function that uses the asset, so R&D.'],
+['dof','Depreciation of offices and leases',6,'F','ad','dep','dep','Includes right of use assets such as leased offices and cars.']
+].map(a=>({id:a[0],n:a[1],a:a[2],b:a[3],f:a[4],na:a[5],g:a[6],d:a[7]}));
+const X=(n,a,d)=>({n,a,d});
+// pointers: what it is, how to think about it, trap
+const P={
+opx:['Gross profit less selling, R&D and administration.','Shows normal trading before one time items. Some groups call this operating profit excluding other operating income and expenses.','It already includes depreciation and amortisation, which are spread across the functions above.'],
+sga:['Selling, general and administrative costs on one line.','The main visual difference from many European accounts, which split selling from administration.'],
+amoi:['Amortisation of intangibles bought in acquisitions.','US groups often show it on its own line so readers can remove deal effects.'],
+rst:['Costs of closing or reorganising sites.','On its own line because it distorts comparison between years.'],
+oin:['Income outside normal sales, such as a gain on a property sale.','It is real, but do not expect it every year.'],
+ie:['The gross cost of loans and leases.','US statements normally show it directly below operating income.'],
+oie:['Interest income, currency effects and similar small items.','Read the note when it becomes large.'],
+ic18:['The IFRS 18 category for returns that come from assets largely on their own.','For an industrial company: interest on cash and the share of profit from associates.','It does not match investing activities in the cash flow statement.'],
+pbf:['A new required subtotal: operating profit plus the investing category.','It lets readers compare companies before funding choices.'],
+fc18:['The IFRS 18 category for the cost of funding.','Interest on loans and leases, and currency effects on borrowings.'],
+cfi:['The net cash used for investment.','Normally negative for a healthy industrial company.'],
+cfft:['The net cash from lenders and owners.','Negative means the company is repaying debt or paying dividends.'],
+irc:['Interest received on cash balances.','IFRS moves it from operating to investing in 2027 for most industrial companies.'],
+ipd:['Interest paid on loans and leases.','Moving it to financing raises reported operating cash flow, with no change in total cash.'],
+opn:['Cash carried over from last year.','It must match last year\'s closing balance sheet.'],
+cls:['Cash at the end of the year.','It must match cash on the balance sheet. This is the first tie out an auditor checks.'],
+gw:['The part of an acquisition price that no single asset explains.','It stands for people, synergies and market position.','It is not amortised under IFRS. An impairment is a sign that the deal earned less than planned.'],
+rou:['The right to use leased assets.','You do not own the building, but you control its use, so it is an asset.'],
+nca:['Assets that will serve the business for more than a year.','High totals mean heavy past investment. Compare with sales to see capital intensity.'],
+orc:['Prepayments, VAT and similar claims.','Not from customers, so not part of trade working capital.'],
+csh:['Money in the bank and very short term deposits.','Usually kept out of working capital and set against debt.'],
+ca:['Assets expected to turn into cash within a year.','Compare with current liabilities to judge liquidity.'],
+ta:['Everything the company controls.','It must equal equity plus liabilities.'],
+eqs:['What belongs to the owners: money paid in plus profits kept.','Grows with net profit and shrinks with dividends.','Equity is not a pile of cash. It is already invested in the assets above.'],
+teq:['Total owner funding.','Divide by total assets for the equity ratio, a common measure of strength.'],
+ltd:['Debt and leases due after one year.','Cheaper than equity but must be repaid whatever happens.'],
+dtl:['Tax that will be paid later because tax rules allowed faster deductions.','It is timing, not a tax saving for ever.'],
+prl:['Obligations of uncertain timing or amount, due after a year.','Needs a past event, a probable outflow and a reliable estimate.'],
+prs:['The part of provisions expected to be used within a year.','For a drives company this is mainly warranty.'],
+ncl:['Everything owed after more than a year.','Long assets should be funded with long money.'],
+std:['Debt and leases due within one year.','A sudden jump can mean a large loan is about to mature.'],
+acc:['Costs incurred but not yet paid, other than supplier invoices.','Wages, holiday pay, VAT and similar items.'],
+adv:['Cash received before delivery.','A liability, because you still owe the goods.'],
+cl:['Everything due within a year.','Current assets should normally cover it.'],
+tel:['All funding of the company.','If it does not equal total assets, an entry is missing or wrong.'],
+nd:['Borrowings and leases less cash.','What lenders would still be owed if all cash were used.'],
+fund:['The funding side of invested capital.','It must equal invested capital. The two sides are the same money seen twice.'],
+sales:['What customers owe you for goods and services delivered, after rebates and discounts and before VAT.','Recognised when control passes to the customer, not when cash arrives. Split any growth into volume, price, currency and M&A.','A signed order is order intake, not sales.'],
+mat:['Everything on the bill of materials that physically ends up in the drive.','Ask: would I buy more of this if I built one more unit? If yes, it is here. Levers are design to cost, sourcing and price clauses.'],
+mm:['Net sales less direct materials.','Shows pricing power against suppliers. The rest of the business must be paid from this margin.'],
+dl:['Wages of the people who touch the product.','Think hours per unit times rate per hour. Productivity moves the first, wage inflation the second.'],
+ovc:['Other variable costs: every cost that moves with volume but is not direct material or direct labour.','Memory aid: move it, power it, waste it, wrap it, guarantee it, pay per sale. OVC cuts across functions, so part sits in cost of sales and part in selling.','OVC is a management term with no accounting standard behind it. Check your local list.'],
+cm:['Net sales less all variable costs.','The amount each sale contributes to fixed costs and then profit. Use it for pricing, product mix and break even decisions.','A positive contribution does not prove a product is profitable in the long run, since fixed costs still need covering.'],
+fp:['Cash costs of having a factory ready to produce.','Fixed only within a range. Add a shift or a plant and it jumps, which is called a step cost.'],
+sdf:['The fixed cost of winning customers and serving them.','Compare with sales growth. Growing slower than sales is operating leverage.'],
+rdf:['Innovation cost charged to this year.','Ask what share is expensed and what share is capitalised. Capitalising lifts EBITDA today and adds amortisation later.'],
+adf:['The cost of running the company itself.','Test it as a percentage of sales against peers.'],
+eb0:['Operating profit before depreciation, amortisation and other operating items.','A view of recurring trading. Some groups publish this line as EBITDA before other items.'],
+ooi:['Other operating income and expenses: items outside normal trading.','Ask: would I expect this again next year? If not, it usually belongs here.','If restructuring appears every year, it is not really exceptional.'],
+ebitda:['Earnings before interest, tax, depreciation and amortisation.','A rough proxy for operating cash before investment and working capital. Lenders use it for leverage.','It ignores capex, so it flatters asset heavy businesses.'],
+dep:['The yearly charge for using physical and leased assets.','No cash leaves today. The cash left when the machine was bought, and appears as capex.'],
+ebita:['Earnings before interest, tax and amortisation.','Keeps the cost of wearing out machines but removes amortisation. That lets you compare a business built in house with one that was bought.','Companies differ on whether software and development amortisation is above or below EBITA. Read the definition.'],
+amo:['The yearly charge for intangible assets.','Same idea as depreciation, but for things you cannot touch. Acquired customer lists are the typical example after M&A.','Goodwill is not amortised under IFRS. It is tested for impairment.'],
+ebit:['Operating profit: earnings before interest and tax.','The full cost of operating, whoever financed the business. In this trainer every format lands on the same figure. US statements call it operating income.'],
+fin:['The cost and income of funding.','Driven by debt level, rates and currency, not by the operating teams.'],
+pbt:['Profit before tax.','Operating result after paying the lenders, before paying the state.'],
+tax:['Corporate income tax on the profit for the year.','The charge is not the cash paid. Deferred tax bridges the timing gap. This sample uses a 25% rate.'],
+ni:['Net income: what is left for the owners.','It feeds equity and starts the classic cash flow statement.','Profit is an opinion shaped by estimates. Cash shows what actually moved.'],
+cogs:['The full production cost of the goods sold: variable and fixed, including factory depreciation.','Ask: was the cost needed to make the product? If yes, cost of sales. If needed to sell or manage, below the line.','Building inventory parks fixed factory cost on the balance sheet and can lift gross profit with no extra sales.'],
+gp:['Net sales less the full production cost.','Shows how well you price and manufacture. It is the usual line for comparing with peers.','Not the same as contribution: gross profit includes fixed factory cost and leaves out variable selling cost.'],
+sd:['All costs of selling and delivering, both fixed and variable.','Contains the part of OVC that is not production: outbound freight and commissions.'],
+rd:['Research and development, including laboratory depreciation.','Compare it with peers as a percentage of sales.'],
+ad:['General management and support functions, including office depreciation.','SG&A is selling plus this bucket.'],
+nc:['Items that changed profit but did not move cash, or moved it elsewhere.','Add back charges with no cash. Remove gains whose cash belongs in investing.'],
+dwc:['The cash effect of trade receivables, inventories and trade payables.','Asset up means cash down. Liability up means cash up.','Growth usually absorbs cash, even when profit rises.'],
+owc:['Movement in accrued wages, VAT, prepayments and similar items.','Outside trade working capital, but part of net working capital.'],
+cfo:['Cash flow from operating activities.','Can the business fund itself? Compare with net income over several years.'],
+capex:['Cash spent on assets that last more than a year.','Maintenance capex keeps capacity. Growth capex adds it. Compare with depreciation to see if the base is growing.'],
+dis:['Cash received from selling assets.','The full price is here. Only the gain went through profit.'],
+ma:['Cash paid for businesses, net of the cash they held.','Shown separately because deals are lumpy.'],
+fcf0:['Cash after investment, interest and tax, before M&A.','Many groups highlight a line like this, because deals can hide how the business itself is doing.'],
+fcf:['Cash left after investment and M&A.','Available to repay debt, pay dividends or build cash.'],
+cff:['Cash flows with lenders and owners.','Loan principal is here and never in profit. Only the interest is an expense.'],
+net:['The change in cash over the year.','It must equal closing cash less opening cash. This is the check that ties the statements together.'],
+cbt:['Operating cash before interest and tax.','EBITDA corrected for working capital and items with no cash.'],
+focf:['Free operating cash flow: operating cash less investment, before interest and tax.','Divide by EBITA for cash conversion. This is the part the business unit controls.'],
+int:['Interest paid less interest received.','A policy choice under IFRS today, placed in operating here. From 2027, IFRS 18 moves interest paid to financing and interest received to investing for most industrial companies.'],
+txp:['Current tax paid.','The sample assumes current tax is paid in the same year.'],
+ar:['Invoices issued but not yet paid.','You have lent money to customers for free. Measured by DSO: receivables divided by sales, times 365.','Factoring lowers DSO, but it has a cost and does not mean customers pay faster.'],
+inv:['Materials, work in progress and finished goods.','Cash sitting on shelves. Measured by DIO: inventory divided by cost of sales, times 365.'],
+gross:['Money tied up before suppliers help fund it.','Receivables plus inventories.'],
+ap:['Supplier invoices not yet paid.','Suppliers are lending to you for free. Measured by DPO: payables divided by cost of sales, times 365.','Paying late can harm supply security, and laws often cap payment terms.'],
+twc:['Trade receivables plus inventories less trade payables.','The three items that sales, operations and procurement control every day. Lower is better until service or supply suffers.'],
+twcp:['Trade working capital brought in from the working capital view.','The daily operating capital.'],
+ow:['Accruals, VAT, prepayments and customer advances.','Usually a net liability, so it lowers the capital needed.','Cash, debt and income tax are normally left out of NWC.'],
+nwc:['Net working capital: trade working capital plus other operating items.','TWC is the part you manage daily. NWC is the full picture used in deal pricing.'],
+ppe:['Factories, machines and leased assets after depreciation.','Capex adds to it and depreciation reduces it.'],
+intan:['Intangibles: customer relationships, technology, software and development.','Large after acquisitions. It lowers ROIC even when operations run well.'],
+prv:['Warranty obligations and deferred tax.','Funding with no interest, deducted here. Definitions vary.'],
+ic:['Invested capital: everything the operations need to run.','Must be funded by lenders and owners, who both expect a return.'],
+};
+const S={v:'income',style:'ifrs18',vol:0,price:0,dso:60,dio:85,dpo:70,open:['cogs'],trace:'out',quiz:null,qs:{t:'all',n:'10',m:'each'}};
+const start={...S};
+const f=x=>{const r=Math.abs(x)<.05?0:x,s=Math.abs(r).toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});return r<0?`(${s})`:s};
+const pc=(x,b)=>{const p=x/b*100;return p<-.05?`(${Math.abs(p).toFixed(1)}%)`:Math.abs(p).toFixed(1)+'%'};
+const sum=a=>a.reduce((t,x)=>t+x.a,0);
+function model(){
+ const q=1+S.vol/100,p=1+S.price/100;
+ const K=L.map(l=>({...l,a:l.b=='V'?l.a*q:l.a}));
+ const rev=[X('Product sales to OEMs',780*q*p,'Direct contracts with machine and vehicle builders.'),X('Product sales through distributors',210*q*p,'Smaller customers, usually at a different price level.'),X('Service and spare parts',60*q*p,'Often smaller but with a higher margin.'),X('Rebates and bonuses',-35*q*p,'Volume rebates are estimated and deducted at the time of sale.'),X('Cash discounts and returns',-15*q*p,'Also deducted from sales. They are not a cost line.')];
+ const m={K,rev,s:sum(rev)},g=t=>sum(K.filter(t));m.g=g;
+ m.cogs=g(l=>l.f=='cogs');m.vc=g(l=>l.b=='V');m.dep=g(l=>l.g=='dep');m.fixed=g(l=>l.b=='F');
+ m.eb0=m.s-g(l=>l.g!='dep');m.ebitda=m.eb0-5;m.ebita=m.ebitda-m.dep;m.ebit=m.ebita-24;m.pbt=m.ebit-15;m.tax=m.pbt*.25;m.ctax=m.tax+2;m.ni=m.pbt-m.tax;
+ m.ar=m.s*S.dso/365;m.inv=m.cogs*S.dio/365;m.ap=m.cogs*S.dpo/365;m.twc=m.ar+m.inv-m.ap;m.o={ar:156,inv:142,ap:118};m.dw=-(m.twc-180);
+ return m}
+const sub=(k,n)=>({t:'s',k,n}),b=(k,n,lines,sg=1)=>({t:'b',k,n,lines:lines.map(l=>({...l,a:l.a*sg}))});
+const STY={ifrs18:'IFRS, 2027 format',us:'US format',contribution:'Contribution, management view'};
+// One choice drives all three statements. Each view explains what the format means there.
+const SUB={income:{ifrs18:'IFRS 18, costs by function',us:'US GAAP, multi step with SG&A',contribution:'Variable costs first, then fixed'},
+balance:{ifrs18:'Fixed assets first',us:'Most liquid first',contribution:'Invested capital and who funds it'},
+cash:{ifrs18:'Starts from operating profit',us:'Starts from net income',contribution:'EBITDA to free cash flow'}};
+const SHORT={ifrs18:'IFRS, 2027',us:'US',contribution:'Contribution'};
+const amo=()=>[{...X('Amortisation of acquired customer relationships',9,'Comes from purchase price allocation after a deal. Shown with selling.'),f:'sd'},{...X('Amortisation of acquired technology',5,'Also from a deal. Shown with R&D.'),f:'rd'},{...X('Amortisation of capitalised development',6,'Past engineering spend that met the IAS 38 tests.'),f:'rd'},{...X('Amortisation of software',4,'Owned systems such as an ERP build.'),f:'ad'}];
+const ooi=()=>[X('Gain on sale of property',3,'Price received less book value.'),X('Restructuring cost',-8,'Severance and site closure.')];
+const finL=()=>[X('Interest on loans',-14,'Price of bank debt and bonds.'),X('Interest on leases',-2,'The financing part of a lease under IFRS 16.'),X('Interest income',3,'Earned on cash balances.'),X('Currency losses on funding',-2,'Revaluation of loans in other currencies.')];
+function income(m){
+ const k=(n,nm,t)=>b(n,nm,m.K.filter(t),-1),by=x=>l=>l.g==x;
+ const o=()=>b('ooi','Other operating items',ooi()),a=()=>b('amo','Amortisation',amo(),-1),d=()=>k('dep','Depreciation',by('dep')),s=b('sales','Net sales',m.rev);s.first=1;
+ const A=[o(),sub('ebitda','EBITDA'),d(),sub('ebita','EBITA'),a()],B=[sub('opebita','Operational EBITA'),o(),sub('ebita','EBITA'),a()];
+ const fn=(key,nm,x)=>b(key,nm,[...m.K.filter(l=>l.f==x),...amo().filter(l=>l.f==x)],-1),am=amo();
+ const F=()=>[fn('cogs','Cost of sales','cogs'),sub('gp','Gross profit'),fn('rd','Research and development costs','rd'),fn('sd','Selling and distribution costs','sd'),fn('ad','Administrative expenses','ad')];
+ const tail=(e,...z)=>[sub('ebit',e),...z];
+ const R={
+ ifrs18:()=>[...F(),sub('opx','Operating profit before other items'),o(),...tail('Operating profit',b('ic18','Investing category',finL().filter(l=>l.a>0)),sub('pbf','Profit before financing and income taxes'),b('fc18','Financing category',finL().filter(l=>l.a<0)))],
+ us:()=>[fn('cogs','Cost of goods sold','cogs'),sub('gp','Gross profit'),b('sga','Selling, general and administrative (SG&A)',[...m.K.filter(l=>l.f=='sd'||l.f=='ad'),am[3]],-1),b('rd','Research and development',[...m.K.filter(l=>l.f=='rd'),am[2]],-1),b('amoi','Amortisation of acquired intangibles',[am[0],am[1]],-1),b('rst','Restructuring',[ooi()[1]]),b('oin','Other operating income',[ooi()[0]]),...tail('Operating income',b('ie','Interest expense',finL().slice(0,2)),b('oie','Other income and expense',finL().slice(2)))],
+ contribution:()=>[k('mat','Direct materials',by('mat')),sub('mm','Material margin'),k('dl','Direct labour',by('dl')),k('ovc','Other variable costs (OVC)',by('ovc')),sub('cm','Contribution margin'),k('fp','Fixed production costs',by('fp')),k('sdf','Fixed selling and distribution',by('sdf')),k('rdf','Research and development',by('rdf')),k('adf','Administration',by('adf')),sub('eb0','EBITDA before other items'),...A],
+};
+ if(S.style=='contribution')R[S.style]=(g=>()=>[...g(),sub('ebit','EBIT'),b('fin','Financial items, net',finL())])(R[S.style]);
+ return [s,...R[S.style](),sub('pbt',S.style=='us'?'Income before income taxes':'Profit before tax'),b('tax',S.style=='us'?'Provision for income taxes':'Tax on profit',[X('Current tax',m.ctax,'Due to the tax authority for this year.'),X('Deferred tax',-2,'Timing difference between accounting and tax rules.')],-1),sub('ni',S.style=='us'?'Net income':'Net profit')]}
+function cash(m){
+ const st=(k,n,v,d)=>({...b(k,n,[X(n,v,d)]),first:1});
+ const wc=()=>b('dwc','Change in trade working capital',[X('Trade receivables',m.o.ar-m.ar,'Sold but not yet collected.'),X('Inventories',m.o.inv-m.inv,'Bought or built but not yet sold.'),X('Trade payables',m.ap-m.o.ap,'Received but not yet paid for.')]);
+ const ow=()=>b('owc','Change in other working capital',[X('Accruals, VAT and prepayments',2,'Liabilities grew a little, which helps cash.')]);
+ const cx=()=>b('capex','Capital expenditure',[X('Maintenance capex',-28,'Replaces worn machines.'),X('Growth capex',-22,'New lines and capacity.'),X('Capitalised development',-12,'Engineering spend recorded as an asset.'),X('Software',-4,'Owned systems.')]);
+ const di=()=>b('dis','Proceeds from asset sales',[X('Sale of property',5,'Book value of 2.0 plus the gain of 3.0.')]);
+ const tail=()=>[b('ma','Acquisitions',[X('Purchase of a business',-10,'Net of cash acquired.')]),sub('fcf','Free cash flow'),b('cff','Financing activities',[X('New loans',20,'Borrowing brings cash but no income.'),X('Loan repayments',-25,'Repaying principal is not an expense.'),X('Lease repayments',-9,'The principal part of lease payments.'),X('Dividends to owners',-15,'A distribution of profit, never a cost.')]),sub('net','Net change in cash')];
+ const it=()=>b('int','Interest and financial items',[X('Net financial items paid',-15,'Assumed to be paid in the year.')]),tx=()=>b('txp','Income tax paid',[X('Current tax',-m.ctax,'Deferred tax needs no cash today.')]);
+ const emp=m.g(l=>l.na=='emp'),oth=m.g(l=>l.na=='ext'||l.na=='mat');
+ const sec=(k,n)=>({t:'g',k,n}),end=()=>[sub('net','Net change in cash'),b('opn','Cash at 1 January',[X('Opening cash',40,'From last year\'s balance sheet.')]),sub('cls','Cash at 31 December')];
+ const nc=()=>[X('Gain on sale of property',-3,'Removed because the full proceeds are in investing.'),X('Increase in provisions',3,'Warranty booked but not yet paid.')],da=()=>[X('Depreciation',m.dep,'Charged to profit, but the cash left earlier.'),X('Amortisation',24,'The same logic for intangibles.')];
+ const inv=(...z)=>[cx(),di(),b('ma','Acquisitions of businesses',[X('Purchase of a business',-10,'Net of cash acquired.')]),...z,sec('cfi','Cash flow from investing activities')],fin=(...z)=>[b('cff','Loans, leases and dividends',[X('New loans',20,'Borrowing brings cash but no income.'),X('Loan repayments',-25,'Repaying principal is not an expense.'),X('Lease repayments',-9,'The principal part of lease payments under IFRS 16. A US operating lease would sit in operating.'),X('Dividends to owners',-15,'A distribution of profit, never a cost.')]),...z,sec('cfft','Cash flow from financing activities')];
+ const cfo=()=>sec('cfo','Cash flow from operating activities');
+ return {
+ us:()=>[st('ni','Net income',m.ni,'The bottom line of the income statement.'),b('nc','Adjustments to reconcile net income',[...da(),X('Deferred income taxes',-2,'A tax credit in profit with no cash yet.'),...nc()]),wc(),ow(),cfo(),...inv(),...fin(),...end()],
+ ifrs18:()=>[st('ebit','Operating profit',m.ebit,'The new common starting point.'),b('nc','Adjustments for non-cash items',[...da(),...nc()]),wc(),ow(),tx(),cfo(),...inv(b('irc','Interest received',[X('Interest income received',3,'Investing for most industrial companies.')])),...fin(b('ipd','Interest paid',[X('Interest on loans and leases',-16,'No longer a policy choice.'),X('Currency losses settled on loans',-2,'Follows the borrowing it relates to.')])),...end()],
+ contribution:()=>[st('ebitda','EBITDA',m.ebitda,'Taken from the income statement.'),b('nc','Items with no operating cash',[X('Gain on sale of property',-3,'The proceeds are shown with investment.'),X('Increase in provisions',3,'Warranty booked but not yet paid.')]),wc(),ow(),sub('cbt','Operating cash before interest and tax'),cx(),di(),sub('focf','Free operating cash flow'),it(),tx(),sub('fcf0','Free cash flow before M&A'),...tail()],}[S.style]()}
+function balance(m,net){
+ const Y=(n,a,o,d)=>({n,a,o,d}),c=40+net,sec=(k,n)=>({t:'g',k,n}),g=(k,n,l,r)=>({...b(k,n,l),reset:r});
+ const gw=()=>g('gw','Goodwill',[Y('Goodwill',180,174,'Price paid above identifiable net assets. The acquisition added 6.')]);
+ const intan=()=>g('intan','Other intangible assets',[Y('Acquired customer relationships and technology',50,60,'Shrinks each year through amortisation.'),Y('Capitalised development',46,40,'New projects of 12 less amortisation of 6.'),Y('Software',14,14,'Additions equal amortisation.')]);
+ const ppe=()=>g('ppe','Property, plant and equipment',[Y('Land and buildings',110,113,'After the sale of a property.'),Y('Plant and machinery',150,143,'Assembly lines, winding machines and test benches.'),Y('Assets under construction',30,22,'Not depreciated until ready for use.')]);
+ const rou=()=>g('rou','Right of use assets',[Y('Leased sites and vehicles',35,35,'New leases of 9 equal the depreciation of 9. Many groups show this inside property, plant and equipment.')]);
+ const sp=(a,o,l)=>l.map(([n,p,d])=>Y(n,a*p,o*p,d));
+ const inv=()=>g('inv','Inventories',sp(m.inv,142,[['Raw materials and components',.42,'Semiconductors and magnets.'],['Work in progress',.16,'Units on the line.'],['Finished goods and service parts',.52,'Ready to ship.'],['Allowance for obsolete stock',-.1,'Brings cost down to net realisable value.']]));
+ const ar=()=>g('ar','Trade receivables',sp(m.ar,156,[['Customer invoices',1.02,'Gross amount owed.'],['Allowance for expected credit losses',-.02,'Estimated under IFRS 9.']]));
+ const orc=()=>g('orc','Other receivables and prepayments',[Y('Prepaid expenses and VAT receivable',22,22,'Paid in advance or due back.')]);
+ const csh=()=>g('csh','Cash and cash equivalents',[Y('Bank balances',Math.max(0,c),40,'Matches the last line of the cash flow statement.')]);
+ const eq=r=>g('eqs','Shareholders\' equity',[Y('Share capital',100,100,'Paid in by owners.'),Y('Other reserves',10,10,'Currency translation and hedging, through other comprehensive income.'),Y('Retained earnings',334+m.ni,349,'Opening 349.0 plus net profit less dividends of 15.0.')],r);
+ const ltd=()=>g('ltd','Long term borrowings and leases',[Y('Bank loans and bonds',205,210,'Due after more than 12 months.'),Y('Lease liabilities',28,28,'Future lease payments, discounted.')]);
+ const dtl=()=>g('dtl','Deferred tax liabilities',[Y('Deferred tax',28,30,'Fell by the deferred tax credit of 2.0 in the income statement.')]);
+ const pn=()=>Y('Warranty, long term part',10,9,'Expected after 12 months.'),pc_=()=>Y('Warranty, short term part',15,13,'Expected within 12 months.');
+ const std=r=>g('std','Short term borrowings and leases',[Y('Loans due within one year',25,25,'Next instalment.'),Y('Lease liabilities',9,9,'Next year of principal.'),...(c<0?[Y('Bank overdraft',-c,0,'Cash went below zero, so the bank funds the gap.')]:[])],r);
+ const ap=r=>g('ap','Trade payables',[Y('Supplier invoices and goods received',m.ap,118,'Free funding from suppliers.')],r);
+ const acc=()=>g('acc','Accruals and other payables',[Y('Accrued wages and holiday pay',36,35,'Earned by staff but not paid.'),Y('VAT and other payables',18,17,'Collected for the state.')]);
+ const adv=()=>g('adv','Contract liabilities',[Y('Customer advances',8,8,'Goods still owed to customers.')]);
+ const pr=(k,n,l)=>g(k,n,l);
+ if(S.style=='us')return[{...csh(),first:1},ar(),inv(),orc(),sec('ca','Total current assets'),ppe(),rou(),gw(),intan(),sec('nca','Total long term assets'),sub('ta','Total assets'),ap(1),acc(),adv(),std(),pr('prs','Accrued warranty, current',[pc_()]),sec('cl','Total current liabilities'),ltd(),dtl(),pr('prl','Accrued warranty, long term',[pn()]),sec('ncl','Total long term liabilities'),eq(),sec('teq','Total stockholders\' equity'),sub('tel','Total liabilities and equity')];
+ if(S.style=='contribution')return[...returns(m).map((x,i)=>x.t=='b'?{...x,lines:x.lines.map((l,j)=>({...l,o:l.o??l.a}))}:x),{...eq(1)},g('nd','Net debt',[Y('Loans',230,235,'Repaid more than was borrowed.'),Y('Lease liabilities',37,37,'Counted as debt under IFRS 16.'),Y('Less cash',-c,-40,'Could repay debt tomorrow.')]),sub('fund','Equity plus net debt')];
+ return[{...gw(),first:1},intan(),ppe(),rou(),sec('nca','Total non-current assets'),inv(),ar(),orc(),csh(),sec('ca','Total current assets'),sub('ta','Total assets'),eq(1),sec('teq','Total equity'),pr('prl','Provisions, non-current',[pn()]),dtl(),ltd(),sec('ncl','Total non-current liabilities'),pr('prs','Provisions, current',[pc_()]),std(),ap(),acc(),adv(),sec('cl','Total current liabilities'),sub('tel','Total equity and liabilities')]}
+function capital(m){return[
+ {...b('ar','Trade receivables',[X('Invoices not yet due',m.ar*.82,'Normal payment terms.'),X('Overdue invoices',m.ar*.2,'The first place to look for quick cash.'),X('Allowance for expected credit losses',-m.ar*.02,'An estimate of what will not be paid.')]),first:1},
+ b('inv','Inventories',[X('Raw materials and components',m.inv*.42,'Semiconductors and magnets with long lead times.'),X('Work in progress',m.inv*.16,'Driven by production lead time.'),X('Finished goods',m.inv*.44,'Driven by forecast accuracy and service level.'),X('Service parts',m.inv*.08,'Slow moving but needed for uptime promises.'),X('Allowance for obsolete stock',-m.inv*.1,'Old revisions and parts with no demand.')]),
+ sub('gross','Receivables plus inventories'),
+ b('ap','Trade payables',[X('Approved supplier invoices',m.ap*.8,'Waiting for the due date.'),X('Goods received, not invoiced',m.ap*.2,'You owe it even before the invoice arrives.')],-1),sub('twc','Trade working capital')]}
+const returns=m=>{const Y=(n,a,o,d)=>({n,a,o,d});return[{...b('twcp','Trade working capital',[Y('Trade receivables',m.ar,156,'Customers owe you.'),Y('Inventories',m.inv,142,'Stock you own.'),Y('Trade payables',-m.ap,-118,'You owe suppliers.')]),first:1},b('ow','Other working capital',[Y('Prepayments and other receivables',22,22,'Paid in advance, for example insurance.'),Y('Accrued wages and holiday pay',-36,-35,'Earned by staff but not paid.'),Y('VAT and other payables',-18,-17,'Collected for the state.'),Y('Customer advances',-8,-8,'Cash received before delivery.')]),sub('nwc','Net working capital'),b('ppe','Property, plant and leases',[Y('Property, plant and equipment',290,278,'Net of depreciation.'),Y('Leased assets',35,35,'Right of use assets under IFRS 16.')]),b('intan','Intangible assets',[Y('Goodwill',180,174,'Price paid above identifiable net assets.'),Y('Other intangibles',110,114,'Customer relationships, technology, development and software.')]),b('prv','Provisions and deferred tax',[Y('Warranty provisions',-25,-22,'Expected future repairs.'),Y('Deferred tax',-28,-30,'Some companies leave this out of invested capital.')]),sub('ic','Invested capital')]};
+const calc=r=>{let t=0,c=0,u=0,w=0;r.forEach(x=>{if(x.reset)t=c=u=w=0;if(x.t=='s'){x.v=t;x.vo=u;x.x0=0;x.x1=t}else if(x.t=='g'){x.v=t-c;x.vo=u-w;x.x0=c;x.x1=c=t;w=u}else{x.v=sum(x.lines);x.vo=x.lines.reduce((z,l)=>z+(l.o||0),0);x.x0=t;t+=x.v;u+=x.vo;x.x1=t}});return r};
+function statement(r,base,lab){
+ const two=S.v=='balance',q=(v,o)=>two?f(o):pc(v,base);
+ const lo=Math.min(0,...r.map(x=>Math.min(x.x0,x.x1))),hi=Math.max(1,...r.map(x=>Math.max(x.x0,x.x1))),w=hi-lo;
+ $('st').innerHTML=`<div class="row head"><span class="n">Major bucket</span><span class="tr"></span><span class="num">EURm</span><span class="num pct">${lab}</span></div>`+r.map(x=>{
+ const o=S.open.includes(x.k),a=Math.min(x.x0,x.x1),h=Math.abs(x.x1-x.x0),p=P[x.k];
+ return `<button class="row ${x.t!='b'||x.first&&!two?'sub':''}" id="r-${x.k}" data-k="${x.k}" aria-expanded="${o}"><span class="n">${x.n}</span><span class="tr"><i class="${x.v>0?'up':''}" style="left:${(a-lo)/w*100}%;width:${h/w*100}%"></i></span><span class="num">${f(x.v)}</span><span class="num pct">${q(x.v,x.vo)}</span></button>`+(o?`<div class="open"><div class="tip"><p><b>What it is.</b> ${p[0]}</p><p><b>How to think about it.</b> ${p[1]}</p>${p[2]?`<p><b>Watch out.</b> ${p[2]}</p>`:''}</div>${(x.lines||[]).map(l=>`<div class="ln"><span>${l.n}${l.b&&S.v=='income'?`<span class="tag">${l.b=='V'?'Variable':'Fixed'}</span>`:''}</span><span class="num">${f(l.a)}</span><span class="num pct">${q(l.a,l.o)}</span><p>${l.d}</p></div>`).join('')}</div>`:'')}).join('');
+ const every=r.every(x=>S.open.includes(x.k));$('all').textContent=every?'Close all buckets':'Open all buckets';$('all').onclick=()=>{S.open=every?S.open.filter(k=>!r.some(x=>x.k==k)):[...new Set([...S.open,...r.map(x=>x.k)])];render()}}
+const kv=a=>`<dl class="kv">${a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl>`;
+const kpi=a=>`<div class="kpi">${a.map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join('')}</div>`;
+const VIEWS={income:'Income statement',balance:'Balance sheet',cash:'Cash flow',capital:'Working capital',returns:'Returns',practice:'Practice'};
+const SL={vol:['Sales volume',-30,30,'%'],price:['Selling price',-10,10,'%'],dso:['DSO, days to collect',20,110,' days'],dio:['DIO, days in stock',30,150,' days'],dpo:['DPO, days to pay',20,120,' days']};
+const USE={income:['vol','price'],balance:['vol','dso','dio','dpo'],cash:['vol','price','dso','dio','dpo'],capital:['dso','dio','dpo'],returns:['vol','dso','dio','dpo'],practice:[]};
+// What changes between today's IFRS statement and the 2027 format
+const NOW={income:[['Financial income and expenses','Two lines below EBIT, now split into investing and financing'],['Share of profit from associates','Sometimes inside EBIT, now in the investing category'],['Profit before financing and income taxes','New required subtotal']],
+balance:[['Order and totals','No change'],['Goodwill','Shown on its own line, separate from other intangibles']],
+cash:[['Starting point','Profit before tax, now operating profit'],['Interest paid','Operating, now financing'],['Interest received','Operating, now investing'],['Net change in cash','No change']]};
+const now=v=>S.style=='ifrs18'?`<section><h3>What changes from the usual IFRS layout today</h3>${kv(NOW[v])}<p class="note">Compared with a common by function layout before IFRS 18. This sample has no associates.</p></section>`:'';
+function income2(m){
+ const c=(m.s-m.vc)/m.s,be=m.fixed/c;
+ const T={
+ us:[`Operating income is ${pc(m.ebit,m.s)} of sales after SG&A and R&D`,'The multi step statement is standard for US manufacturers. It is also by function, with SG&A on one line. The sample keeps the same numbers, although US rules would expense most development at once.'],
+ ifrs18:[`Making the product takes ${(m.cogs/m.s*100).toFixed(0)}% of sales, before developing, selling or managing`,'Many European groups sort costs by function: make, develop, sell, manage. This view puts those lines into IFRS 18, which applies to years starting on or after 1 January 2027.'],
+ contribution:[`Each euro of sales leaves ${(c*100).toFixed(0)} cents to cover fixed costs`,`This is an internal layout, never a published one. It sorts costs by behaviour: does the cost move when we ship one more unit? Break even sales are EUR ${be.toFixed(0)}m: fixed costs of ${f(m.fixed)} divided by the contribution margin.`]}[S.style];
+ $('title').textContent=T[0];$('lead').textContent=T[1];
+ const l=m.K.find(x=>x.id==S.trace),fnm={cogs:'Cost of sales',sd:'Selling and distribution',rd:'Research and development',ad:'Administrative expenses'}[l.f],where={us:l.f=='sd'||l.f=='ad'?'SG&A':l.f=='cogs'?'Cost of goods sold':fnm,ifrs18:fnm,contribution:{mat:'Direct materials',dl:'Direct labour',ovc:'Other variable costs',fp:'Fixed production costs',sdf:'Fixed selling and distribution',rdf:'Research and development',adf:'Administration',dep:'Depreciation, below EBITDA'}[l.g]};
+ const rec=S.style!='contribution'?`<section><h3>Finding EBITDA when it is not on the page</h3>${kpi([[f(m.ebit),'Operating profit'],[f(m.ebita),'EBITA: add back amortisation of 24.0'],[f(m.ebitda),`EBITDA: add back depreciation of ${f(m.dep)}`]])}<p class="note">You take both from the notes or the cash flow statement.</p></section>`:'';
+ $('post').innerHTML=now('income')+rec+`<section class="cols"><div><h3>Follow one cost through the three formats</h3><label for="trace">Choose a cost</label><select id="trace">${L.map(x=>`<option value="${x.id}"${x.id==S.trace?' selected':''}>${x.n}</option>`).join('')}</select><div style="margin-top:12px">${kv(Object.keys(STY).map(k=>[SHORT[k],where[k]]))}</div></div>
+ <div><h3>How a larger group climbs down the EBITDA ladder</h3>${kv([['Net sales','5,000'],['EBITDA before other items','950'],['EBITDA','920'],['EBITA','720 (14.4%)'],['EBIT','650'],['Profit before tax','590'],['Net profit','440']])}<p class="note">Invented figures, EURm. Depreciation takes 200, amortisation 70, financial items 60 and tax 150.</p></div></section>`;
+ $('trace').onchange=e=>{S.trace=e.target.value;render();$('trace').focus()}}
+function cash2(m,r){
+ const v=k=>r.find(x=>x.k==k).v,n=v('net'),cc=r.map(x=>x.k),fc=cc.includes('fcf0')?v('fcf0'):n+39;
+ $('title').textContent=`Net ${m.ni<0?'loss':'profit'} of ${f(Math.abs(m.ni))} becomes ${f(fc)} of free cash flow before M&A`;
+ $('lead').textContent='Profit and cash differ for three reasons: charges with no cash, money tied up in working capital, and investment. Raise sales volume below and watch growth absorb cash.';
+ $('post').innerHTML=now('cash')+`<section class="cols"><div><h3>The cash check ties it all together</h3>${kv([['Opening cash','40.0'],['Net change in cash',f(n)],['Closing cash',f(40+n)]])}<p class="note">All three formats reach the same change in cash. Operating cash flow is higher in the 2027 format, because interest moves out of it.</p></div>
+ <div><h3>A larger group's cash flow summary</h3>${kv([['Cash flow from operating activities','480'],['Cash flow from investing activities','(200)'],['Free cash flow','280'],['Cash flow from financing activities','(250)'],['Net change in cash','30']])}<p class="note">Invented figures, EURm. Real groups define free cash flow in different ways, so read the definition first.</p></div></section>`}
+function balance2(m,r){
+ const v=k=>r.find(x=>x.k==k),ta=S.style=='contribution'?v('ic'):v('ta'),e=v('eqs').v,net=calc(cash(m)).find(x=>x.k=='net').v,c=40+net,ca=m.inv+m.ar+22+Math.max(0,c),cl=m.ap+62+15+34+Math.max(0,-c);
+ $('title').textContent=S.style=='contribution'?`Owners and lenders fund ${f(ta.v)} of invested capital`:`Owners fund ${(e/ta.v*100).toFixed(0)}% of total assets of ${f(ta.v)}`;
+ $('lead').textContent={ifrs18:'The classic European order: long lived assets first, then current assets, then equity before liabilities. IFRS does not fix the order. Many European groups use this one.',us:'US groups list by liquidity: cash first, fixed assets later, and liabilities before equity. The totals are the same.',contribution:'Analysts regroup the same balance sheet into what the business uses and who funds it. This is the bridge to ROIC.'}[S.style];
+ $('pre').innerHTML=kpi([[pc(e,S.style=='contribution'?m.ta:ta.v),'Equity ratio: equity over total assets'],[(ca/cl).toFixed(1)+'x','Current ratio: current assets over current liabilities'],[((ca-m.inv)/cl).toFixed(1)+'x','Quick ratio: the same without inventories'],[f(267-c),'Net debt: loans and leases less cash']]);
+ $('post').innerHTML=now('balance')+`<section class="cols"><div><h3>Profit flows into equity</h3>${kv([['Opening equity','459.0'],['Net profit, from the income statement',f(m.ni)],['Dividends, from the cash flow statement','(15.0)'],['Closing equity',f(444+m.ni)]])}</div><div><h3>Investment flows into fixed assets</h3>${kv([['Opening property, plant and equipment','278.0'],['Capex, from the cash flow statement','50.0'],['Depreciation, from the income statement','(36.0)'],['Book value of property sold','(2.0)'],['Closing property, plant and equipment','290.0']])}<p class="note">Total depreciation is 45.0. The other 9.0 belongs to leased assets.</p></div><div><h3>Cash ties to the bank balance</h3>${kv([['Opening cash','40.0'],['Net change, from the cash flow statement',f(net)],['Closing cash',f(c)]])}<p class="note">The first column shows 31 December and the second shows the start of the year.</p></div></section>`}
+function capital2(m){
+ const c=S.dio+S.dso-S.dpo,mx=Math.max(S.dio+S.dso,S.dpo);
+ $('title').textContent=c>=0?`Cash is locked up for ${c} days between paying suppliers and being paid`:`Customers pay ${-c} days before suppliers are due`;
+ $('lead').textContent=`Trade working capital is ${f(m.twc)}, or ${pc(m.twc,m.s)} of sales. It started the year at 180.0, so it has ${m.dw<0?'absorbed':'released'} ${f(Math.abs(m.dw))} of cash.`;
+ $('pre').innerHTML=`<div class="cyc"><span>You hold stock, then wait</span><div><i style="left:0;width:${S.dio/mx*100}%">Stock ${S.dio}</i><i class="b" style="left:${S.dio/mx*100}%;width:${S.dso/mx*100}%">Collect ${S.dso}</i></div><span>Supplier funds you</span><div><i class="b" style="left:0;width:${S.dpo/mx*100}%">Pay ${S.dpo}</i>${c>0?`<i class="r" style="left:${S.dpo/mx*100}%;width:${c/mx*100}%">You fund ${c}</i>`:''}</div></div>`;
+ $('post').innerHTML=`<section><h3>One day is worth real money</h3>${kpi([[f(m.s/365),'EURm released for each day faster collection'],[f(m.cogs/365),'EURm released for each day less stock'],[f(m.cogs/365),'EURm released for each day longer supplier terms']])}</section>
+ <section class="cols"><div><h3>What counts, and what does not</h3>${kv([['Trade receivables','In TWC'],['Inventories','In TWC'],['Trade payables','In TWC'],['Accrued wages, VAT, prepayments','NWC only'],['Customer advances','Usually NWC only'],['Cash and loans','Net debt'],['Machines','Fixed assets']])}</div>
+ <div><h3>Who pulls which lever</h3>${kv([['DSO','Sales and credit control'],['DIO','Operations and planning'],['DPO','Procurement'],['All three','Business unit head']])}<p class="note">For an industrial equipment business, long lead time semiconductors push DIO up. OEM payment terms push DSO up. Matching supplier terms to OEM terms is often the cleanest fix.</p></div></section>`}
+function returns2(m,r,net){
+ const ic=r.at(-1).v,no=m.ebit*.75,ro=no/ic,nd=267-(40+net);
+ $('title').textContent=`Every 100 euros invested earns ${(ro*100).toFixed(1)} euros a year after tax`;
+ $('lead').textContent='Returns join the income statement to the balance sheet. A business creates value when ROIC is above its cost of capital, so both margin and capital matter.';
+ $('pre').innerHTML=kpi([[pc(no,m.s),'NOPAT margin: EBIT after 25% tax, over sales'],[(m.s/ic).toFixed(2)+'x','Capital turns: sales over invested capital'],[pc(ro,1),'ROIC: margin times turns'],[m.ebitda>0?(nd/m.ebitda).toFixed(1)+'x':'n/a','Leverage: net debt over EBITDA']]);
+ $('post').innerHTML=`<section class="cols"><div><h3>Net debt is the funding side</h3>${kv([['Loans','230.0'],['Lease liabilities','37.0'],['Closing cash',f(-(40+net))],['Net debt',f(nd)]])}<p class="note">Lenders watch net debt over EBITDA. More free cash flow lowers debt, while EBITDA growth lowers the ratio.</p></div><div><h3>Capex or opex: ask one question</h3><p>Will it bring benefit for more than a year and do we control it? If yes, it is usually capex. It goes to the balance sheet and reaches profit slowly through depreciation. If not, it is opex and hits EBITDA now.</p><p>Groups often quote capex as a percentage of sales, so that you can compare them.</p></div></section><p class="note">This sample uses closing invested capital. Many companies use an average, and some leave out goodwill or tax. Read the definition in each annual report before you compare.</p>`}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let HIST={};try{HIST=JSON.parse(localStorage.getItem('fstHist')||'{}')}catch{}
+const POOL=[...BANK.map(q=>({id:q[4]||q[1],t:q[0],mk:()=>[q[1],q[2][0],q[2].slice(1),q[3]]})),...GEN.map(g=>({id:'g:'+g[1],t:g[0],mk:g[2]}))];
+const build=p=>{let q,c,w,y,wr,k=0;do{[q,c,w,y]=p.mk();wr=[...new Set(w)].filter(x=>x!=c&&!/-\d/.test(x)).slice(0,3)}while(wr.length<3&&k++<200);const o=shuf([c,...wr]);return{id:p.id,t:p.t,q,o,c:o.indexOf(c),y,a:null}};
+// Fewest views first, then questions missed last time, then random: the whole bank comes round before repeats.
+const draw=(t,n)=>{const h=p=>HIST[p.id]||{n:0,w:0};return shuf(POOL.filter(p=>t=='all'||p.t==t)).sort((a,b)=>h(a).n-h(b).n||h(b).w-h(a).w).slice(0,n).map(build)};
+const begin=items=>{S.quiz={items,i:0,m:S.qs.m};render();$('o0').focus()};
+const mark=it=>{const h=HIST[it.id]||{n:0,w:0};HIST[it.id]={n:h.n+1,w:it.a==it.c?0:1};try{localStorage.setItem('fstHist',JSON.stringify(HIST))}catch{}};
+const nT=t=>POOL.filter(p=>p.t==t).length;
+function practice(){
+ const z=S.quiz,pre=$('pre');
+ if(!z){
+  const seen=POOL.filter(p=>HIST[p.id]).length;
+  $('title').textContent='Take an accounting test';
+  $('lead').textContent=`${POOL.length} questions at university level. ${GEN.length} of them get new numbers every time. New questions come first, then the ones you missed. You have seen ${seen} so far.`;
+  const sel=(k,l,o)=>`<label for="q-${k}">${l}<select id="q-${k}">${o.map(([v,n])=>`<option value="${v}"${S.qs[k]==v?' selected':''}>${n}</option>`).join('')}</select></label>`;
+  pre.innerHTML=`<div class="set">${sel('t','Topic',[['all','All topics'],...Object.entries(TOPICS).map(([k,n])=>[k,`${n} (${nT(k)})`])])}${sel('n','Length',[['10','10 questions'],['20','20 questions'],['40','40 questions, full exam']])}${sel('m','Answers',[['each','After each question'],['end','At the end, like an exam']])}</div><button class="btn go" id="begin">Start test</button>`;
+  for(const k of['t','n','m'])$('q-'+k).onchange=e=>S.qs[k]=e.target.value;
+  $('begin').onclick=()=>begin(draw(S.qs.t,+S.qs.n));return}
+ const N=z.items.length,ok=z.items.filter(x=>x.a==x.c).length;
+ if(z.i>=N){
+  const by={};z.items.forEach(x=>{const t=by[x.t]??=[0,0];t[1]++;if(x.a==x.c)t[0]++});const miss=z.items.filter(x=>x.a!=x.c);
+  $('title').textContent=`You scored ${ok} of ${N}, or ${Math.round(ok/N*100)}%`;$('lead').textContent=miss.length?'Read the reasons below, then retry only the ones you missed.':'A perfect score. Try a longer test or another topic.';
+  pre.innerHTML=Object.entries(by).map(([t,[a,n]])=>`<div class="tb">${TOPICS[t]}<span><i style="width:${a/n*100}%"></i></span><b class="num">${a} of ${n}</b></div>`).join('')+`<div class="bar" style="margin-top:18px">${miss.length?'<button class="btn go" id="retry">Retry missed questions</button>':''}<button class="btn" id="again">New test</button></div>`+(miss.length?`<section><h3>What to review</h3>${miss.map(x=>`<div class="miss"><p><b>${x.q}</b></p><p>Your answer: ${x.o[x.a]}</p><p>Correct answer: ${x.o[x.c]}</p><p class="note">${x.y}</p></div>`).join('')}</section>`:'');
+  $('again').onclick=()=>{S.quiz=null;render();$('begin').focus()};
+  if(miss.length)$('retry').onclick=()=>begin(shuf(miss.map(x=>build(POOL.find(p=>p.id==x.id)))));return}
+ const x=z.items[z.i],each=z.m=='each',done=each&&x.a!=null;
+ $('title').className='q';$('title').textContent=x.q;$('lead').textContent=`Question ${z.i+1} of ${N}. ${TOPICS[x.t]}.${each?` Score ${ok}.`:''}`;
+ pre.innerHTML=`<div class="opts">${x.o.map((o,i)=>`<button class="btn ${done?(i==x.c?'ok':i==x.a?'no':''):i===x.a?'on':''}" id="o${i}" data-o="${i}"${done?' disabled':''} aria-pressed="${i===x.a}">${o}</button>`).join('')}</div><div aria-live="polite">${done?`<p class="lead"><b>${x.a==x.c?'Correct.':'Not quite.'}</b> ${x.y}</p>`:''}</div><div class="bar">${x.a!=null?`<button class="btn go" id="next">${z.i+1<N?'Next question':'See result'}</button>`:''}<button class="btn" id="quit">End test</button></div>`;
+ document.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>{x.a=+e.dataset.o;if(each)mark(x);render();if(each)$('next').focus()});
+ $('quit').onclick=()=>{S.quiz=null;render()};
+ if($('next'))$('next').onclick=()=>{if(!each)mark(x);z.i++;render();($('o0')||$('again')).focus()}}
+let slFor='';
+const show=()=>USE[S.v].forEach(k=>{$(k).value=S[k];$('out-'+k).textContent=(SL[k][3]=='%'&&S[k]>0?'+':'')+S[k]+SL[k][3]});
+function render(){
+ const m=model(),v=S.v,pr=v=='practice',foc=document.activeElement?.id;
+ $('nav').innerHTML=Object.entries(VIEWS).map(([k,n])=>`<a href="#${k}" id="n-${k}"${k==v?' aria-current="page"':''}>${n}</a>`).join('');
+ const set=SUB[v];
+ $('pick').hidden=!set;$('pick').innerHTML=set?`<legend>Choose a format. It applies to all three statements.</legend>`+Object.entries(set).map(([k,d])=>`<button id="p-${k}" data-p="${k}" aria-pressed="${k==S.style}"><b>${STY[k]}</b><span>${d}</span></button>`).join(''):'';
+ if(slFor!=v){slFor=v;$('sl').innerHTML=USE[v].map(k=>`<label for="${k}">${SL[k][0]}<output id="out-${k}"></output><input type="range" id="${k}" min="${SL[k][1]}" max="${SL[k][2]}"></label>`).join('')}
+ show();$('title').className='';$('pre').innerHTML='';$('post').innerHTML='';
+ for(const i of['tools','st','foot','post','sl'])$(i).hidden=pr;
+ if(pr)practice();
+ else if(v=='income'){statement(calc(income(m)),m.s,'% sales');income2(m)}
+ else if(v=='cash'){const r=calc(cash(m));statement(r,m.s,'% sales');cash2(m,r)}
+ else if(v=='balance'){const net=calc(cash(m)).find(x=>x.k=='net').v,r=calc(balance(m,net));m.ta=615+m.inv+m.ar+22+Math.max(0,40+net);statement(r,1,'Opening');balance2(m,r)}
+ else if(v=='capital'){statement(calc(capital(m)),m.s,'% sales');capital2(m)}
+ else{const r=calc(returns(m));statement(r,m.s,'% sales');returns2(m,r,calc(cash(m)).find(x=>x.k=='net').v)}
+ if(foc&&$(foc)&&document.activeElement!==$(foc))$(foc).focus({preventScroll:true});
+ try{localStorage.setItem('fst',JSON.stringify({style:S.style}))}catch{}}
+$('st').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k){S.open=S.open.includes(k)?S.open.filter(x=>x!=k):[...S.open,k];render()}};
+$('pick').onclick=e=>{const k=e.target.closest('[data-p]')?.dataset.p;if(k){S.style=k;render()}};
+$('sl').oninput=e=>{S[e.target.id]=+e.target.value;render()};
+$('reset').onclick=()=>{for(const k in SL)S[k]=start[k];render()};
+const route=()=>{const h=location.hash.slice(1);S.v=VIEWS[h]?h:'income';render()};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const hot=window.claude?.hot;
+const boot=d=>{try{const o=JSON.parse(localStorage.getItem('fst')||'{}');if(STY[o.style])S.style=o.style;}catch{}
+ for(const k in S)if(d&&k in d&&k!='v')S[k]=d[k];if(!STY[S.style])S.style='ifrs18';route()};
+hot?.snapshot?.(()=>({...S}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

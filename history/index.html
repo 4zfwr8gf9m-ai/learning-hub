@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-page="history"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8UVywh84/l+jGvzTO/5d/+Ai9sJJqi6BiSOy7iBrNsI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta charset="utf-8">
+<title>World history timeline</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081a26);--ink:light-dark(#051c2c,#eef4f8);--soft:light-dark(#4c5b67,#a9bac7);--line:light-dark(#d3dae0,#29414f);--blue:light-dark(#2251ff,#7ea0ff);--fill:light-dark(#f0f4f8,#10293a);--navy:#051c2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #00a9f4;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.row::-webkit-scrollbar{display:none}
+.row button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;border-radius:4px;font-size:14px;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><script src="../app.js?v=59c8b25772"></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<style>
+header{padding-block:20px 14px}h1{font-size:clamp(28px,5vw,44px)}header p{margin:8px 0 0;color:var(--soft);max-width:62ch;font-size:15px}
+#set button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cats button{display:flex;align-items:center;gap:8px}#cats i{width:10px;height:10px;border-radius:50%;background:var(--k)}
+#cats button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+.find{position:relative;margin-top:10px}.find input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--fill);font-size:16px}
+#hits{position:absolute;z-index:9;left:0;right:0;top:48px;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px #0004}#hits:empty{display:none}
+#hits button{display:block;width:100%;min-height:44px;text-align:start;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none}
+</style>
+<header><div class="wrap"><h1>5,000 years of history in <span id="num">80</span> turning points</h1>
+<p>Pinch or scroll to zoom, drag to move. More events open up as you zoom in.</p>
+<div class="row" id="set" aria-label="How many events" style="margin-top:10px"></div>
+<div class="find"><input id="q" type="search" placeholder="Search events, people, years" aria-label="Search events" autocomplete="off"><div id="hits"></div></div>
+<div class="row" id="cats" style="margin-top:10px" aria-label="Filter by theme"></div></div></header>
+<style>
+#band{background:var(--navy);color:#fff}
+#eras{padding:10px 16px}#eras button{border-color:#33505f;color:#fff}#eras button.on{background:#fff;color:var(--navy);border-color:#fff}
+#stage{position:relative;height:296px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#axis{position:absolute;left:0;right:0;bottom:36px;height:2px;background:#4d6b7c}
+.tick{position:absolute;bottom:8px;transform:translateX(-50%);font-size:13px;color:#b9cad6;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tick::before{content:"";position:absolute;left:50%;bottom:22px;height:6px;width:1px;background:#4d6b7c}
+.ev{position:absolute;left:0;top:0;width:116px;padding:0;border:0;background:#fff;color:#051c2c;text-align:start;border-radius:3px;overflow:hidden;border-top:4px solid var(--k);display:none}
+.ev svg{display:block;width:100%;height:58px;pointer-events:none}.ev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.2;font-weight:600;margin:4px 6px 0;height:32px}
+.ev b{display:block;font-size:13px;line-height:1.2;font-weight:500;color:#4c5b67;margin:2px 6px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:680px){#stage{height:414px}}
+.ev{z-index:1}.dot{z-index:2}.ev.sel{box-shadow:0 0 0 3px #00a9f4}
+.stem{position:absolute;width:1px;background:#4d6b7c;bottom:37px;display:none}.stem.sel{background:#00a9f4;width:2px}
+.dot{position:absolute;bottom:31px;left:-6px;width:12px;height:12px;border-radius:50%;background:var(--k);border:2px solid var(--navy);display:none}.dot.sel{border-color:#fff;z-index:3}
+#zoom{display:flex;gap:8px;align-items:center;padding:8px 16px 12px;font-size:14px;color:#b9cad6}#zoom span{flex:1}
+#zoom button{min-width:44px;height:44px;border:1px solid #33505f;background:none;color:#fff;border-radius:4px;font-size:20px;line-height:1}#zoom #fit{font-size:14px;padding:0 12px}
+</style>
+<section id="band" aria-label="Timeline"><div class="row" id="eras"></div>
+<div id="stage" tabindex="0" aria-label="Timeline. Use left and right arrows to step through events, plus and minus to zoom."><div id="axis"></div><div id="ticks"></div></div>
+<div id="zoom"><span id="range" aria-live="polite"></span><button id="fit">Fit all</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div></section>
+<style>
+#detail{display:grid;gap:16px;padding-block:20px 28px;scroll-margin-top:8px}
+#pic svg{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}
+#txt h2{font-size:clamp(25px,4vw,36px);margin:4px 0 12px}.meta{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;margin:0}.meta i{width:10px;height:10px;border-radius:50%;background:var(--k);flex:none}
+#txt p{max-width:62ch;margin:0 0 10px}#txt a{color:var(--blue);font-weight:500;display:inline-block;padding-block:8px}
+#txt .src{font-size:14px;color:var(--soft);margin:0}
+.nav{display:flex;gap:8px;margin-top:8px}.nav button{flex:1;max-width:180px;height:44px;border:1px solid var(--line);background:none;border-radius:4px;font-weight:500}
+@media(min-width:680px){#detail{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}}
+</style>
+<main class="wrap" id="detail"><div id="pic"></div><div id="txt"></div></main>
+<style>
+#quiz{background:var(--fill);padding-block:28px 40px}#quiz h2{font-size:clamp(25px,4vw,36px)}#quiz .lead{color:var(--soft);margin:6px 0 14px;font-size:15px}
+#card{display:grid;gap:16px;margin-top:16px}#card svg{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}#card h3{font-size:22px;margin-bottom:12px}
+#opts{display:grid;gap:8px}#opts button,#next{min-height:48px;padding:8px 14px;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-weight:500}
+#opts .yes{background:#0b7a4b;color:#fff;border-color:#0b7a4b}#opts .no{background:#b3261e;color:#fff;border-color:#b3261e}
+#next{background:#2251ff;color:#fff;border-color:#2251ff;margin-top:10px;padding-inline:22px}#why{margin:12px 0 0;font-size:15px}
+#qm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#score{font-weight:600;margin:14px 0 0;font-variant-numeric:tabular-nums}
+@media(min-width:680px){#card{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}}
+#card.nopic{display:block;max-width:620px}#card.nopic #qpic{display:none}
+/* Shared by the quiz and the exam: typed dates, ordering, select all, matching, written answers */
+.wid{display:grid;gap:10px}.wid:empty{display:none}.wid button{min-height:48px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-weight:500;text-align:start}
+.wid .seg{display:flex}.wid .seg button{flex:1;text-align:center;border-radius:0;margin-inline-start:-1px}.wid .seg button:first-child{border-radius:4px 0 0 4px;margin:0}.wid .seg button:last-child{border-radius:0 4px 4px 0}.wid .seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wid .yrs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 112px;gap:8px;align-items:end}.wid .yrs.solo{grid-template-columns:minmax(0,1fr) 112px}.wid label{font-size:14px;color:var(--soft)}.wid label input{display:block;margin-top:4px}
+.wid input,.wid select,.wid textarea{width:100%;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-size:18px;font-variant-numeric:tabular-nums}.wid textarea{height:auto;padding:12px;font-size:16px;line-height:1.5;resize:vertical}
+.wid .chk{background:#2251ff;color:#fff;border-color:#2251ff;text-align:center}.wid .chk:disabled{opacity:.45;cursor:default}.wid .hint{margin:0;font-size:14px;color:var(--soft)}
+.wid .it{display:flex;gap:12px;align-items:center}.wid .it b{flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:14px}.wid .it span{flex:1}.wid .it small{font-size:14px;font-weight:400}.wid .it.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.wid .it.on b{background:var(--ink);color:var(--bg)}
+.wid .yes,.wid .yes:disabled{background:#0b7a4b;color:#fff;border-color:#0b7a4b;opacity:1}.wid .no,.wid .no:disabled{background:#b3261e;color:#fff;border-color:#b3261e;opacity:1}.wid .miss{border:2px dashed #0b7a4b}
+.wid ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}.wid ol li{display:flex;gap:10px}.wid ol b{flex:none;width:20px}.wid .pair{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center;font-weight:500;color:inherit;font-size:16px}
+.wid .pt{display:flex;gap:12px;align-items:flex-start;color:inherit;font-size:16px;padding-block:8px}.wid .pt input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#2251ff}
+footer{padding-block:16px 28px;font-size:14px;color:var(--soft)}
+</style>
+<section id="quiz"><div class="wrap"><h2>Test your recall</h2><p class="lead">Questions cover the events you have showing above. For dates, type the exact year or a range of up to 10 years.</p>
+<div class="row" id="qm"><button data-m="mix" aria-pressed="true">Mixed</button><button data-m="date" aria-pressed="false">Type the date</button><button data-m="order" aria-pressed="false">Put in order</button><button data-m="clue" aria-pressed="false">Guess from a clue</button><button data-m="event" aria-pressed="false">Name the event</button><button data-m="year" aria-pressed="false">Pick the year</button></div>
+<p id="score"></p><div id="card"><div id="qpic"></div><div><h3 id="ask"></h3><div id="opts"></div><div id="qbox" class="wid"></div><p id="why" aria-live="polite" hidden></p><button id="next" hidden>Next question</button></div></div></div></section>
+<style>
+#exam{padding-block:28px 40px}#exam h2{font-size:clamp(25px,4vw,36px)}#exam .lead{color:var(--soft);margin:6px 0 14px;font-size:15px;max-width:62ch}
+#xn button{min-width:44px}#xn button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#xn .yes{border-color:#0b7a4b;box-shadow:inset 0 -4px #0b7a4b}#xn .no{border-color:#b3261e;box-shadow:inset 0 -4px #b3261e}
+#xs{font-weight:600;margin:14px 0 0}#xc{max-width:820px;margin-top:16px}#xc h3{font-size:22px;line-height:1.25;margin:4px 0 14px}#xc .skill{color:var(--soft);font-size:14px;margin:0}
+#xc blockquote{margin:0 0 14px;padding:14px 16px;background:var(--fill);font-family:'Source Serif 4',Georgia,serif;font-size:18px}#xc cite{display:block;font:14px Inter,system-ui,sans-serif;color:var(--soft);margin-top:6px}
+#xn .part{border-color:var(--blue);box-shadow:inset 0 -4px var(--blue)}#xo{display:grid;gap:8px}#xo button{min-height:48px;padding:10px 14px;text-align:start;border:1px solid var(--line);background:var(--bg);border-radius:4px;font-weight:500}
+#xo .yes{background:#0b7a4b;color:#fff;border-color:#0b7a4b}#xo .no{background:#b3261e;color:#fff;border-color:#b3261e}
+#xw p{margin:12px 0 0}#xw a{color:var(--blue);font-weight:500}#xw .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#xw button{min-height:44px;padding:0 18px;border:1px solid var(--line);background:none;border-radius:4px;font-weight:500}#xw .go{background:#2251ff;color:#fff;border-color:#2251ff}
+</style>
+<section id="exam"><div class="wrap"><h2>Practise for the exam</h2><p class="lead">University history papers reward argument over dates. These <span id="xt"></span> questions ask you to date sources, build sequences, match ideas, weigh evidence and write short answers. Each one shows how to use the point in an essay.</p>
+<div class="row" id="xn" aria-label="Exam questions"></div><p id="xs" aria-live="polite"></p><div id="xc"></div></div></section>
+<footer class="wrap">Pictures are original illustrations, not photographs. Recent centuries are given more width than ancient ones so events stay readable. Dates marked c. and casualty figures are estimates.</footer>
+<script src="art.js"></script><script src="events.js"></script><script src="exam.js"></script>
+<script>{
+const $=i=>document.getElementById(i),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('defs').innerHTML=DEFS;
+const CAT={war:['Wars','#ff5a4f'],power:['Politics and elections','#4d8dff'],science:['Inventions and science','#00c2e0'],rights:['Movements and rights','#b98aff'],explore:['Exploration','#35c98a'],culture:['Culture and religion','#ffb52e'],crisis:['Disasters and crises','#a9b7c1']};
+const ERAS=[['All',-3500,2030],['Ancient',-3500,500],['Medieval',500,1450],['1450 to 1750',1450,1750],['1750 to 1900',1750,1900],['1900 to 1950',1900,1950],['1950 to 2000',1950,2000],['Since 2000',2000,2030]];
+// The scale is stretched: each pair is a year and its share of the full width.
+const WARP=[[-3500,0],[-500,.1],[500,.21],[1400,.32],[1700,.45],[1800,.54],[1900,.67],[1950,.81],[2000,.93],[2030,1]];
+const lerp=(v,a,b)=>{let i=1;while(i<WARP.length-1&&v>WARP[i][a])i++;const s=WARP[i-1],e=WARP[i];return s[b]+(v-s[a])/(e[a]-s[a])*(e[b]-s[b])};
+const U=y=>lerp(y,0,1),Y=u=>lerp(u,1,0),yr=y=>y<0?-y+' BC':y<1000?'AD '+y:''+y;
+const E=EVENTS.map((e,i)=>({i,y:e[0],d:e[1],t:e[2],c:e[3],r:e[4],a:e[5],b:e[6],s:e[7],src:e[8]||[],u:U(e[0]),n:e[0]<0?e[0]:Math.floor(e[0])}));
+let off=new Set;try{off=new Set(JSON.parse(localStorage.tlOff||'[]').filter(k=>CAT[k]))}catch(e){} if(off.size>6)off.clear();
+// Core set: every event of importance 3, plus these. The rest show only under All events.
+const PLUS=new Set(['First recorded Olympic Games','Alexander defeats Persia','Vesuvius buries Pompeii','Leonardo begins the Mona Lisa','First voyage around the world','Shakespeare writes Hamlet','Napoleon crowned emperor','Canadian Confederation',"Einstein's miracle year",'United Nations founded']);
+E.forEach(e=>e.core=e.r===3||PLUS.has(e.t));
+let all=false;try{all=localStorage.tlAll==='1'}catch(e){}
+const base=()=>all?E:E.filter(e=>e.core),hid=e=>off.has(e.c)||!all&&!e.core;
+const live=()=>E.filter(e=>!hid(e));
+const stage=$('stage'),ticks=$('ticks');let W=1,H=1,k=1,a=0,sel=E.find(e=>e.t==='Moon landing');
+const mk=(tag,cls,e)=>{const n=document.createElement(tag);n.className=cls;n.style.setProperty('--k',CAT[e.c][1]);stage.append(n);return n};
+E.forEach(e=>{e.stem=mk('div','stem',e);e.dot=mk('div','dot',e);e.el=mk('button','ev',e);e.el.dataset.i=e.i;e.el.innerHTML=art(e.s,'')+`<span>${e.t}</span><b>${/^c\./.test(e.d)?'c. ':''}${yr(e.n)}</b>`;e.el.setAttribute('aria-label',e.t+', '+e.d)});
+const order=()=>[...live()].sort((p,q)=>(q===sel)-(p===sel)||q.r-p.r||p.i-q.i);
+let ranked=order(),queued=0;
+const clamp=()=>{k=Math.max(W,Math.min(k,W*90));a=Math.max(0,Math.min(a,1-W/k))};
+function draw(){queued=0;clamp();
+ const cw=116,ch=112,gap=6,rows=Math.max(1,Math.floor((H-54)/(ch+gap))),free=Array.from({length:rows},()=>[]);
+ E.forEach(e=>{e.x=null;e.px=(e.u-a)*k});
+ for(const e of ranked){if(e.px<0||e.px>W)continue;const x=Math.max(4,Math.min(W-cw-4,e.px-cw/2));
+  for(let j=0;j<rows;j++)if(free[j].every(o=>Math.abs(o-x)>=cw+gap)){free[j].push(x);e.x=x;e.j=j;break}}
+ E.forEach(e=>{const on=!hid(e)&&e.px>-8&&e.px<W+8,s=e===sel;
+  e.dot.style.display=on?'block':'none';if(on)e.dot.style.transform=`translateX(${e.px}px)`;
+  const v=on&&e.x!=null;e.el.style.display=e.stem.style.display=v?'block':'none';
+  if(v){const top=H-54-(e.j+1)*(ch+gap)+gap;e.el.style.transform=`translate(${e.x}px,${top}px)`;e.stem.style.transform=`translateX(${e.px}px)`;e.stem.style.height=H-37-top-ch+'px'}
+  for(const n of[e.el,e.dot,e.stem])n.classList.toggle('sel',s)});
+ const lo=Y(a),hi=Y(a+W/k),put=[];
+ for(const st of[1000,500,100,50,20,10,5,2,1]){if((hi-lo)/st>1500)break;for(let y=Math.ceil(lo/st)*st;y<=hi;y+=st){if(!y)continue;const x=(U(y)-a)*k;if(x>24&&x<W-24&&put.every(q=>Math.abs(q[0]-x)>66))put.push([x,y])}}
+ ticks.innerHTML=put.map(([x,y])=>`<div class="tick" style="left:${x}px">${yr(y)}</div>`).join('');
+ const L=Math.round(lo),R=Math.min(2026,Math.round(hi));$('range').textContent=`${yr(L||1)} to ${yr(R||1)}`;
+ [...$('eras').children].forEach((b,i)=>b.classList.toggle('on',Math.abs(U(ERAS[i][1])-a)<.004&&Math.abs(U(ERAS[i][2])-a-W/k)<.004));
+}
+const ask=()=>{if(!queued)queued=requestAnimationFrame(draw)};
+let anim=0;
+function go(na,nk){cancelAnimationFrame(anim);nk=Math.max(W,Math.min(nk,W*90));na=Math.max(0,Math.min(na,1-W/nk));if(reduce){a=na;k=nk;return ask()}
+ const w0=W/k,w1=W/nk,c0=a+w0/2,c1=na+w1/2,t0=performance.now();
+ (function f(t){const q=Math.min(1,Math.max(0,(t-t0)/380)),s=1-(1-q)**3,w=w0*(w1/w0)**s,m=Math.abs(w1-w0)>1e-9?(w-w0)/(w1-w0):s;k=W/w;a=c0+(c1-c0)*m-w/2;draw();if(q<1)anim=requestAnimationFrame(f)})(t0)}
+const zoomAt=(x,f)=>{cancelAnimationFrame(anim);const u=a+x/k;k=Math.max(W,Math.min(k*f,W*90));a=u-x/k;ask()};
+const step=f=>{const x=sel&&sel.px>0&&sel.px<W?sel.px:W/2,u=a+x/k,nk=Math.max(W,Math.min(k*f,W*90));go(u-x/nk,nk)};
+$('in').onclick=()=>step(2);$('out').onclick=()=>step(.5);$('fit').onclick=()=>go(0,W);
+$('eras').innerHTML=ERAS.map((e,i)=>`<button data-i="${i}">${e[0]}</button>`).join('');
+$('eras').onclick=v=>{const b=v.target.closest('button');if(!b)return;const e=ERAS[b.dataset.i],l=U(e[1]);go(l,W/(U(e[2])-l))};
+// Drag, pinch, wheel
+const pts=new Map;let moved=0,down=null;
+stage.addEventListener('pointerdown',v=>{if(v.button)return;cancelAnimationFrame(anim);if(!pts.size){moved=0;down=v.target}pts.set(v.pointerId,v.offsetX=v.clientX-stage.getBoundingClientRect().left)});
+addEventListener('pointermove',v=>{if(!pts.has(v.pointerId))return;const x=v.clientX-stage.getBoundingClientRect().left,old=pts.get(v.pointerId);
+ if(pts.size===1){moved+=Math.abs(x-old);if(moved>5){stage.classList.add('drag');a-=(x-old)/k;ask()}pts.set(v.pointerId,x)}
+ else{const o=[...pts.entries()].find(q=>q[0]!==v.pointerId)[1],d0=Math.max(24,Math.abs(old-o)),d1=Math.max(24,Math.abs(x-o)),u=a+(old+o)/2/k;moved=99;k=Math.max(W,Math.min(k*d1/d0,W*90));a=u-(x+o)/2/k;pts.set(v.pointerId,x);ask()}});
+const up=v=>{if(pts.delete(v.pointerId)&&!pts.size)stage.classList.remove('drag')};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+stage.addEventListener('click',v=>{if(v.detail&&moved>5)return;const c=v.target.closest('.ev');if(c)return pick(E[c.dataset.i]);
+ const x=v.clientX-stage.getBoundingClientRect().left,y=v.clientY-stage.getBoundingClientRect().top;if(y<H-64)return;
+ const n=live().reduce((p,e)=>Math.abs(e.px-x)<Math.abs(p?p.px-x:22)?e:p,null);if(n)pick(n)});
+stage.addEventListener('wheel',v=>{const x=v.clientX-stage.getBoundingClientRect().left;if(Math.abs(v.deltaX)>Math.abs(v.deltaY)){v.preventDefault();a+=v.deltaX/k;return ask()}
+ if(v.deltaY>0&&k<=W*1.001)return;v.preventDefault();zoomAt(x,Math.exp(-Math.max(-60,Math.min(60,v.deltaY*(v.deltaMode?20:1)))*(v.ctrlKey?.012:.005)))},{passive:false});
+stage.addEventListener('keydown',v=>{const f={ArrowRight:()=>move(1),ArrowLeft:()=>move(-1),'+':()=>step(2),'=':()=>step(2),'-':()=>step(.5)}[v.key];if(f){v.preventDefault();f()}});
+function show(){const e=sel;$('pic').innerHTML=art(e.s,'Illustration of '+e.t.replace(/"/g,''));
+ $('txt').innerHTML=`<p class="meta" style="--k:${CAT[e.c][1]}"><i></i>${e.d} · ${CAT[e.c][0]}</p><h2>${e.t}</h2><p>${e.a}</p><p>${e.b}</p>${e.src.length?`<p class="src">Checked against ${e.src.map(([n,u])=>`<a target="_blank" rel="noopener" href="${u}">${n}</a>`).join(' and ')}</p>`:''}<a target="_blank" rel="noopener" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(e.t+' '+(e.n<0?'':e.n))}">Find real photos and more on Wikipedia</a><div class="nav"><button id="pv">Previous</button><button id="nx">Next</button></div>`;
+ $('pv').onclick=()=>move(-1);$('nx').onclick=()=>move(1)}
+function pick(e){sel=e;ranked=order();show();const p=(e.u-a)*k;if(p<20||p>W-20)go(e.u-W/k/2,k);else ask()}
+function move(d){const l=live();if(!l.length)return;let n=d>0?l.find(e=>e.i>sel.i):l.filter(e=>e.i<sel.i).pop();pick(n||(d>0?l[0]:l[l.length-1]))}
+// Filters and search
+const cats=()=>{$('num').textContent=base().length;
+$('set').innerHTML=[[0,'Core',E.filter(e=>e.core).length],[1,'All events',E.length]].map(([v,n,c])=>`<button data-v="${v}" aria-pressed="${all===!!v}">${n} ${c}</button>`).join('');
+$('cats').innerHTML=Object.entries(CAT).map(([c,[n,col]])=>`<button data-c="${c}" style="--k:${col}"><i></i>${n} ${base().filter(e=>e.c===c).length}</button>`).join('')};cats();
+const paint=()=>[...$('cats').children].forEach(b=>b.setAttribute('aria-pressed',!off.has(b.dataset.c)));
+$('cats').onclick=v=>{const b=v.target.closest('button');if(!b)return;const c=b.dataset.c;if(off.size===0){off=new Set(Object.keys(CAT).filter(x=>x!==c))}else if(off.has(c))off.delete(c);else{off.add(c);if(off.size===7)off.clear()}
+ try{localStorage.tlOff=JSON.stringify([...off])}catch(e){}refresh()};
+function refresh(){paint();const l=live();if(hid(sel)){sel=l.reduce((p,e)=>Math.abs(e.i-sel.i)<Math.abs(p.i-sel.i)?e:p);show()}ranked=order();ask();quiz()}
+$('set').onclick=v=>{const b=v.target.closest('button');if(!b)return;all=b.dataset.v==='1';try{localStorage.tlAll=all?'1':'0'}catch(e){}cats();refresh()};
+$('q').oninput=()=>{const q=$('q').value.trim().toLowerCase();$('hits').innerHTML=q.length<2?'':(base().map(e=>[(e.t+' '+e.d).toLowerCase().includes(q)?0:(e.a+e.b).toLowerCase().includes(q)?1:9,e]).filter(x=>x[0]<9).sort((p,z)=>p[0]-z[0]).slice(0,6).map(([,e])=>`<button data-i="${e.i}">${e.t}, ${e.d}</button>`).join('')||'<button disabled>No matching event</button>')};
+$('hits').onclick=v=>{const b=v.target.closest('[data-i]');if(!b)return;const e=E[b.dataset.i];off.delete(e.c);paint();$('hits').innerHTML='';$('q').value='';sel=e;ranked=order();show();const z=Math.max(k,W*8);go(e.u-W/z/2,z)};
+document.addEventListener('click',v=>{if(!v.target.closest('.find'))$('hits').innerHTML=''});
+// Answer widgets, shared by the quiz and the exam. Each draws into el and calls done once with the answer.
+let span=true;try{span=localStorage.tlSpan!=='0'}catch(e){} // true: answer dates with a range, false: with an exact year
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),gapY=(p,q)=>Math.abs(p-q)-(p<0!==q<0?1:0),yrs=n=>n+(n===1?' year':' years');
+// Judge a typed date. lo and hi are the same for an exact year. tol is the leeway for dates that are only estimates.
+function judge(lo,hi,y,tol=0){const out=y<lo?gapY(lo,y):y>hi?gapY(y,hi):0,exact=lo===hi,said=exact?yr(lo):yr(lo)+' to '+yr(hi),ok=out<=tol;
+ return{ok,exact:exact&&out===0,lo,hi,msg:ok?exact&&!out?'Exact.':out?`Correct. ${said} is within the leeway for this estimate.`:`Correct. Your range, ${said}, contains it.`:`Not quite. ${said} is ${yrs(out)} too ${y<lo?'late':'early'}.`}}
+function dateBox(el,{y,tol=0},done,old){let bc=old?old.hi<0:false;
+ if(old){el.innerHTML=`<button type="button" class="${old.ok?'yes':'no'}" disabled>Your answer: ${old.lo===old.hi?yr(old.lo):yr(old.lo)+' to '+yr(old.hi)}</button>`;return}
+ const paint=(f='',t='')=>{el.innerHTML=`<div class="seg" role="group" aria-label="How to answer"><button type="button" data-s="1" aria-pressed="${span}">10-year range</button><button type="button" data-s="0" aria-pressed="${!span}">Exact year</button></div>
+ <form class="wid" novalidate><div class="yrs ${span?'':'solo'}"><label>${span?'From':'Year'}<input name="f" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${span?'e.g. 1640':'e.g. 1645'}"></label>${span?'<label>To<input name="t" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 1650"></label>':''}<div class="seg" role="group" aria-label="Era"><button type="button" data-b="0" aria-pressed="${!bc}">AD</button><button type="button" data-b="1" aria-pressed="${bc}">BC</button></div></div>
+ <button class="chk">Check</button><p class="hint" role="status">${tol?`Historians only estimate this date, so anything within ${yrs(tol)} counts.`:span?'You are right if the year falls inside your range. It can be up to 10 years wide.':'You need the exact year. Switch to a range if you are unsure.'}</p></form>`;
+  const F=el.querySelector('form'),v=n=>F.elements[n]?F.elements[n].value.trim():'';F.elements.f.value=f;if(span)F.elements.t.value=t;
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{span=b.dataset.s==='1';try{localStorage.tlSpan=span?'1':'0'}catch(e){}paint(v('f'),v('t')||t)});
+  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bc=b.dataset.b==='1';el.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  F.onsubmit=e=>{e.preventDefault();const say=(m,n)=>{F.querySelector('.hint').textContent=m;F.elements[n].focus()},good=x=>/^\d{1,4}$/.test(x)&&+x>0;
+   if(!good(v('f')))return say(span?'Enter the first year of your range, using numbers only.':'Enter a year, using numbers only.','f');
+   if(span&&!good(v('t')))return say('Enter the last year of your range, or switch to Exact year.','t');
+   const n=[+v('f'),+(span?v('t'):v('f'))].map(x=>bc?-x:x).sort((p,q)=>p-q);
+   if(n[1]-n[0]>10)return say(`That range is ${n[1]-n[0]} years wide. Make it 10 or less.`,'t');
+   document.activeElement?.blur();const r=judge(n[0],n[1],y,tol);dateBox(el,{y,tol},done,r);done(r)}};
+ paint()}
+// items: [text, sortable date, date shown]. The answer is a list of item indexes, earliest first.
+function orderBox(el,items,done,old){let seq=old?[...old]:[];const best=items.map((_,i)=>i).sort((p,q)=>items[p][1]-items[q][1]);
+ const paint=()=>{const show=old?best:items.map((_,i)=>i);
+  el.innerHTML=show.map((i,n)=>{const at=seq.indexOf(i);return`<button type="button" class="it ${old?at===n?'yes':'no':at<0?'':'on'}" data-n="${i}" ${old?'disabled':`aria-label="${esc(items[i][0])}${at<0?'':', number '+(at+1)}"`}><b>${old?n+1:at<0?'':at+1}</b><span>${items[i][0]}${old?`<br><small>${items[i][2]}${at===n?'':`, you had it ${['first','second','third','fourth','fifth'][at]}`}</small>`:''}</span></button>`}).join('')+(old?'':`<button type="button" class="chk" ${seq.length<items.length?'disabled':''}>Check order</button><p class="hint">Tap the earliest first, then the next. Tap one again to take it out.</p>`);
+  if(old)return;el.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const i=+b.dataset.n;seq=seq.includes(i)?seq.filter(x=>x!==i):[...seq,i];paint();el.querySelector(`[data-n="${i}"]`).focus({preventScroll:true})});
+  el.querySelector('.chk').onclick=()=>{const ok=seq.every((x,n)=>x===best[n]);orderBox(el,items,done,seq);done({ok,a:seq})}};
+ paint()}
+function multiBox(el,q,done,old){const on=new Set(old||[]);
+ el.innerHTML=q.o.map((o,i)=>{const r=q.ok.includes(i),h=on.has(i);return`<button type="button" class="it ${old?h?r?'yes':'no':r?'miss':'':''}" data-n="${i}" ${old?'disabled':'aria-pressed="false"'}><b>${old?r?'✓':'×':''}</b><span>${o}${old&&r&&!h?'<br><small>You missed this one</small>':''}</span></button>`}).join('')+(old?'':'<button type="button" class="chk" disabled>Check</button>');
+ if(old)return;const c=el.querySelector('.chk');
+ el.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const i=+b.dataset.n,h=!on.has(i);h?on.add(i):on.delete(i);b.classList.toggle('on',h);b.setAttribute('aria-pressed',h);b.firstChild.textContent=h?'✓':'';c.disabled=!on.size});
+ c.onclick=()=>{const a=[...on].sort((p,z)=>p-z);done({ok:a.join()===q.ok.join(),a})}}
+function matchBox(el,q,done,old){const L='ABCDEFGH';
+ el.innerHTML=`<ol>${q.m.map((m,i)=>`<li><b>${L[i]}</b><span>${m}</span></li>`).join('')}</ol>`+q.l.map(([n,r],i)=>old?`<button type="button" class="it ${old[i]===r?'yes':'no'}" disabled><b>${L[r]}</b><span>${n}${old[i]===r?'':`<br><small>You chose ${L[old[i]]}</small>`}</span></button>`:`<label class="pair"><span>${n}</span><select aria-label="${esc(n)}"><option value="">Pick</option>${q.m.map((_,j)=>`<option value="${j}">${L[j]}</option>`).join('')}</select></label>`).join('')+(old?'':'<button type="button" class="chk" disabled>Check</button>');
+ if(old)return;const S=[...el.querySelectorAll('select')],c=el.querySelector('.chk');
+ el.onchange=()=>{c.disabled=S.some(x=>x.value==='')};c.onclick=()=>{const a=S.map(x=>+x.value);done({ok:a.every((x,i)=>x===q.l[i][1]),a})}}
+// Quiz
+let mode='mix',right=0,total=0,streak=0,exact=0,last=[];
+try{const s=JSON.parse(localStorage.tlScore||'null');if(s&&s.total>0&&s.right<=s.total)({right,total,streak,exact=0}=s)}catch(e){}
+const shuf=l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l},when=e=>(/^c\./.test(e.d)?'c. ':'')+yr(e.n);
+E.forEach(e=>{const m=e.d.match(/(\d{3,4}) to (\d{3,4})/),est=/^c\./.test(e.d); // events that lasted for years are asked by the year they began
+ e.from=m?(/BC/.test(e.d)?-m[1]:+m[1]):e.n;e.long=!!m;e.tol=!est?0:e.n<-1000?100:e.n<1400?25:10;
+ e.leak=e.t.toLowerCase().split(/[^\p{L}\d]+/u).some(w=>w.length>3&&e.b.toLowerCase().includes(w.slice(0,Math.max(4,w.length-2))))}); // the clue gives away the title
+const BEGAN={'The Holocaust':'The Holocaust: in what year did systematic mass murder begin?','Vietnam War':'Vietnam War: in what year did it begin, on the usual American dating?','Personal computers arrive':'Personal computers arrive: in what year was Microsoft founded?'};
+const tally=()=>total?`${right} of ${total} correct, streak ${streak}${exact?`, ${exact} exact ${exact===1?'year':'years'}`:''}`:'No answers yet';
+function mark(ok,text,ex){total++;if(ok){right++;streak++}else streak=0;if(ex)exact++;$('why').textContent=text;$('why').hidden=$('next').hidden=false;try{localStorage.tlScore=JSON.stringify({right,total,streak,exact})}catch(e){}$('score').textContent=tally()}
+function quiz(){const fresh=live().filter(e=>!last.includes(e.i)),all4=fresh.length?fresh:live();
+ let m=mode==='mix'?['date','date','order','clue','event'][Math.random()*5|0]:mode,pool=m==='clue'?all4.filter(e=>!e.leak):all4;
+ if(!pool.length)pool=live().filter(e=>!e.leak);if(!pool.length){m='date';pool=all4}
+ const e=pool[Math.random()*pool.length|0];let trio=[];
+ if(m==='order'){const ok=(p,q)=>Math.abs(p.from-q.from)>p.tol+q.tol;for(const o of shuf([...live()].filter(o=>o!==e).sort((p,q)=>Math.abs(p.i-e.i)-Math.abs(q.i-e.i)).slice(0,24)))if(trio.length<3&&ok(o,e)&&trio.every(t=>ok(o,t)))trio.push(o);if(trio.length<2)m='date'}
+ last=[...last,e.i].slice(-Math.min(40,live().length-1));if(live().length<2)last=[];
+ $('card').classList.toggle('nopic',m==='order'||m==='clue');$('qpic').innerHTML=art(e.s,'Illustration for the question');$('why').hidden=$('next').hidden=true;$('score').textContent=tally();$('opts').innerHTML=$('qbox').innerHTML='';$('opts').onclick=null;
+ if(m==='date'){$('ask').textContent=BEGAN[e.t]||`${e.t}: in what year did it ${e.long?'begin':'happen'}?`;
+  dateBox($('qbox'),{y:e.from,tol:e.tol},r=>mark(r.ok,`${r.msg} ${e.t}: ${e.d}. ${e.b}`,r.exact));return}
+ if(m==='order'){const list=shuf([e,...trio]);$('ask').textContent=`Put these in order, earliest first${list.some(x=>x.long)?', by when they began':''}`;
+  orderBox($('qbox'),list.map(x=>[x.t,x.from,x.d]),r=>mark(r.ok,r.ok?'Correct order.':'Not quite. This is the right order, with the dates.'));return}
+ const near=base().filter(o=>o.n!==e.n).sort((p,q)=>Math.abs(p.i-e.i)-Math.abs(q.i-e.i)).slice(0,14),seen=new Set([e.n]),alt=[];for(const o of shuf(near))if(!seen.has(o.n)&&alt.length<3){seen.add(o.n);alt.push(o)}
+ const o=shuf([e,...alt]);if(m==='year')o.sort((p,q)=>p.n-q.n);
+ $('ask').textContent=m==='year'?`${e.t}: when did it happen?`:m==='clue'?`Which event is this? ${e.b}`:`${when(e)}: which event is this?`;
+ $('opts').innerHTML=o.map(x=>`<button data-i="${x.i}">${m==='year'?when(x):x.t}</button>`).join('');
+ $('opts').onclick=v=>{const b=v.target.closest('button');if(!b||!$('next').hidden)return;const ok=+b.dataset.i===e.i;
+  [...$('opts').children].forEach(x=>{if(+x.dataset.i===e.i)x.className='yes';else if(x===b)x.className='no'});
+  mark(ok,`${ok?'Correct.':'Not quite.'} ${e.t}, ${e.d}. ${m==='clue'?e.a:e.b}`)}}
+$('next').onclick=()=>{quiz();if(matchMedia('(pointer:fine)').matches)$('qbox').querySelector('input')?.focus({preventScroll:true})};
+$('qm').onclick=v=>{const b=v.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('qm').children].forEach(x=>x.setAttribute('aria-pressed',x===b));quiz()};
+// Exam practice: answers are kept by question id, so new questions can be added without losing old answers.
+// Multiple choice saves the option index. The other types save {a: the answer, r: 1 if right}; written answers also save p, the points ticked.
+let xa={},xi=0,draft={};try{const s=JSON.parse(localStorage.tlExam||'{}');if(s&&typeof s==='object')xa=s}catch(e){}try{draft=JSON.parse(localStorage.tlDraft||'{}')||{}}catch(e){}
+const xsave=()=>{try{localStorage.tlExam=JSON.stringify(xa)}catch(e){}},dsave=()=>{try{localStorage.tlDraft=JSON.stringify(draft)}catch(e){}};
+const xdone=q=>xa[q.id]!=null,xright=q=>{const v=xa[q.id];return v!=null&&(typeof v==='object'?!!v.r:v===q.ok)},isW=q=>q.type==='write';
+$('xt').textContent=EXAM.length;
+function writeBox(el,q){const v=xa[q.id];
+ if(!v){el.innerHTML=`<p class="hint">${q.task}</p><textarea rows="6" aria-label="Your answer"></textarea><button type="button" class="chk">Compare with the marking points</button>`;const T=el.querySelector('textarea');T.value=draft[q.id]||'';T.oninput=()=>{draft[q.id]=T.value;dsave()};
+  el.querySelector('.chk').onclick=()=>{xa[q.id]={a:T.value.trim(),p:[],r:0};delete draft[q.id];dsave();xsave();exam()};return}
+ el.innerHTML=`${v.a?'<blockquote></blockquote>':''}<p class="hint">Tick each point your answer makes. Three of four is a strong answer.</p>${q.points.map((p,i)=>`<label class="pt"><input type="checkbox" value="${i}" ${v.p.includes(i)?'checked':''}><span>${p}</span></label>`).join('')}`;
+ if(v.a)el.querySelector('blockquote').textContent=v.a;
+ el.onchange=()=>{v.p=[...el.querySelectorAll('input:checked')].map(x=>+x.value);v.r=v.p.length>2?1:0;xsave();xhead()}}
+function xhead(){const M=EXAM.filter(q=>!isW(q)),w=EXAM.filter(q=>isW(q)&&xdone(q)).length,n=M.filter(xdone).length,left=EXAM.length-n-w;
+ $('xn').innerHTML=EXAM.map((x,i)=>{const c=!xdone(x)?'':xright(x)?'yes':isW(x)?'part':'no';return`<button data-x="${i}" class="${c}" aria-current="${i===xi}" aria-label="Question ${i+1}, ${x.skill}${{yes:', correct',no:', incorrect',part:', written'}[c]||''}">${i+1}</button>`}).join('');
+ $('xs').textContent=n+w?`${M.filter(xright).length} of ${n} correct${w?`, ${w} written`:''}, ${left} left`:'No answers yet'}
+function exam(){const q=EXAM[xi],pick=xa[q.id],done=pick!=null,at=$('xn').scrollLeft;xhead();
+ const nav=$('xn'),cur=nav.children[xi];nav.scrollLeft=at;if(cur.offsetLeft-nav.offsetLeft<at||cur.offsetLeft-nav.offsetLeft+cur.offsetWidth>at+nav.clientWidth)nav.scrollLeft=cur.offsetLeft-nav.offsetLeft-nav.clientWidth/2;
+ const say=!done?'':isW(q)?`<b>A model answer:</b> ${q.model}`:`<b>${q.type==='date'?judge(pick.a[0],pick.a[1],q.y,q.tol).msg+' It was '+q.when+'.':xright(q)?'Correct.':'Not quite.'}</b> ${q.why}`;
+ $('xc').innerHTML=`<p class="skill">${q.skill}</p>${q.quote?`<blockquote>${q.quote}<cite>${q.cite}</cite></blockquote>`:''}<h3>${q.q}</h3>${q.type?'<div class="wid" id="xb"></div>':`<div id="xo">${q.o.map((o,i)=>`<button data-o="${i}" class="${done?i===q.ok?'yes':i===pick?'no':'':''}"${done?' aria-disabled="true"':''}>${o}</button>`).join('')}</div>`}
+ <div id="xw">${done?`<p>${say}</p><p><b>In an essay:</b> ${q.essay}</p><p>Sources: ${q.src.map(([n,u])=>`<a target="_blank" rel="noopener" href="${u}">${n}</a>`).join(', ')}</p><div class="act"><button class="go" id="xnext">${xi<EXAM.length-1?'Next question':'Back to question 1'}</button><button id="xredo">Try this one again</button></div>`:''}</div>`;
+ if(q.type){const el=$('xb'),keep=r=>{xa[q.id]={a:r.a||[r.lo,r.hi],r:r.ok?1:0};xsave();exam()},a=done?pick.a:undefined;
+  if(q.type==='date')dateBox(el,q,keep,done?judge(a[0],a[1],q.y,q.tol):undefined);else if(isW(q))writeBox(el,q);else if(q.type==='order')orderBox(el,q.items,keep,a);else(q.type==='multi'?multiBox:matchBox)(el,q,keep,a)}
+ if(done){$('xnext').onclick=()=>{xi=(xi+1)%EXAM.length;exam()};$('xredo').onclick=()=>{if(isW(q)&&pick.a){draft[q.id]=pick.a;dsave()}delete xa[q.id];xsave();exam()}}}
+$('xn').onclick=v=>{const b=v.target.closest('button');if(b){xi=+b.dataset.x;exam()}};
+$('xc').addEventListener('click',v=>{const b=v.target.closest('[data-o]'),q=EXAM[xi];if(!b||q.type||xa[q.id]!=null)return;xa[q.id]=+b.dataset.o;xsave();exam()});
+exam();
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,z=k/W;W=w;H=stage.clientHeight;k=W*z;draw()});
+if(hid(sel))sel=live()[0];ranked=order();paint();show();quiz();ro.observe(stage);
+}</script></body></html>
