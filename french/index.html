@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-page="french">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-BODpmpYBxBIYSlE4zvnyVIGbgJr2SyHKFZKGil5LJS4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-m2x2fLNOTvE420QlSxrXyRa/jKAkagjTveuySqEoXSU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -278,9 +278,8 @@ input.search{width:100%;border:1px solid var(--ink);background:var(--bg);color:v
 .tk-n{font:400 14.5px/1.5 var(--body);margin-top:8px;padding-top:8px;border-top:1px solid var(--rule)}.tk-n .lbl{margin-right:8px}
 .tk-foot{display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--ink);padding-top:14px;scroll-margin-bottom:96px}#tk-foot{scroll-margin-bottom:96px}
 .tk-v{display:flex;gap:9px;align-items:center;font-size:15px;cursor:pointer;min-height:42px}.tk-v input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
-.ss-hero{background:var(--navy);color:var(--on-navy);padding:22px 20px;display:grid;gap:14px}.ss-hero h2{font-size:32px}.ss-hero .eyebrow,.ss-s{color:var(--navy-2)}.ss-hero .eyebrow{margin:0}.ss-hero .seg{border-color:var(--navy-2)}.ss-hero .seg button{background:transparent;color:var(--on-navy);min-height:42px}.ss-hero .seg button+button{border-left-color:var(--navy-2)}.ss-hero .seg button.on{background:var(--on-navy);color:#051C2C}
-.ss-l{background:none;border:0;color:var(--on-navy);padding:6px 0;font:600 14px/1.3 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-right:8px}.ss-s{font-size:14px}
 #snd{position:fixed;z-index:45;left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:6px 14px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);box-shadow:var(--shadow);padding:4px 14px;font-size:14px}#snd .link{min-height:40px;flex:none}
+.b-line{display:flex;flex-wrap:wrap;gap:6px;min-height:56px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px}.b-line .chip,.b-pool .chip{font-size:16px;padding:12px 14px}.b-line .chip[disabled]{opacity:1;cursor:default;background:var(--surface)}.b-pool{min-height:44px}.ss-foot{justify-content:space-between;border-top:1px solid var(--rule);padding-top:8px}.opt.wrong[disabled]{opacity:.75}
 .ss-card{display:flex;flex-direction:column;gap:18px;padding-top:6px}
 .ear-l{font:400 23px/1.7 var(--display)}.ms{color:var(--bad);font-weight:600;text-decoration:underline;text-underline-offset:5px}.sp{text-decoration:underline dotted;text-underline-offset:5px;text-decoration-color:var(--warn)}.ear-k{font-weight:600}
 .tk-d summary{cursor:pointer;padding:8px 0;font-size:15.5px}.tk-d .qf{padding:2px 0 10px}
@@ -292,7 +291,7 @@ input.search{width:100%;border:1px solid var(--ink);background:var(--bg);color:v
   <div class="wrap top-in">
     <div class="brand">Verbes <i>du</i> Jour</div>
     <nav class="tabs" id="tabs" aria-label="Sections">
-      <button data-act="tab" data-tab="today"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Today</button>
+      <button data-act="tab" data-tab="today"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Learn</button>
       <button data-act="tab" data-tab="verbs"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Verbs</button>
       <button data-act="tab" data-tab="drill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Drill</button>
       <button data-act="tab" data-tab="qa"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9v.4M12 13.6v.1"/></svg>Talk</button>
@@ -326,6 +325,9 @@ const prettyDate = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', {w
    Two voices: Claude's (where the page is allowed to use it) and the device's own French voice.
    If one does not start, the other is tried; the small bar lets the learner switch when a voice plays silently. */
 let ttsOK = 'speechSynthesis' in window;
+/* Can't listen now: kept on this device only, because the phone may be on a train while the tablet is at home */
+let quietOn = false; try { quietOn = localStorage.getItem('vdj-quiet') === '1'; } catch (e) {}
+const hearOK = () => ttsOK && !quietOn;
 const SND_KEY = 'vdj-voice';
 const SND = {api: null, fr: false, id: 0, src: null, job: null, keep: [], timer: null, hide: null, pref: null};
 try { SND.pref = localStorage.getItem(SND_KEY); } catch (e) {}
@@ -1066,39 +1068,34 @@ function resultLine(ok, nearMiss, given, ans){
 /* ---------- Views ---------- */
 function viewToday(){
   ensureLesson();
-  if (UI.ss && ssRun()) return viewSess();
+  if (UI.ss && !ssRun()) UI.ss = false;
+  return UI.all ? viewAll() : UI.vl ? viewVerbLesson() : viewSess();
+}
+/* The verb lesson, one part at a time. The last Next completes it. */
+function viewVerbLesson(){
   const cur = S.current, f = cur.focus, c = cur.content;
   if (c && !cur.cloze) cur.cloze = buildCloze(cur);
   const answeredDrill = cur.drill.filter(x => x.ok !== null).length, rightDrill = cur.drill.filter(x => x.ok).length;
   const firstDay = cur.review.length === 0;
-  const gapsDone = !!(cur.cloze && cur.cloze.length && cur.cloze.every(z => z.ok !== null));
-  const steps = [['Verbs', true], ['Drill', answeredDrill === cur.drill.length], ['Read', !!c], ['Gaps', gapsDone], ['Answer', !!cur.grades || (UI.reveal && !!c)], ['Grammar', !!c]];
-  const dueV = dueCards().length, dueW = dueWords().length;
-  let h = sessHero();
+  const st = cur.completed ? 9 : Math.min(5, cur.step || 0);
+  let h = '';
   if (cur.completed) {
     h += `<section class="done-box"><p class="eyebrow" style="color:var(--navy-2)">Lesson ${cur.n} complete</p>
       <h2>Bien joué. ${S.streak} day streak.</h2>
-      <p>${[...cur.review, ...cur.fresh].length} verbs practised${cur.fresh.length ? `, ${cur.fresh.map(esc).join(' and ')} added to your set` : ''}. Drill score ${rightDrill}/${cur.drill.length}. Tomorrow brings 3 review verbs and 2 new ones.</p>
-      <button class="btn" data-act="another">Start another lesson</button></section>`;
+      <p>${[...cur.review, ...cur.fresh].length} verbs practised${cur.fresh.length ? `, ${cur.fresh.map(esc).join(' and ')} added to your set` : ''}. Drill score ${rightDrill}/${cur.drill.length}. The next lesson brings 3 review verbs and 2 new ones.</p>
+      <button class="btn" data-act="another">Next verb lesson</button></section><div><button class="link" data-act="crsBack">Back to your topic lesson</button></div>`;
+    return `<div class="page">${h}</div>`;
   } else if (cur.date < todayStr()) {
-    h += `<div class="banner"><span>This lesson was started on ${esc(prettyDate(cur.date))} and is not finished.</span><button class="btn sm ghost" data-act="skip">Start today's lesson instead</button></div>`;
+    h += `<div class="banner"><span>This lesson was started on ${esc(prettyDate(cur.date))} and is not finished.</span><button class="btn sm ghost" data-act="skip">Skip to a new one</button></div>`;
   }
-  h += `<section class="sec">
-    <p class="eyebrow">Daily lesson ${cur.n} · ${esc(prettyDate(todayStr()))}</p>
-    <h1>${esc(TENSES[f])}${f === 'pres' ? '' : ' and présent'}</h1>
-    <div class="objective"><p class="eyebrow">Today's objective</p>
-      <p>Conjugate ${firstDay ? 'five starter verbs' : cur.fresh.length ? `${cur.review.length} review verbs and ${cur.fresh.length} new ones` : 'five review verbs'}, read a six-sentence passage built from them, fill the gaps from memory, answer three questions, then study the grammar behind it.</p>
-      <div class="steps">${steps.map(([s, d], n) => `<span class="${d ? 'done' : ''}">${n + 1} ${s}</span>`).join('')}</div>
-    </div>
-    
-    
-  </section>`;
+  h += `<section class="sec"><div class="tk-top"><p class="eyebrow" style="margin:0">Verb lesson ${cur.n} · ${esc(TENSES[f])}</p><button class="link" style="padding:0;flex:none" data-act="crsAll">All topics</button></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${st}" aria-label="Lesson progress"><i style="width:${Math.round(100 * st / 6)}%"></i></div></section>`;
 
-  h += `<section class="sec" id="s1"><div class="sec-head"><span class="sec-num">01</span><h2>Verbs of the day</h2>
+  if (st === 0) h += `<section class="sec" id="s1"><div class="sec-head"><span class="sec-num">01</span><h2>Verbs of the day</h2>
     <p class="sec-sub">${firstDay ? 'Day one: five starter verbs. From the next lesson on, it is 3 review + 2 new.' : 'Review verbs are the ones your memory is weakest on. New verbs come in frequency order.'}</p></div>
     <div class="vgrid">${cur.review.map(i => verbCard(i, 'review', f)).join('')}${cur.fresh.map(i => verbCard(i, 'new', f)).join('')}</div></section>`;
 
-  h += `<section class="sec" id="s2"><div class="sec-head"><span class="sec-num">02</span><h2>Conjugation check</h2>
+  if (st === 1) h += `<section class="sec" id="s2"><div class="sec-head"><span class="sec-num">02</span><h2>Conjugation check</h2>
     <p class="sec-sub">Type the verb form only. Accents are never required: "etes" counts as "êtes".</p></div>
     <ol class="drill-list">${cur.drill.map((it, n) => {
       const v = VMAP[it.i], ans = withPron(it.k, conj(v, it.t)[it.k], it.sub);
@@ -1111,20 +1108,19 @@ function viewToday(){
     }).join('')}</ol>
     <p class="score">${answeredDrill}/${cur.drill.length} answered · ${rightDrill} correct</p></section>`;
 
-  h += `<section class="sec" id="s3"><div class="sec-head"><span class="sec-num">03</span><h2>Today's passage</h2>
+  if (st === 2) h += `<section class="sec" id="s3"><div class="sec-head"><span class="sec-num">03</span><h2>Today's passage</h2>
     <p class="sec-sub">Tap any word. <span style="color:var(--accent);font-weight:600">Blue words</span> are new vocabulary, underlined words are verbs you know.</p></div>${readingHTML(cur)}</section>`;
 
-  h += `<section class="sec" id="s4"><div class="sec-head"><span class="sec-num">04</span><h2>Fill the gaps</h2>
+  if (st === 3) h += `<section class="sec" id="s4"><div class="sec-head"><span class="sec-num">04</span><h2>Fill the gaps</h2>
     <p class="sec-sub">The same sentences with a verb removed. Try it without scrolling back up.</p></div>${clozeHTML(cur)}</section>`;
 
-  h += `<section class="sec" id="s5"><div class="sec-head"><span class="sec-num">05</span><h2>Comprehension</h2>
+  if (st === 4) h += `<section class="sec" id="s5"><div class="sec-head"><span class="sec-num">05</span><h2>Comprehension</h2>
     <p class="sec-sub">Answer in French if you can. Short answers are fine, and accents are ignored.</p></div>${questionsHTML(cur)}</section>`;
 
-  h += `<section class="sec" id="s6"><div class="sec-head"><span class="sec-num">06</span><h2>Grammar notes</h2>
+  if (st === 5) h += `<section class="sec" id="s6"><div class="sec-head"><span class="sec-num">06</span><h2>Grammar notes</h2>
     <p class="sec-sub">How the sentences in today's passage are built.</p></div>${grammarNotesHTML(cur)}</section>`;
 
-  if (!cur.completed) h += `<section class="sec"><div class="row"><button class="btn" data-act="complete">Complete lesson ${cur.n}</button>
-    <span class="foot-note">${cur.fresh.length ? `Adds ${cur.fresh.map(esc).join(' and ')} to your verb set` : 'Records this lesson'}${c ? ` and ${c.glossary.length} new words to your vocabulary` : ''}.</span></div></section>`;
+  h += `<section class="sec"><div class="row"><button class="btn" data-act="vlNext">Next</button>${st ? '<button class="link" data-act="vlPrev">Back</button>' : ''}</div></section>`;
   return `<div class="page">${h}</div>`;
 }
 function _old_readingHTML(cur){
@@ -1426,7 +1422,7 @@ function _old_syncText(){
 function renderHeader(){
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === UI.tab ? 'page' : 'false'));
   const el = document.getElementById('hstat');
-  el.innerHTML = `Lesson <b>${(S.current && !S.current.completed) ? S.current.n : S.lessonsDone + 1}</b> · streak <b>${S.streak}</b> · <b>${Object.keys(S.learned).length}</b> verbs · <b>${dueAll().length}</b> due`;
+  el.innerHTML = `Lessons <b>${Object.keys(CS().done).length}/${CLS.length}</b> · streak <b>${S.streak}</b> · <b>${Object.keys(S.learned).length}</b> verbs · <b>${dueAll().length}</b> due`;
 }
 function renderSync(){ const el = document.getElementById('syncline'); if (el) { el.textContent = syncText(); el.className = 'sync' + (sync === 'error' || sync === 'full' ? ' err' : ''); } }
 function renderMain(focusId){
@@ -1477,7 +1473,7 @@ function renderSheet(){
 
 /* ---------- Actions ---------- */
 const ACT = {
-  tab: el => { UI.tab = el.dataset.tab; UI.sheet = null; UI.ex = null; render(); window.scrollTo({top: 0}); },
+  tab: el => { ssLeave(); if (el.dataset.tab === 'today' && UI.tab === 'today') UI.all = UI.vl = false; UI.tab = el.dataset.tab; UI.sheet = null; UI.ex = null; render(); window.scrollTo({top: 0}); },
   goReview: () => { UI.tab = 'drill'; UI.dr.mode = dueCards().length ? 'review' : 'words'; UI.dr.item = null; UI.rv = null; UI.wd = null; render(); window.scrollTo({top: 0}); },
   toggle: el => { UI.open[el.dataset.key] = !UI.open[el.dataset.key]; render(); },
   vtense: el => { UI.vt[el.dataset.key] = el.dataset.t; render(); },
@@ -2573,7 +2569,7 @@ function tkStart(th, scn){
 }
 const nb = t => esc(t).replace(/ ([?!:;»])/g, '\u00a0$1');
 const tkQ = q => qShow(qForms(q, 't')[q.k === 'yn' ? 0 : 1]);
-function tkSpeak(t){ if (S.qa.voice && ttsOK) say(t); }
+function tkSpeak(t){ if (S.qa.voice && hearOK()) say(t); }
 function tkCam(fr, en){ tk().m.push({w:'c', t:fr, en: en || ''}); tkSpeak(fr); }
 function tkEnd(){ const t = tk(), s = tkStat(); if (t.exp === 'end') return; t.exp = 'end'; s.n++; s.asked += t.asked; s.last = todayStr(); }
 function tkNext(lead, leadEn){
@@ -2583,6 +2579,7 @@ function tkNext(lead, leadEn){
 }
 function tkAskPart(msg, qtext){
   const t = tk(), f = findQuestion(qtext, t.th, t.cur);
+  if (!f && (t.miss || 0) > 1 && t.cur) { t.miss = 0; msg.mod = qShow(qForms(QA_MAP[t.cur], 't')[1]); tkNext("Ce n'est pas grave, on continue !", "No problem, let's carry on!"); return; }
   if (!f) { t.miss = (t.miss || 0) + 1; t.exp = 'question'; if (t.miss > 1) UI.tk.hint = true; tkCam("Pardon, je n'ai pas compris. Tu peux répéter ta question ?", "Sorry, I didn't understand. Can you repeat your question?"); return; }
   t.miss = 0; t.asked++;
   const qt = talkTips(qtext); if (qt.length) msg.tip = [msg.tip, ...qt].filter(Boolean).join(' ');
@@ -2846,7 +2843,7 @@ const EX_SRC = [
 
 /* ---------- Class and exam: engine. Results live in S.exam: s (set scores), w (drafts), k (checklists) ---------- */
 function EX(){ const e = S.exam || (S.exam = {}); e.s = e.s || {}; e.w = e.w || {}; e.k = e.k || {}; return e; }
-const exSet = id => LES.find(x => x.id === id) || CO.find(x => x.id === id) || CE.find(x => x.id === id);
+const exSet = id => LES.find(x => x.id === id) || CO.find(x => x.id === id) || CE.find(x => x.id === id) || CMAP[id];
 const wc = t => (String(t || '').trim().match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || []).length;
 const exSum = list => list.reduce((a, x) => { const r = EX().s[x.id]; a.t += x.it.length; if (r) a.c += r.b; return a; }, {c:0, t:0});
 const exTicks = list => list.reduce((a, x) => { a.t += x.ck.length; a.c += (EX().k[x.id] || []).filter(Boolean).length; return a; }, {c:0, t:0});
@@ -2854,8 +2851,9 @@ function exStart(id){
   const st = exSet(id);
   UI.ex = {id, i:0, c:0, plays:0, script:false, pick:null, ok:null, given:'', items: st.it.map((q, n) => ({...q, n, opts: q.o ? shuffle(q.o) : null}))};
 }
-function exGrade(ok){ const x = UI.ex; x.ok = ok; xMiss(x.id, x.items[x.i].n, ok); if (ok) x.c++; if (x.i === x.items.length - 1) exFinish(); else save(); }
+function exGrade(ok){ const x = UI.ex; x.ok = ok; if (quietOn && CO.includes(exSet(x.id))) x.read = 1; if (!x.read) xMiss(x.id, x.items[x.i].n, ok); if (ok) x.c++; if (x.i === x.items.length - 1) exFinish(); else save(); }
 function exFinish(){
+  if (UI.ex.read) { save(); return; }
   const x = UI.ex, e = EX(), r = e.s[x.id] || {b:0, n:0};
   r.b = Math.max(r.b, x.c); r.l = x.c; r.t = x.items.length; r.n++; r.d = todayStr(); e.s[x.id] = r; save();
 }
@@ -2864,10 +2862,11 @@ const sayLines = (lines, onFail) => sndPlay(lines, 0.9, onFail);
 /* ---------- Class and exam: views ---------- */
 const exChip = x => { const r = EX().s[x.id]; return r ? `<span class="stat-chip ${r.b === x.it.length ? 'm' : 'l'}">Best ${r.b}/${x.it.length}</span>` : '<span class="stat-chip">New</span>'; };
 function exRunHTML(){
-  const x = UI.ex, st = exSet(x.id), isCO = CO.includes(st), isCE = CE.includes(st), done = x.i >= x.items.length;
+  const x = UI.ex, st = exSet(x.id), isCO = CO.includes(st), isCE = CE.includes(st), done = x.i >= x.items.length, read = isCO && (quietOn || x.read);
   let h = `<section class="sec"><div><button class="link" data-act="exBack">Back to class and exam</button></div>
-    <div class="sec-head"><span class="sec-num">${st.n || (isCO ? 'CO' : 'CE')}</span><h2>${esc(st.ti)}</h2><p class="sec-sub">${isCO ? 'Listening. Read the question, then play the recording. You get two plays, as in the exam.' : isCE ? 'Reading. Find the words in the text that prove your answer.' : esc(st.pt)}</p></div>`;
-  if (isCO) h += ttsOK ? `<div class="row"><button class="btn" data-act="exPlay" ${x.plays >= 2 && !done ? 'disabled' : ''}>${x.plays ? 'Play again' : 'Play the recording'}</button><span class="src">${done ? 'Unlimited plays now' : `${Math.max(0, 2 - x.plays)} of 2 plays left`}</span></div>`
+    <div class="sec-head"><span class="sec-num">${st.n || (isCO ? 'CO' : 'CE')}</span><h2>${esc(st.ti)}</h2><p class="sec-sub">${read ? 'Find the words in the text that prove your answer.' : isCO ? 'Listening. Read the question, then play the recording. You get two plays, as in the exam.' : isCE ? 'Reading. Find the words in the text that prove your answer.' : esc(st.pt)}</p></div>`;
+  if (read && !done) h += `<div class="banner info"><span>You are reading this one, so it does not count as a listening score.</span>${quietOn ? '<button class="link" data-act="quiet">Turn sound on</button>' : ''}</div><div class="ex-doc">${esc(st.l.map(l => l[1]).join('\n'))}</div>`;
+  else if (isCO) h += ttsOK ? `<div class="row"><button class="btn" data-act="exPlay" ${x.plays >= 2 && !done ? 'disabled' : ''}>${x.plays ? 'Play again' : 'Play the recording'}</button><span class="src">${done ? 'Unlimited plays now' : `${Math.max(0, 2 - x.plays)} of 2 plays left`}</span>${done ? '' : `<button class="link" data-act="quiet">Can't listen now</button>`}</div>`
     : `<p class="err">This browser has no speech playback, so the recording cannot be played here. Open the page in Chrome, Edge or Safari.</p>`;
   if (isCE) h += `<div class="ex-doc">${esc(st.tx)}</div>`;
   if (!isCO && !isCE && x.i === 0 && x.ok === null) h += `<div class="takeaway"><p class="eyebrow">Example</p><p style="font-family:var(--display);font-size:18px">${esc(st.ex)}</p></div>`;
@@ -3028,6 +3027,286 @@ const EAR = [
 ];
 const EAR_MAP = Object.fromEntries(EAR.map(e => [e[0], e]));
 
+/* ---------- Topic course: content ----------
+   Topics follow the everyday themes of a first-year (A1 to A2) class and of Inspire 1, whose lesson numbers are in "bk". All sentences are original and all people invented.
+   Lesson: w words [French, English, type] · g grammar [title, point, example, English] · x questions, same shape as LES · d dialogue [voice, name, French, English]
+   dq questions on the dialogue [question, options (first is right), why] · b sentences to build [French, English, other order accepted] · me speaking or writing task [task, model]. New lessons can go anywhere, but never reuse or renumber an id. */
+const UNITS = [
+{id:'fam', fr:'La famille', en:'Family', bk:'8 and 9', l:[
+ {id:'fam1', ti:'Who is who', can:'say who is in your family',
+  w:[["le père","father","noun (m)"],["la mère","mother","noun (f)"],["le mari","husband","noun (m)"],["le fils","son","noun (m)"],["la fille","daughter, girl","noun (f)"],["les grands-parents","grandparents","noun (m)"],["la tante","aunt","noun (f)"],["le neveu","nephew","noun (m)"]],
+  g:["My, your, his, her","The word for my agrees with the person you talk about, not with you: mon père, ma mère, mes parents. Before a vowel sound, ma becomes mon: mon amie. Son, sa and ses mean both his and her.","Voici ma mère, mon père et mes deux sœurs.","This is my mother, my father and my two sisters."],
+  x:[{q:"C'est ___ mère. (my)", a:['ma'], w:"Mère is feminine, so ma."},
+     {q:"Paul arrive avec ___ femme.", o:["sa","son","ses","leur"], w:"Femme is feminine, so sa, even though Paul is a man."},
+     {q:"Julie adore ___ frère.", o:["son","sa","ses","mes"], w:"Frère is masculine, so son. Here son means her."},
+     {q:"Nos enfants aiment ___ grands-parents. (their)", o:["leurs","leur","ses","nos"], w:"Several children and several grandparents: leurs, with an s."}],
+  d:[[0,'Hugo',"C'est qui, sur la photo ?","Who is that in the photo?"],[1,'Nora',"C'est ma sœur Lina avec son mari.","That's my sister Lina with her husband."],[0,'Hugo',"Ils ont des enfants ?","Do they have children?"],[1,'Nora',"Oui, un fils et une fille. J'adore mon neveu, il est très drôle.","Yes, a son and a daughter. I love my nephew, he's very funny."],[0,'Hugo',"Et la dame à gauche ?","And the lady on the left?"],[1,'Nora',"C'est ma grand-mère. Elle a quatre-vingts ans.","That's my grandmother. She's eighty."]],
+  dq:[["Qui est Lina ?",["La sœur de Nora","La mère de Nora","La fille de Nora"],"« C'est ma sœur Lina »"],["Lina a combien d'enfants ?",["Deux","Un","Quatre"],"« un fils et une fille »"]],
+  b:[["Ma sœur a deux enfants","My sister has two children"],["Mes parents habitent avec ma tante","My parents live with my aunt"]],
+  me:["Présentez deux personnes de votre famille.","Ma mère s'appelle Claire et elle a soixante ans. J'ai aussi un frère, Thomas. Il est marié et il a une fille."]},
+ {id:'fam2', ti:'Describing people', can:'say what someone looks like and is like',
+  w:[["grand","tall, big","adjective"],["petit","small, short","adjective"],["les cheveux","hair","noun (m)"],["les yeux","eyes","noun (m)"],["la barbe","beard","noun (f)"],["gentil","kind","adjective"],["drôle","funny","adjective"],["timide","shy","adjective"]],
+  g:["Adjectives agree","Add e for a woman and s for a group: grand, grande, grands, grandes. Words that already end in e do not change for a woman: drôle, timide. Learn gentil, gentille.","Mon frère est grand et ma sœur est petite.","My brother is tall and my sister is short."],
+  x:[{q:"Ma tante est très ___. (grand)", a:['grande'], w:"A woman, so add e."},
+     {q:"Elle ___ les yeux bleus.", o:["a","est","fait","va"], w:"French has eyes and hair with avoir: elle a les yeux bleus."},
+     {q:"Ma grand-mère est ___.", o:["gentille","gentil","gentils","gentilles"], w:"Gentil doubles the l before the e: gentille."},
+     {q:"Mes cousins sont ___.", o:["timides","timide","timid","timidement"], w:"Several people, so add s."}],
+  d:[[1,'Nora',"Comment est ton nouveau voisin ?","What is your new neighbour like?"],[0,'Hugo',"Il est grand et il a les cheveux courts.","He's tall and he has short hair."],[1,'Nora',"Il a une barbe ?","Does he have a beard?"],[0,'Hugo',"Non, mais il a des lunettes. Il est un peu timide.","No, but he has glasses. He's a little shy."],[1,'Nora',"Et sa femme ?","And his wife?"],[0,'Hugo',"Elle est très drôle et elle parle beaucoup !","She's very funny and she talks a lot!"]],
+  dq:[["Comment sont les cheveux du voisin ?",["Courts","Longs","Blonds"],"« il a les cheveux courts »"],["Qui est timide ?",["Le voisin","La femme du voisin","Nora"],"« Il est un peu timide. » His wife talks a lot."]],
+  b:[["Il est grand et il a une barbe","He is tall and he has a beard"],["Mes grands-parents sont très gentils","My grandparents are very kind"]],
+  me:["Décrivez une personne que vous aimez : physique et caractère.","Mon ami Karim est petit et il a les cheveux noirs. Il est drôle et très gentil."]},
+ {id:'fam3', ti:'Relationships and family news', can:'talk about couples, ages and family events',
+  w:[["marié","married","adjective"],["célibataire","single","adjective"],["divorcé","divorced","adjective"],["le bébé","baby","noun (m)"],["le mariage","wedding, marriage","noun (m)"],["l'anniversaire","birthday","noun (m)"],["ensemble","together","adverb"],["plus âgé","older","expression"]],
+  g:["C'est or il est","Use c'est before a noun with a small word: c'est mon cousin, c'est un professeur. Use il est or elle est before an adjective or a job alone: il est marié, elle est médecin.","C'est mon oncle. Il est professeur.","That's my uncle. He's a teacher."],
+  x:[{q:"___ mon cousin Léo.", o:["C'est","Il est","Il a","Elle est"], w:"Mon cousin is a noun with mon, so c'est."},
+     {q:"___ divorcée.", o:["Elle est","C'est","Elle a","C'est une"], w:"Divorcée is an adjective on its own, so elle est."},
+     {q:"Mon frère ___ trente ans.", a:['a'], w:"Age uses avoir: il a trente ans."},
+     {q:"Ils sont ___ depuis dix ans. (married)", a:['mariés'], w:"Plural, so add s: mariés."}],
+  d:[[1,'Camille',"Tu fais quoi samedi ?","What are you doing on Saturday?"],[0,'Léo',"Je vais au mariage de ma cousine.","I'm going to my cousin's wedding."],[1,'Camille',"Super ! Toute la famille vient ?","Great! Is the whole family coming?"],[0,'Léo',"Oui, même mon oncle. Il est divorcé, mais il vient avec sa copine.","Yes, even my uncle. He's divorced, but he's coming with his girlfriend."],[1,'Camille',"Et le bébé de ta sœur ?","And your sister's baby?"],[0,'Léo',"Il reste à la maison avec mes parents.","He's staying at home with my parents."]],
+  dq:[["Qui se marie samedi ?",["La cousine de Léo","La sœur de Léo","L'oncle de Léo"],"« Je vais au mariage de ma cousine »"],["Où est le bébé samedi ?",["À la maison","Au mariage","Chez Camille"],"« Il reste à la maison avec mes parents »"]],
+  b:[["Nous fêtons son anniversaire ensemble","We are celebrating his birthday together","Nous fêtons ensemble son anniversaire"],["Ma cousine est mariée depuis deux ans","My cousin has been married for two years"]],
+  me:["Racontez une fête de famille : qui, où, quand ?","En juin, nous fêtons l'anniversaire de mon grand-père. Toute la famille vient et nous mangeons ensemble dans le jardin."]},
+]},
+{id:'loi', fr:'Les loisirs', en:'Hobbies and free time', bk:'10 and 14', l:[
+ {id:'loi1', ti:'What you like doing', can:'talk about your hobbies',
+  w:[["le temps libre","free time","noun (m)"],["la lecture","reading","noun (f)"],["la natation","swimming","noun (f)"],["la randonnée","hike, hiking","noun (f)"],["la cuisine","cooking, kitchen","noun (f)"],["le jeu","game","noun (m)"],["dessiner","to draw","verb"],["la guitare","guitar","noun (f)"]],
+  g:["Jouer à, jouer de, faire de","Games and team sports: jouer au foot, jouer aux cartes. Instruments: jouer du piano, jouer de la guitare. Other activities: faire du vélo, faire de la natation.","Je joue au tennis, je joue de la guitare et je fais du vélo.","I play tennis, I play the guitar and I cycle."],
+  x:[{q:"Je joue ___ foot.", a:['au'], w:"A game takes à, and à + le = au."},
+     {q:"Elle joue ___ guitare.", o:["de la","à la","la","du"], w:"Instruments take de: jouer de la guitare."},
+     {q:"Nous faisons ___ randonnée.", o:["de la","à la","du","la"], w:"Faire de + la randonnée."},
+     {q:"J'aime ___ le week-end. (to draw)", a:['dessiner'], w:"After aimer, the second verb stays in the infinitive."}],
+  d:[[0,'Karim',"Qu'est-ce que tu fais pendant ton temps libre ?","What do you do in your free time?"],[1,'Julie',"Je fais de la natation et j'aime beaucoup la lecture.","I swim and I really like reading."],[0,'Karim',"Tu joues d'un instrument ?","Do you play an instrument?"],[1,'Julie',"Oui, je joue du piano, mais très mal ! Et toi ?","Yes, I play the piano, but very badly! And you?"],[0,'Karim',"Moi, je préfère la cuisine. Et je joue aux échecs avec mon père.","I prefer cooking. And I play chess with my father."],[1,'Julie',"Je déteste les échecs, c'est trop long !","I hate chess, it takes too long!"]],
+  dq:[["Quel sport fait Julie ?",["La natation","La randonnée","Le tennis"],"« Je fais de la natation »"],["Avec qui Karim joue aux échecs ?",["Avec son père","Avec Julie","Avec un voisin"],"« je joue aux échecs avec mon père »"]],
+  b:[["Je fais du vélo avec mes amis","I cycle with my friends"],["Elle aime dessiner et jouer du piano","She likes drawing and playing the piano","Elle aime jouer du piano et dessiner"]],
+  me:["Quels sont vos loisirs ? Donnez une raison avec parce que.","J'aime la randonnée parce que j'adore la nature. Le soir, je joue aux cartes avec des amis."]},
+ {id:'loi2', ti:'How often', can:'say how often you do things',
+  w:[["toujours","always","adverb"],["souvent","often","adverb"],["parfois","sometimes","adverb"],["une fois par semaine","once a week","expression"],["tous les jours","every day","expression"],["la salle de sport","gym","noun (f)"],["s'entraîner","to train, to work out","verb"],["l'équipe","team","noun (f)"]],
+  g:["Never and how often","Short words go just after the verb: je joue souvent. Longer phrases go at the end: une fois par semaine. Never is ne … jamais, around the verb.","Je nage souvent, mais je ne cours jamais.","I often swim, but I never run."],
+  x:[{q:"Je ne regarde ___ la télé. (never)", a:['jamais'], w:"Ne … jamais replaces ne … pas."},
+     {q:"Which sentence is right?", o:["Il joue souvent au tennis.","Il souvent joue au tennis.","Souvent il joue tennis.","Il joue au souvent tennis."], w:"The adverb goes right after the verb."},
+     {q:"Je m'entraîne deux ___ par semaine. (times)", a:['fois'], w:"Une fois is once, deux fois is twice."},
+     {q:"\"Tous les jours\" means:", o:["every day","all day","one day","some days"], w:"All day is toute la journée."}],
+  d:[[1,'Inès',"Tu fais souvent du sport ?","Do you often do sport?"],[0,'Marc',"Oui, je vais à la salle de sport trois fois par semaine.","Yes, I go to the gym three times a week."],[1,'Inès',"Le matin ou le soir ?","In the morning or the evening?"],[0,'Marc',"Toujours le soir. Et le samedi, je joue au basket avec mon équipe.","Always in the evening. And on Saturdays I play basketball with my team."],[1,'Inès',"Moi, je ne fais jamais de sport, mais je marche tous les jours.","I never do any sport, but I walk every day."],[0,'Marc',"C'est déjà très bien !","That's already very good!"]],
+  dq:[["Marc va à la salle de sport combien de fois par semaine ?",["Trois fois","Une fois","Tous les jours"],"« trois fois par semaine »"],["Que fait Inès tous les jours ?",["Elle marche.","Elle nage.","Elle joue au basket."],"« je marche tous les jours »"]],
+  b:[["Je vais parfois au cinéma le dimanche","I sometimes go to the cinema on Sundays","Je vais parfois le dimanche au cinéma"],["Nous ne jouons jamais aux cartes","We never play cards"]],
+  me:["Dites ce que vous faites souvent, parfois et jamais.","Je lis souvent le soir. Je fais parfois du vélo. Je ne joue jamais aux jeux vidéo."]},
+ {id:'loi3', ti:'Making plans together', can:'invite someone, accept and refuse',
+  w:[["la sortie","outing","noun (f)"],["le concert","concert","noun (m)"],["la séance","screening, session","noun (f)"],["libre","free, available","adjective"],["occupé","busy","adjective"],["avec plaisir","with pleasure","expression"],["se retrouver","to meet up","verb"],["devant","in front of","preposition"]],
+  g:["Inviting","Ça te dit de + infinitive and tu veux + infinitive both invite a friend. To refuse, say sorry, use pouvoir and give a reason: désolé, je ne peux pas, je travaille.","Ça te dit d'aller au concert vendredi ?","Do you feel like going to the concert on Friday?"],
+  x:[{q:"Tu veux ___ au cinéma ce soir ? (to go)", a:['aller'], w:"Vouloir is followed by the infinitive."},
+     {q:"Ça te dit ___ dîner chez moi ?", o:["de","à","pour","que"], w:"The expression is ça te dit de + infinitive."},
+     {q:"Désolée, je ne ___ pas venir. (pouvoir)", a:['peux'], w:"Je peux, tu peux, il peut."},
+     {q:"Which answer accepts an invitation?", o:["Avec plaisir !","Je suis occupée.","Une autre fois.","C'est dommage."], w:"Une autre fois means another time, a polite no."}],
+  d:[[0,'Hugo',"Salut ! Tu es libre vendredi soir ?","Hi! Are you free on Friday evening?"],[1,'Nora',"Ça dépend, pourquoi ?","It depends, why?"],[0,'Hugo',"Ça te dit d'aller voir un film ? Il y a une séance à vingt heures.","Do you feel like seeing a film? There's a screening at 8 pm."],[1,'Nora',"Désolée, vendredi je suis occupée. Samedi, c'est possible ?","Sorry, I'm busy on Friday. Is Saturday possible?"],[0,'Hugo',"Oui, parfait. On se retrouve devant le cinéma ?","Yes, perfect. Shall we meet in front of the cinema?"],[1,'Nora',"D'accord, à samedi !","OK, see you on Saturday!"]],
+  dq:[["Quand est-ce qu'ils vont au cinéma ?",["Samedi","Vendredi","Dimanche"],"Nora is busy on Friday: « Samedi, c'est possible ? »"],["Où est-ce qu'ils se retrouvent ?",["Devant le cinéma","Chez Nora","À la gare"],"« On se retrouve devant le cinéma ? »"]],
+  b:[["On se retrouve à dix-neuf heures","We're meeting at 7 pm"],["Je ne peux pas venir ce soir","I can't come tonight"]],
+  me:["Invitez un ami à une sortie. Donnez le jour, l'heure et le lieu.","Salut ! Tu veux aller au concert samedi ? Ça commence à vingt et une heures. On se retrouve devant la salle ?"]},
+]},
+{id:'tra', fr:'Le travail', en:'Work', bk:'29', l:[
+ {id:'tra1', ti:'Your job', can:'say what you do and where',
+  w:[["le métier","job, trade","noun (m)"],["l'entreprise","company","noun (f)"],["le bureau","office, desk","noun (m)"],["l'infirmier","nurse (f: infirmière)","noun (m)"],["le vendeur","salesman (f: vendeuse)","noun (m)"],["l'avocat","lawyer (f: avocate)","noun (m)"],["à temps partiel","part time","expression"],["être à la retraite","to be retired","expression"]],
+  g:["Jobs without an article","After être, a job has no article: je suis vendeur, elle est avocate. Many jobs change for a woman: vendeur, vendeuse, infirmier, infirmière. Say where with dans, chez or à.","Elle est infirmière et elle travaille dans un hôpital.","She's a nurse and she works in a hospital."],
+  x:[{q:"How do you say \"I am a lawyer\"? (a man)", o:["Je suis avocat.","Je suis un avocat.","J'ai avocat.","Je fais avocat."], w:"No article for a job after être."},
+     {q:"Sophie est ___. (vendeur)", a:['vendeuse'], w:"Vendeur becomes vendeuse for a woman."},
+     {q:"Il travaille ___ une banque.", o:["dans","à","chez","sur"], w:"Dans + a kind of place: dans une banque, dans une école."},
+     {q:"Qu'est-ce que vous ___ dans la vie ? (faire)", a:['faites'], w:"This is how you ask about someone's job."}],
+  d:[[0,'Marc',"Qu'est-ce que vous faites dans la vie ?","What do you do for a living?"],[1,'Sophie',"Je suis avocate. Je travaille dans un petit bureau en ville. Et vous ?","I'm a lawyer. I work in a small office in town. And you?"],[0,'Marc',"Je suis infirmier à l'hôpital.","I'm a nurse at the hospital."],[1,'Sophie',"Vous travaillez la nuit ?","Do you work at night?"],[0,'Marc',"Parfois, oui. C'est fatigant, mais j'aime mon métier.","Sometimes, yes. It's tiring, but I like my job."],[1,'Sophie',"Moi, je travaille à temps partiel depuis janvier.","I've been working part time since January."]],
+  dq:[["Quel est le métier de Marc ?",["Infirmier","Avocat","Médecin"],"« Je suis infirmier à l'hôpital »"],["Depuis janvier, Sophie travaille :",["à temps partiel","la nuit","à l'hôpital"],"« je travaille à temps partiel depuis janvier »"]],
+  b:[["Mon père est à la retraite","My father is retired"],["Elle travaille dans une grande entreprise","She works in a big company"]],
+  me:["Parlez d'un métier, le vôtre ou un autre : où, quand, pourquoi c'est intéressant.","Je suis vendeur dans une librairie. Je travaille du mardi au samedi. J'aime mon métier parce que je parle avec les gens."]},
+ {id:'tra2', ti:'A day at the office', can:'describe your tasks and colleagues',
+  w:[["la réunion","meeting","noun (f)"],["le collègue","colleague","noun (m)"],["le rendez-vous","appointment","noun (m)"],["envoyer","to send","verb"],["répondre à","to answer","verb"],["l'ordinateur","computer","noun (m)"],["la pause","break","noun (f)"],["en retard","late","expression"]],
+  g:["The small word y","Y means there. It replaces a place with à, dans, en or chez, and it goes before the verb. Tu vas au bureau ? Oui, j'y vais.","Le bureau ? J'y vais à vélo.","The office? I go there by bike."],
+  x:[{q:"Tu vas à la réunion ? Oui, j'___ vais.", a:['y'], w:"À la réunion becomes y."},
+     {q:"Elle travaille à la gare. She works there:", o:["Elle y travaille.","Elle travaille y.","Elle la travaille.","Elle en travaille."], w:"Y goes just before the verb."},
+     {q:"Je ___ aux e-mails le matin. (répondre)", a:['réponds'], w:"Je réponds, tu réponds, il répond."},
+     {q:"Je n'y vais pas means:", o:["I'm not going there.","I'm going there.","I don't know.","I don't want it."], w:"Ne and pas go around y and the verb."}],
+  d:[[1,'Sophie',"Tu vas à la réunion de dix heures ?","Are you going to the ten o'clock meeting?"],[0,'Paul',"Oui, j'y vais. Mais d'abord, je dois répondre à un client.","Yes, I am. But first I have to answer a client."],[1,'Sophie',"La chef est déjà là ?","Is the boss here yet?"],[0,'Paul',"Non, elle est en retard. Son train a un problème.","No, she's late. There's a problem with her train."],[1,'Sophie',"Alors on prend un café avant ?","So shall we have a coffee first?"],[0,'Paul',"Bonne idée ! J'envoie ce message et j'arrive.","Good idea! I'll send this message and I'm coming."]],
+  dq:[["Pourquoi est-ce que la chef est en retard ?",["Son train a un problème.","Elle a un client.","Elle prend un café."],"« Son train a un problème »"],["Que fait Paul d'abord ?",["Il répond à un client.","Il va à la réunion.","Il appelle la chef."],"« d'abord, je dois répondre à un client »"]],
+  b:[["J'y vais tous les matins à huit heures","I go there every morning at eight","J'y vais à huit heures tous les matins"],["Nous avons une réunion à dix heures","We have a meeting at ten o'clock"]],
+  me:["Décrivez une journée de travail ou d'études, du matin au soir.","J'arrive au bureau à neuf heures. Je réponds aux messages, puis j'ai une réunion. À midi, je mange avec mes collègues."]},
+ {id:'tra3', ti:'Plans, news and phone calls', can:'talk about what just happened and what comes next',
+  w:[["le stage","internship","noun (m)"],["chercher du travail","to look for a job","expression"],["l'entretien","job interview","noun (m)"],["le salaire","salary","noun (m)"],["le mois prochain","next month","expression"],["rappeler","to call back","verb"],["laisser un message","to leave a message","expression"],["Ne quittez pas","Hold the line","expression"]],
+  g:["Just done, about to do","Venir de + infinitive: something you have just done. Aller + infinitive: something you are going to do.","Je viens de finir mon stage et je vais chercher du travail.","I've just finished my internship and I'm going to look for a job."],
+  x:[{q:"Je ___ de finir la réunion. (venir)", a:['viens'], w:"Je viens de + infinitive: I have just."},
+     {q:"Elle va ___ un nouveau travail.", o:["commencer","commence","commencé","commencez"], w:"Aller is followed by the infinitive."},
+     {q:"\"Il vient de partir\" means:", o:["He has just left.","He is going to leave.","He comes from the party.","He wants to leave."], w:"Venir de + infinitive looks back a few minutes."},
+     {q:"On the phone, \"Ne quittez pas\" means:", o:["Hold the line.","Don't be late.","Call back later.","Leave a message."], w:"You hear it when someone transfers your call."}],
+  d:[[1,'Accueil',"Société Martin, bonjour.","Martin company, good morning."],[0,'Karim',"Bonjour, je voudrais parler à Madame Petit, s'il vous plaît.","Hello, I'd like to speak to Mrs Petit, please."],[1,'Accueil',"Ne quittez pas. Ah, désolée, elle vient de sortir.","Hold the line. Oh, sorry, she's just gone out."],[0,'Karim',"Je peux laisser un message ? C'est pour l'entretien de lundi.","Can I leave a message? It's about Monday's interview."],[1,'Accueil',"Bien sûr. Elle va vous rappeler cet après-midi.","Of course. She'll call you back this afternoon."],[0,'Karim',"Merci beaucoup, au revoir.","Thank you very much, goodbye."]],
+  dq:[["Pourquoi est-ce que Karim appelle ?",["Pour un entretien","Pour un rendez-vous chez le médecin","Pour acheter un billet"],"« C'est pour l'entretien de lundi »"],["Que va faire Madame Petit ?",["Rappeler Karim","Envoyer une lettre","Sortir avec Karim"],"« Elle va vous rappeler cet après-midi »"]],
+  b:[["Je viens de laisser un message","I have just left a message"],["Il va commencer son stage lundi","He is going to start his internship on Monday","Il va commencer lundi son stage"]],
+  me:["Qu'est-ce que vous venez de faire ? Qu'est-ce que vous allez faire le mois prochain ?","Je viens de finir un projet. Le mois prochain, je vais commencer un cours de français."]},
+]},
+{id:'voy', fr:'Les voyages', en:'Travel', bk:'12 and 26', l:[
+ {id:'voy1', ti:'Tickets and transport', can:'buy a ticket and catch your train',
+  w:[["le billet","ticket","noun (m)"],["aller-retour","return (ticket)","expression"],["le quai","platform","noun (m)"],["la valise","suitcase","noun (f)"],["le vol","flight","noun (m)"],["la correspondance","connection","noun (f)"],["le siège","seat","noun (m)"],["le retard","delay","noun (m)"]],
+  g:["Going to a city or a country","À for cities: à Lyon. En for feminine countries and those starting with a vowel: en Italie. Au for masculine ones: au Canada. Aux for plurals: aux Pays-Bas.","Je vais à Rome, en Italie, puis au Maroc.","I'm going to Rome, in Italy, then to Morocco."],
+  x:[{q:"Je vais ___ Canada en juillet.", a:['au'], w:"Canada is masculine: au Canada."},
+     {q:"Ils habitent ___ Espagne.", o:["en","au","à","aux"], w:"Espagne is feminine and starts with a vowel: en Espagne."},
+     {q:"Elle arrive ___ Marseille ce soir.", o:["à","en","au","dans"], w:"Cities take à."},
+     {q:"You want to go and come back. You ask for:", o:["un aller-retour","un aller simple","un retard","un départ"], w:"Un aller simple is one way only."}],
+  d:[[0,'Hugo',"Bonjour, je voudrais un billet pour Bordeaux, s'il vous plaît.","Hello, I'd like a ticket to Bordeaux, please."],[1,'Agent',"Un aller simple ou un aller-retour ?","Single or return?"],[0,'Hugo',"Un aller-retour, départ demain matin.","Return, leaving tomorrow morning."],[1,'Agent',"Il y a un train à huit heures douze. C'est direct.","There's a train at 8.12. It's direct."],[0,'Hugo',"Très bien. C'est combien ?","Very good. How much is it?"],[1,'Agent',"Quatre-vingt-cinq euros. Le train part du quai six.","Eighty-five euros. The train leaves from platform six."]],
+  dq:[["Quand est-ce que Hugo part ?",["Demain matin","Ce soir","Demain soir"],"« départ demain matin »"],["Combien coûte le billet ?",["85 euros","75 euros","95 euros"],"Quatre-vingt-cinq is 85: four twenties and five."]],
+  b:[["Je voudrais un billet pour demain matin","I would like a ticket for tomorrow morning"],["Le train part du quai numéro six","The train leaves from platform number six"]],
+  me:["Vous êtes à la gare. Demandez un billet : destination, jour, heure, prix.","Bonjour, je voudrais un aller-retour pour Nantes, samedi matin. Il y a un train vers neuf heures ? C'est combien ?"]},
+ {id:'voy2', ti:'At the hotel', can:'book a room and solve a problem',
+  w:[["la chambre","bedroom, hotel room","noun (f)"],["la clé","key","noun (f)"],["la nuit","night","noun (f)"],["le petit-déjeuner","breakfast","noun (m)"],["compris","included","adjective"],["l'ascenseur","lift","noun (m)"],["le bruit","noise","noun (m)"],["ça ne marche pas","it doesn't work","expression"]],
+  g:["Polite requests","Je voudrais is softer than je veux. Est-ce que je pourrais + infinitive and vous pouvez + infinitive also ask politely. Add s'il vous plaît.","Je voudrais une chambre pour deux nuits, s'il vous plaît.","I would like a room for two nights, please."],
+  x:[{q:"Je ___ une chambre double, s'il vous plaît. (I would like)", a:['voudrais'], w:"Je voudrais, from vouloir in the conditionnel."},
+     {q:"\"Le petit-déjeuner est compris\" means breakfast is:", o:["included in the price","understood","served late","not available"], w:"Compris also means understood, but on a bill it means included."},
+     {q:"La douche ne ___ pas. (it doesn't work)", o:["marche","va","fait","travaille"], w:"Machines and showers marchent. Travailler is for people."},
+     {q:"J'ai une réservation ___ trois nuits.", a:['pour'], w:"A planned length takes pour."}],
+  d:[[1,'Réception',"Bonsoir, bienvenue. Vous avez une réservation ?","Good evening, welcome. Do you have a reservation?"],[0,'Léo',"Oui, au nom de Moreau, pour trois nuits.","Yes, in the name of Moreau, for three nights."],[1,'Réception',"Parfait. Chambre douze, au deuxième étage. Voici la clé.","Perfect. Room twelve, on the second floor. Here is the key."],[0,'Léo',"Le petit-déjeuner est compris ?","Is breakfast included?"],[1,'Réception',"Oui, de sept heures à dix heures. Attention, l'ascenseur ne marche pas ce soir.","Yes, from seven to ten. Please note, the lift isn't working tonight."],[0,'Léo',"Ce n'est pas grave, ma valise est petite.","No problem, my suitcase is small."]],
+  dq:[["Léo reste combien de temps ?",["Trois nuits","Deux nuits","Douze nuits"],"« pour trois nuits ». Twelve is the room number."],["Quel est le problème ce soir ?",["L'ascenseur","La clé","Le petit-déjeuner"],"« l'ascenseur ne marche pas ce soir »"]],
+  b:[["Le petit-déjeuner est compris dans le prix","Breakfast is included in the price"],["Il y a trop de bruit dans ma chambre","There is too much noise in my room"]],
+  me:["Vous téléphonez à un hôtel. Réservez une chambre et posez deux questions.","Bonjour, je voudrais une chambre pour deux personnes, du dix au douze mai. C'est combien ? Est-ce qu'il y a un parking ?"]},
+ {id:'voy3', ti:'Telling the story of a trip', can:'say what you did and how it was',
+  w:[["l'année dernière","last year","expression"],["la plage","beach","noun (f)"],["la montagne","mountain","noun (f)"],["le séjour","stay","noun (m)"],["louer","to rent","verb"],["se promener","to go for a walk","verb"],["le souvenir","memory, souvenir","noun (m)"],["magnifique","beautiful, magnificent","adjective"]],
+  g:["What happened, how it was","Use the passé composé for what you did: j'ai visité, je suis allé. Use c'était, il y avait and il faisait to say how things were.","Nous sommes allés à la mer. Il faisait chaud et c'était magnifique.","We went to the seaside. It was hot and it was beautiful."],
+  x:[{q:"Nous sommes ___ à la montagne. (aller)", o:["allés","allé","aller","allez"], w:"With être and nous, add s: allés."},
+     {q:"___ super ! (It was)", a:["C'était"], w:"C'est for now, c'était for the past."},
+     {q:"L'année dernière, j'___ loué une voiture.", a:['ai'], w:"Louer takes avoir: j'ai loué."},
+     {q:"Il ___ beau. (the weather was nice)", o:["faisait","était","avait","a"], w:"Weather uses faire: il fait beau, il faisait beau."}],
+  d:[[0,'Paul',"Alors, ces vacances ?","So, how was the holiday?"],[1,'Inès',"C'était magnifique ! Nous sommes allés en Bretagne.","It was beautiful! We went to Brittany."],[0,'Paul',"Vous avez loué une maison ?","Did you rent a house?"],[1,'Inès',"Oui, près de la plage. On s'est promenés tous les jours.","Yes, near the beach. We went for a walk every day."],[0,'Paul',"Et il a fait beau ?","And was the weather nice?"],[1,'Inès',"Pas toujours, mais on a très bien mangé !","Not always, but we ate very well!"]],
+  dq:[["Où est-ce qu'Inès est allée ?",["En Bretagne","À la montagne","À Paris"],"« Nous sommes allés en Bretagne »"],["Comment était le temps ?",["Pas toujours beau","Toujours beau","Très froid"],"« Pas toujours »"]],
+  b:[["Nous avons loué une maison près de la plage","We rented a house near the beach"],["Je suis allée en Italie l'année dernière","I went to Italy last year (a woman speaking)","Je suis allée l'année dernière en Italie"]],
+  me:["Racontez un voyage : où, avec qui, quoi, et votre opinion.","L'été dernier, je suis allé à Nice avec deux amis. Nous avons nagé et nous avons visité la vieille ville. C'était super !"]},
+]},
+{id:'res', fr:'Au restaurant', en:'Restaurants', bk:'21', l:[
+ {id:'res1', ti:'Booking and arriving', can:'book a table and ask for what you need',
+  w:[["réserver une table","to book a table","expression"],["le serveur","waiter (f: serveuse)","noun (m)"],["la carte","menu, card, map","noun (f)"],["la terrasse","terrace","noun (f)"],["à l'intérieur","inside","expression"],["complet","full","adjective"],["au nom de","in the name of","expression"],["près de","near","preposition"]],
+  g:["Booking step by step","Give four things: how many people, the day, the time and your name. Une table pour quatre personnes, samedi, à vingt heures, au nom de Petit.","Je voudrais réserver une table pour deux personnes, ce soir, à vingt heures.","I would like to book a table for two people, tonight, at 8 pm."],
+  x:[{q:"Je voudrais ___ une table. (to book)", a:['réserver'], w:"After je voudrais, use the infinitive."},
+     {q:"Une table ___ quatre personnes.", o:["pour","de","à","par"], w:"Pour gives the number of guests."},
+     {q:"\"Désolé, nous sommes complets\" means the restaurant is:", o:["full","closed","open","finished"], w:"Complet means no free tables."},
+     {q:"La réservation est ___ nom de Petit.", a:['au'], w:"Au nom de: in the name of."}],
+  d:[[1,'Serveuse',"Restaurant Le Jardin, bonsoir !","Le Jardin restaurant, good evening!"],[0,'Marc',"Bonsoir, je voudrais réserver une table pour samedi soir.","Good evening, I'd like to book a table for Saturday evening."],[1,'Serveuse',"Pour combien de personnes ?","For how many people?"],[0,'Marc',"Six personnes, à dix-neuf heures trente. En terrasse, si possible.","Six people, at 7.30 pm. On the terrace, if possible."],[1,'Serveuse',"La terrasse est complète, mais j'ai une table à l'intérieur, près de la fenêtre.","The terrace is full, but I have a table inside, near the window."],[0,'Marc',"C'est parfait. Au nom de Durand.","That's perfect. In the name of Durand."]],
+  dq:[["À quelle heure est la réservation ?",["19 h 30","18 h 30","20 h 30"],"« à dix-neuf heures trente »"],["Où est la table ?",["À l'intérieur","En terrasse","Au bar"],"« La terrasse est complète, mais j'ai une table à l'intérieur »"]],
+  b:[["Nous avons une réservation au nom de Durand","We have a reservation in the name of Durand"],["Je voudrais une table près de la fenêtre","I would like a table near the window"]],
+  me:["Réservez une table par téléphone.","Bonjour, je voudrais réserver une table pour trois personnes, vendredi à vingt heures. C'est au nom de Morel. Merci !"]},
+ {id:'res2', ti:'Ordering', can:'order a meal and ask about a dish',
+  w:[["l'entrée","starter","noun (f)"],["le plat du jour","dish of the day","noun (m)"],["la viande","meat","noun (f)"],["le poisson","fish","noun (m)"],["la boisson","drink","noun (f)"],["l'eau plate","still water","noun (f)"],["bien cuit","well done (meat)","expression"],["sans","without","preposition"]],
+  g:["Ordering","Say je voudrais or je vais prendre. Use le or la for a dish on the menu, du or de la for some of something, and un or une for one portion.","Je vais prendre le poisson avec du riz et une eau plate.","I'll have the fish with some rice and a still water."],
+  x:[{q:"Je vais ___ le plat du jour. (I'll have)", a:['prendre'], w:"In a restaurant you take a dish: prendre."},
+     {q:"Comme boisson, je voudrais ___ eau, s'il vous plaît.", o:["de l'","du","de la","des"], w:"Eau starts with a vowel: de l'eau."},
+     {q:"Je ne mange pas ___ viande.", o:["de","de la","la","du"], w:"After pas, de la becomes de."},
+     {q:"Une salade ___ tomates, s'il vous plaît. (without)", a:['sans'], w:"Sans takes no article here: sans tomates."}],
+  d:[[0,'Serveur',"Vous avez choisi ?","Are you ready to order?"],[1,'Julie',"Quel est le plat du jour ?","What is the dish of the day?"],[0,'Serveur',"C'est du poisson avec des légumes.","It's fish with vegetables."],[1,'Julie',"Est-ce qu'il y a des noix ? Je suis allergique.","Are there any nuts in it? I'm allergic."],[0,'Serveur',"Non, madame. Et comme boisson ?","No, madam. And to drink?"],[1,'Julie',"Alors je vais prendre le plat du jour et une eau gazeuse.","Then I'll have the dish of the day and a sparkling water."]],
+  dq:[["Pourquoi est-ce que Julie pose une question sur les noix ?",["Elle est allergique.","Elle adore les noix.","Elle fait un régime."],"« Je suis allergique »"],["Qu'est-ce que Julie boit ?",["De l'eau gazeuse","De l'eau plate","Du vin"],"« une eau gazeuse »"]],
+  b:[["Je vais prendre le poisson avec du riz","I'll have the fish with rice"],["Est-ce que ce plat est sans viande","Is this dish without meat?"]],
+  me:["Commandez un repas complet : entrée, plat, boisson.","Bonsoir ! Comme entrée, je voudrais une soupe. Ensuite, je vais prendre le poulet avec des frites, et une eau plate, s'il vous plaît."]},
+ {id:'res3', ti:'The bill and your opinion', can:'pay, complain politely and review a meal',
+  w:[["l'addition","bill","noun (f)"],["le pourboire","tip","noun (m)"],["payer par carte","to pay by card","expression"],["délicieux","delicious","adjective"],["salé","salty","adjective"],["froid","cold","adjective"],["la cuillère","spoon","noun (f)"],["le repas","meal","noun (m)"]],
+  g:["Talking about a past meal","Passé composé with avoir: j'ai mangé, j'ai bu, j'ai pris, j'ai choisi. On often means we: on a bien mangé. For an opinion, use c'était.","On a pris le menu et on a bien mangé. C'était délicieux.","We had the set menu and we ate well. It was delicious."],
+  x:[{q:"Hier, on a ___ au restaurant. (manger)", a:['mangé'], w:"-er verbs end in é: mangé."},
+     {q:"J'ai ___ le menu à vingt euros. (prendre)", o:["pris","prendu","prends","prenais"], w:"Prendre has an irregular participle: pris."},
+     {q:"Your soup is cold. You say:", o:["Excusez-moi, ma soupe est froide.","Excusez-moi, j'ai froid.","Excusez-moi, il fait froid.","Excusez-moi, ma soupe est salée."], w:"J'ai froid means I am cold. Soupe is feminine: froide."},
+     {q:"To ask for the bill: ___, s'il vous plaît.", o:["L'addition","La carte","Le pourboire","L'entrée"], w:"La carte is the menu, or a bank card."}],
+  d:[[1,'Serveuse',"Ça a été ?","Was everything all right?"],[0,'Hugo',"Oui, c'était délicieux, merci. Mais mon café est froid.","Yes, it was delicious, thank you. But my coffee is cold."],[1,'Serveuse',"Oh, pardon ! Je vous apporte un autre café tout de suite.","Oh, sorry! I'll bring you another coffee right away."],[0,'Hugo',"Merci. Et l'addition aussi, s'il vous plaît.","Thank you. And the bill as well, please."],[1,'Serveuse',"Vous payez ensemble ou séparément ?","Are you paying together or separately?"],[0,'Hugo',"Ensemble, par carte.","Together, by card."]],
+  dq:[["Quel est le problème ?",["Le café est froid.","Le plat est trop salé.","L'addition est trop chère."],"« mon café est froid »"],["Comment est-ce que Hugo paie ?",["Par carte","En espèces","Par chèque"],"« Ensemble, par carte »"]],
+  b:[["On a très bien mangé hier soir","We ate very well last night","On a hier soir très bien mangé"],["Est-ce que je peux payer par carte","Can I pay by card?"]],
+  me:["Écrivez un petit avis sur un restaurant : plats, service, prix.","Nous avons dîné dans ce restaurant samedi. J'ai pris le poisson, c'était délicieux. Le serveur était sympa et ce n'était pas trop cher."]},
+]},
+{id:'jou', fr:'Ma journée', en:'Daily routine', bk:'16', l:[
+ {id:'jou1', ti:'Morning to evening', can:'describe a normal day',
+  w:[["se réveiller","to wake up","verb"],["se lever","to get up","verb"],["se doucher","to have a shower","verb"],["s'habiller","to get dressed","verb"],["le déjeuner","lunch","noun (m)"],["le dîner","dinner","noun (m)"],["tôt","early","adverb"],["tard","late","adverb"]],
+  g:["Reflexive verbs","The small pronoun follows the subject: je me lève, tu te lèves, il se lève, nous nous levons. In the negative: je ne me lève pas.","Je me réveille à sept heures, mais je ne me lève pas tout de suite.","I wake up at seven, but I don't get up straight away."],
+  x:[{q:"Tu ___ lèves à quelle heure ?", a:['te'], w:"Tu goes with te."},
+     {q:"Nous ___ couchons tard le samedi.", a:['nous'], w:"Subject nous, then pronoun nous."},
+     {q:"She doesn't get dressed quickly:", o:["Elle ne s'habille pas vite.","Elle s'habille ne pas vite.","Elle se n'habille pas vite.","Elle ne habille pas vite."], w:"Ne, then the pronoun and verb, then pas."},
+     {q:"The opposite of tôt is:", o:["tard","tout","souvent","vite"], w:"Tôt is early, tard is late."}],
+  d:[[0,'Léo',"Tu te lèves à quelle heure ?","What time do you get up?"],[1,'Camille',"À six heures ! Je commence le travail à sept heures et demie.","At six! I start work at half past seven."],[0,'Léo',"C'est tôt ! Tu prends un petit-déjeuner ?","That's early! Do you have breakfast?"],[1,'Camille',"Non, je me douche, je m'habille et je pars.","No, I shower, get dressed and leave."],[0,'Léo',"Et le soir ?","And in the evening?"],[1,'Camille',"Je dîne vers dix-neuf heures et je me couche tôt.","I have dinner around seven and I go to bed early."]],
+  dq:[["À quelle heure Camille commence le travail ?",["À 7 h 30","À 6 h","À 19 h"],"« à sept heures et demie ». She gets up at six."],["Le matin, Camille ne :",["prend pas de petit-déjeuner","se douche pas","s'habille pas"],"She showers, gets dressed and leaves."]],
+  b:[["Je me lève tôt tous les matins","I get up early every morning"],["Nous dînons vers vingt heures","We have dinner around 8 pm"]],
+  me:["Décrivez votre matin avec d'abord, ensuite, enfin.","D'abord, je me réveille à sept heures. Ensuite, je me douche et je prends un café. Enfin, je pars à vélo."]},
+ {id:'jou2', ti:'Home and housework', can:'talk about time and chores at home',
+  w:[["faire le ménage","to do the cleaning","expression"],["faire la vaisselle","to do the dishes","expression"],["ranger","to tidy up","verb"],["la lessive","laundry","noun (f)"],["avant","before","preposition"],["après","after","preposition"],["pendant","during, for","preposition"],["se reposer","to rest","verb"]],
+  g:["From when to when","De … à gives start and end: de neuf heures à midi. Jusqu'à means until. Pendant gives a duration: pendant une heure.","Je travaille jusqu'à dix-sept heures, puis je me repose pendant une heure.","I work until 5 pm, then I rest for an hour."],
+  x:[{q:"Je dors ___ onze heures le dimanche. (until)", o:["jusqu'à","pendant","de","avant de"], w:"Jusqu'à gives the end point."},
+     {q:"Il travaille ___ neuf heures à midi.", a:['de'], w:"De … à: from … to."},
+     {q:"Nous rangeons ___ une heure. (for)", a:['pendant'], w:"Pendant gives how long."},
+     {q:"\"Faire la vaisselle\" is:", o:["to do the dishes","to do the laundry","to cook","to vacuum"], w:"Faire la lessive is to do the laundry."}],
+  d:[[1,'Inès',"Qui fait le ménage chez vous ?","Who does the cleaning at your place?"],[0,'Paul',"On partage. Moi, je fais la vaisselle et la lessive.","We share. I do the dishes and the laundry."],[1,'Inès',"Et ta copine ?","And your girlfriend?"],[0,'Paul',"Elle fait les courses et elle range. Le samedi, on nettoie ensemble pendant une heure.","She does the shopping and tidies up. On Saturdays we clean together for an hour."],[1,'Inès',"Bonne organisation ! Moi, je déteste ranger.","Well organised! I hate tidying."],[0,'Paul',"Après le ménage, on se repose !","After the cleaning, we rest!"]],
+  dq:[["Que fait Paul ?",["La vaisselle et la lessive","Les courses","La cuisine"],"« je fais la vaisselle et la lessive »"],["Le samedi, ils nettoient pendant :",["une heure","deux heures","toute la journée"],"« pendant une heure »"]],
+  b:[["Je fais la vaisselle après le dîner","I do the dishes after dinner"],["Elle se repose jusqu'à seize heures","She rests until 4 pm"]],
+  me:["Qui fait quoi chez vous ? Dites quand.","Je fais la cuisine le soir et mon ami fait la vaisselle. Le dimanche, nous rangeons pendant une heure."]},
+]},
+{id:'cou', fr:'Faire les courses', en:'Shopping', bk:'17 and 18', l:[
+ {id:'cou1', ti:'At the market', can:'buy food and ask for quantities',
+  w:[["le marché","market","noun (m)"],["la boulangerie","bakery","noun (f)"],["les légumes","vegetables","noun (m)"],["le fromage","cheese","noun (m)"],["l'œuf","egg","noun (m)"],["une tranche de","a slice of","expression"],["une bouteille de","a bottle of","expression"],["cher","expensive, dear","adjective"]],
+  g:["Quantities take de","Un kilo de, une bouteille de, un peu de, beaucoup de, assez de: always de alone, or d' before a vowel. Without a quantity, use du, de la, des.","Je voudrais du fromage et une bouteille d'eau.","I would like some cheese and a bottle of water."],
+  x:[{q:"Une bouteille ___ lait, s'il vous plaît.", a:['de'], w:"A quantity takes de alone."},
+     {q:"Je voudrais ___ fromage. (some)", a:['du'], w:"No exact quantity and masculine: du."},
+     {q:"Nous n'avons pas assez ___ œufs.", o:["d'","des","de l'","les"], w:"Assez de, shortened before a vowel."},
+     {q:"To ask the total price, say:", o:["Ça fait combien ?","Ça va comment ?","Il est quelle heure ?","C'est quoi ?"], w:"The seller answers: ça fait douze euros."}],
+  d:[[0,'Vendeur',"Bonjour ! Vous désirez ?","Hello! What would you like?"],[1,'Nora',"Un kilo de tomates et quatre tranches de jambon, s'il vous plaît.","A kilo of tomatoes and four slices of ham, please."],[0,'Vendeur',"Voilà. Et avec ça ?","Here you are. Anything else?"],[1,'Nora',"Vous avez des œufs ?","Do you have any eggs?"],[0,'Vendeur',"Désolé, il n'y a plus d'œufs aujourd'hui.","Sorry, there are no eggs left today."],[1,'Nora',"Alors c'est tout. Ça fait combien ?","Then that's all. How much is it?"]],
+  dq:[["Qu'est-ce que Nora n'achète pas ?",["Des œufs","Des tomates","Du jambon"],"« il n'y a plus d'œufs »: none left."],["Nora prend combien de tranches de jambon ?",["Quatre","Une","Dix"],"« quatre tranches de jambon »"]],
+  b:[["Je voudrais un kilo de pommes","I would like a kilo of apples"],["Il n'y a plus de pain à la boulangerie","There is no bread left at the bakery"]],
+  me:["Vous êtes au marché. Achetez trois choses avec des quantités.","Bonjour ! Je voudrais un kilo de carottes, une bouteille de jus et un peu de fromage. Ça fait combien ?"]},
+ {id:'cou2', ti:'Clothes', can:'try on clothes and say what suits you',
+  w:[["la taille","size, waist","noun (f)"],["essayer","to try, to try on","verb"],["le manteau","coat","noun (m)"],["la chemise","shirt","noun (f)"],["la cabine","fitting room","noun (f)"],["trop petit","too small","expression"],["moins cher","cheaper","expression"],["ça me va","it suits me","expression"]],
+  g:["This and these","Ce manteau (masculine), cet anorak (masculine, vowel sound), cette chemise (feminine), ces chaussures (plural).","Cette chemise est jolie, mais ce manteau est trop cher.","This shirt is pretty, but this coat is too expensive."],
+  x:[{q:"___ chemise est en promotion. (this)", a:['cette'], w:"Chemise is feminine."},
+     {q:"___ manteau est trop petit.", o:["Ce","Cet","Cette","Ces"], w:"Masculine, starting with a consonant: ce."},
+     {q:"The shop assistant asks \"Quelle est votre taille ?\" You say:", o:["Du trente-huit.","Trente euros.","Trente ans.","À trente heures."], w:"Clothes sizes take du: je fais du 38."},
+     {q:"Je peux ___ ces chaussures ? (to try on)", a:['essayer'], w:"Pouvoir + infinitive."}],
+  d:[[1,'Vendeuse',"Bonjour, je peux vous aider ?","Hello, can I help you?"],[0,'Karim',"Oui, je cherche un manteau noir.","Yes, I'm looking for a black coat."],[1,'Vendeuse',"Quelle est votre taille ?","What is your size?"],[0,'Karim',"Je fais du cinquante. Je peux essayer celui-ci ?","I'm a size fifty. Can I try this one on?"],[1,'Vendeuse',"Bien sûr, la cabine est au fond. Alors, ça va ?","Of course, the fitting room is at the back. So, how is it?"],[0,'Karim',"Il est un peu petit. Vous avez la taille au-dessus ?","It's a little small. Do you have the next size up?"]],
+  dq:[["De quelle couleur est le manteau ?",["Noir","Gris","Bleu"],"« je cherche un manteau noir »"],["Quel est le problème ?",["Il est trop petit.","Il est trop cher.","Il est trop long."],"« Il est un peu petit »"]],
+  b:[["Je peux essayer cette chemise blanche","Can I try on this white shirt?"],["Vous avez une taille plus grande","Do you have a bigger size?"]],
+  me:["Vous cherchez un vêtement. Parlez au vendeur : couleur, taille, prix.","Bonjour, je cherche une chemise bleue, taille quarante. Je peux l'essayer ? Elle coûte combien ?"]},
+]},
+{id:'san', fr:'La santé', en:'Health', bk:'24', l:[
+ {id:'san1', ti:'What hurts', can:'explain what is wrong at the pharmacy',
+  w:[["la tête","head","noun (f)"],["le ventre","stomach, belly","noun (m)"],["le dos","back","noun (m)"],["la gorge","throat","noun (f)"],["la fièvre","fever","noun (f)"],["le rhume","cold (illness)","noun (m)"],["malade","ill","adjective"],["le médicament","medicine","noun (m)"]],
+  g:["J'ai mal à","Avoir mal à + the body part: j'ai mal à la tête, au dos, à l'oreille, aux dents. Depuis with the présent says since when: j'ai mal depuis hier.","J'ai mal au ventre depuis deux jours.","My stomach has been hurting for two days."],
+  x:[{q:"J'ai mal ___ dos.", a:['au'], w:"à + le dos = au dos."},
+     {q:"Elle a mal ___ dents.", o:["aux","au","à la","des"], w:"à + les dents = aux dents."},
+     {q:"I have been ill since Monday:", o:["Je suis malade depuis lundi.","J'ai été malade pour lundi.","Je suis malade il y a lundi.","Je suis malade pendant lundi."], w:"Still true now, so présent + depuis."},
+     {q:"J'___ de la fièvre. (I have)", a:['ai'], w:"Avoir de la fièvre."}],
+  d:[[1,'Pharmacienne',"Bonjour, qu'est-ce qui ne va pas ?","Hello, what's wrong?"],[0,'Paul',"J'ai mal à la gorge et j'ai un rhume.","I have a sore throat and a cold."],[1,'Pharmacienne',"Depuis quand ?","Since when?"],[0,'Paul',"Depuis trois jours.","For three days."],[1,'Pharmacienne',"Vous avez de la fièvre ?","Do you have a fever?"],[0,'Paul',"Non, mais je suis très fatigué.","No, but I'm very tired."]],
+  dq:[["Où est-ce que Paul a mal ?",["À la gorge","À la tête","Au ventre"],"« J'ai mal à la gorge »"],["Paul est malade depuis :",["trois jours","hier","une semaine"],"« Depuis trois jours »"]],
+  b:[["J'ai mal à la tête depuis ce matin","I have had a headache since this morning"],["Mon fils est malade et il a de la fièvre","My son is ill and he has a fever"]],
+  me:["Vous êtes à la pharmacie. Expliquez le problème.","Bonjour, j'ai mal au dos depuis dimanche. Je n'ai pas de fièvre. Est-ce que vous avez un médicament ?"]},
+ {id:'san2', ti:'Giving advice', can:'say what someone should do',
+  w:[["l'ordonnance","prescription","noun (f)"],["prendre rendez-vous","to make an appointment","expression"],["dormir","to sleep","verb"],["arrêter de","to stop (doing)","verb"],["bouger","to move, to be active","verb"],["la santé","health","noun (f)"],["éviter","to avoid","verb"],["le conseil","advice, tip","noun (m)"]],
+  g:["You must, you should","Il faut + infinitive: you need to, in general. Tu dois, vous devez: you must. Tu devrais: you should, softer. Il ne faut pas means you must not.","Il faut boire de l'eau et tu devrais dormir plus.","You need to drink water and you should sleep more."],
+  x:[{q:"Il ___ dormir huit heures. (it is necessary)", a:['faut'], w:"Il faut is only ever used with il."},
+     {q:"Vous ___ voir un médecin. (devoir)", a:['devez'], w:"Je dois, vous devez, ils doivent."},
+     {q:"\"Il ne faut pas fumer ici\" means:", o:["You must not smoke here.","You don't have to smoke here.","You can smoke here.","Nobody smokes here."], w:"Il ne faut pas is a ban, not a choice."},
+     {q:"Tu devrais ___ de fumer.", o:["arrêter","arrêtes","arrêté","arrêtez"], w:"Devoir is followed by the infinitive."}],
+  d:[[0,'Marc',"Je dors mal en ce moment.","I'm sleeping badly at the moment."],[1,'Julie',"Tu bois beaucoup de café ?","Do you drink a lot of coffee?"],[0,'Marc',"Oui, cinq ou six par jour.","Yes, five or six a day."],[1,'Julie',"C'est trop ! Tu devrais arrêter après midi. Et il faut bouger un peu.","That's too much! You should stop after noon. And you need to be a bit active."],[0,'Marc',"Tu as raison. Et si ça continue ?","You're right. And if it goes on?"],[1,'Julie',"Alors tu dois prendre rendez-vous chez le médecin.","Then you must make an appointment with the doctor."]],
+  dq:[["Quel est le problème de Marc ?",["Il dort mal.","Il a mal au dos.","Il a un rhume."],"« Je dors mal en ce moment »"],["Julie dit : pas de café",["après midi","le matin","le week-end"],"« Tu devrais arrêter après midi »"]],
+  b:[["Il faut prendre ce médicament le soir","You need to take this medicine in the evening","Il faut prendre le soir ce médicament"],["Tu devrais dormir plus tôt","You should sleep earlier"]],
+  me:["Un ami est très fatigué. Donnez trois conseils.","Tu devrais te coucher plus tôt. Il faut boire beaucoup d'eau. Et tu dois éviter le téléphone le soir."]},
+]},
+{id:'log', fr:'Le logement', en:'Housing and weather', bk:'30', l:[
+ {id:'log1', ti:'Your home', can:'describe a flat and compare two',
+  w:[["l'appartement","flat, apartment","noun (m)"],["la pièce","room","noun (f)"],["la salle de bains","bathroom","noun (f)"],["le salon","living room","noun (m)"],["l'étage","floor, storey","noun (m)"],["le loyer","rent","noun (m)"],["le quartier","neighbourhood","noun (m)"],["clair","bright, light","adjective"]],
+  g:["Comparing","Plus … que: more than. Moins … que: less than. Aussi … que: as … as. The adjective still agrees. Good becomes meilleur, not plus bon.","Cet appartement est plus clair, mais il est moins grand que l'autre.","This flat is brighter, but it's smaller than the other one."],
+  x:[{q:"Ma chambre est plus grande ___ le salon.", a:['que'], w:"Plus … que."},
+     {q:"Le studio est ___ cher que la maison. (less)", a:['moins'], w:"Moins cher is cheaper."},
+     {q:"Ce quartier est ___ calme que mon ancien quartier. (as)", o:["aussi","autant","comme","même"], w:"Aussi + adjective + que."},
+     {q:"Cette cuisine est ___ que l'autre. (better)", o:["meilleure","plus bonne","mieux","plus bien"], w:"Bon becomes meilleur, and here feminine: meilleure."}],
+  d:[[1,'Camille',"Tu as trouvé un appartement ?","Have you found a flat?"],[0,'Hugo',"J'ai visité deux appartements hier. Le premier est au quatrième étage, sans ascenseur.","I visited two flats yesterday. The first is on the fourth floor, without a lift."],[1,'Camille',"Et le deuxième ?","And the second?"],[0,'Hugo',"Il est plus petit, mais il est très clair. Et le quartier est calme.","It's smaller, but it's very bright. And the neighbourhood is quiet."],[1,'Camille',"Le loyer est moins cher ?","Is the rent cheaper?"],[0,'Hugo',"Oui, alors je vais prendre le deuxième.","Yes, so I'm going to take the second one."]],
+  dq:[["Quel est le problème du premier appartement ?",["Il n'y a pas d'ascenseur.","Il est trop petit.","Le quartier est bruyant."],"« au quatrième étage, sans ascenseur »"],["Le deuxième appartement est :",["petit et clair","grand et cher","au quatrième étage"],"« Il est plus petit, mais il est très clair »"]],
+  b:[["Mon appartement est plus petit que ta maison","My flat is smaller than your house"],["Il y a trois pièces et un balcon","There are three rooms and a balcony"]],
+  me:["Décrivez un logement : pièces, étage, quartier.","J'habite dans un appartement de deux pièces au troisième étage. Le salon est clair et le quartier est calme."]},
+ {id:'log2', ti:'Weather and seasons', can:'talk about the weather and what you do',
+  w:[["il pleut","it's raining","expression"],["il neige","it's snowing","expression"],["le soleil","sun","noun (m)"],["le vent","wind","noun (m)"],["l'été","summer","noun (m)"],["l'hiver","winter","noun (m)"],["le printemps","spring","noun (m)"],["la météo","weather forecast","noun (f)"]],
+  g:["If it is nice","Il fait beau, il fait froid, il y a du vent, il pleut. Seasons: en été, en automne, en hiver, but au printemps. Si + présent talks about a condition: s'il pleut, je reste ici.","S'il fait beau, on va à la plage.","If the weather is nice, we go to the beach."],
+  x:[{q:"Il ___ froid ce matin.", a:['fait'], w:"Weather uses il fait."},
+     {q:"___ printemps, il y a des fleurs partout.", o:["Au","En","À","Dans"], w:"The other three seasons take en."},
+     {q:"___ pleut, nous restons à la maison. (If it)", o:["S'il","Si il","Quand","Se il"], w:"Si + il always contracts to s'il."},
+     {q:"Il y a ___ vent aujourd'hui. (some)", a:['du'], w:"Vent is masculine: du vent."}],
+  d:[[0,'Léo',"Quel temps fait-il chez toi ?","What's the weather like where you are?"],[1,'Nora',"Il pleut depuis trois jours ! Et chez toi ?","It's been raining for three days! And where you are?"],[0,'Léo',"Il fait froid, mais il y a du soleil.","It's cold, but it's sunny."],[1,'Nora',"Tu as de la chance ! Tu fais quoi ce week-end ?","You're lucky! What are you doing this weekend?"],[0,'Léo',"S'il neige à la montagne, je vais skier. Et toi ?","If it snows in the mountains, I'm going skiing. And you?"],[1,'Nora',"Moi, je vais lire un bon livre au chaud.","I'm going to read a good book in the warm."]],
+  dq:[["Quel temps fait-il chez Nora ?",["Il pleut.","Il neige.","Il y a du soleil."],"« Il pleut depuis trois jours »"],["Léo va skier :",["s'il neige","s'il pleut","s'il fait chaud"],"« S'il neige à la montagne, je vais skier »"]],
+  b:[["En hiver il fait froid et il neige","In winter it is cold and it snows","En hiver il neige et il fait froid"],["S'il fait beau on mange dans le jardin","If the weather is nice we eat in the garden"]],
+  me:["Quelle est votre saison préférée ? Pourquoi ?","Je préfère l'automne parce que les couleurs sont belles. Il ne fait pas trop chaud et j'aime marcher dans la forêt."]},
+]},
+];
+const CLS = UNITS.flatMap(u => u.l.map((l, n) => Object.assign(l, {u, n: n + 1, it: l.x})));
+const CMAP = Object.fromEntries(CLS.map(l => [l.id, l]));
+
 /* ---------- Short sessions: data. S.sess: len, ideas done, log per day, run in progress. S.ear and S.exam.r: review dates ---------- */
 function SE(){ const s = S.sess || (S.sess = {}); s.ideas = s.ideas || {}; s.log = s.log || {}; s.len = s.len || 5; return s; }
 const earS = () => S.ear || (S.ear = {});
@@ -3037,17 +3316,17 @@ function xMiss(id, n, ok){ const r = exR(), k = id + '|' + n; if (!ok) r[k] = st
 /* the one queue: everything due, from every part of the app */
 function dueAll(){
   const g = {x:[], v:[], q:[], w:[], e:[]}, by = (a, b) => (a.due || '') < (b.due || '') ? -1 : 1;
-  for (const k in exR()) { const [id, n] = k.split('|'), st = exSet(id); if (st && st.it[+n] && isDue(exR()[k]) && !(CO.includes(st) && !ttsOK)) g.x.push({k:'x', id, n:+n, due: exR()[k].due}); }
+  for (const k in exR()) { const [id, n] = k.split('|'), st = exSet(id); if (st && st.it[+n] && isDue(exR()[k]) && !(CO.includes(st) && !hearOK())) g.x.push({k:'x', id, n:+n, due: exR()[k].due}); }
   g.v = dueCards().map(c => ({k:'v', i:c.i, t:c.t, due:c.due}));
   g.q = qDueCards().map(c => ({k:'q', id:c.id, m:c.m, due:c.due}));
   g.w = dueWords().map(k => ({k:'w', w:k, due:S.vocab[k].due}));
-  if (ttsOK) g.e = Object.keys(earS()).filter(k => EAR_MAP[k] && isDue(earS()[k])).map(k => ({k:'e', id:k, due:earS()[k].due}));
+  if (hearOK()) g.e = Object.keys(earS()).filter(k => EAR_MAP[k] && isDue(earS()[k])).map(k => ({k:'e', id:k, due:earS()[k].due}));
   const out = [], L = Object.values(g).map(a => a.sort(by));
   while (L.some(a => a.length)) L.forEach(a => { if (a.length) out.push(a.shift()); });
   return out;
 }
 const nextIdea = () => IDEAS.find(d => !SE().ideas[d.id]);
-const newEar = n => ttsOK ? EAR.filter(e => !earS()[e[0]]).slice(0, n).map(e => ({k:'e', id:e[0]})) : [];
+const newEar = n => hearOK() ? EAR.filter(e => !earS()[e[0]]).slice(0, n).map(e => ({k:'e', id:e[0]})) : [];
 function sessPlan(mode){
   const due = dueAll();
   if (mode === 'rev') return due.slice(0, 15);
@@ -3061,25 +3340,24 @@ function sessPlan(mode){
   if (mode > 2) { const p = QA_ALL.filter(q => !NOT_CAM.has(q.id)).map(q => ({q, s: ((S.qa.srs[q.id + '|ask'] || {}).b || 0) + Math.random() * 2})).sort((a, b) => a.s - b.s)[0].q; out.push({k:'c', id:p.id, ph:0}); }
   return out;
 }
-function planText(items){
-  const n = k => items.filter(k).length, r = n(x => !x.fresh && 'xvqw'.includes(x.k)), e = n(x => x.k === 'e'), p = (c, a, b) => c ? `${c} ${c === 1 ? a : b}` : '';
-  return [p(r, 'review', 'reviews'), p(n(x => x.k === 'n'), 'new idea', 'new ideas'), p(e, 'line to hear', 'lines to hear'), p(n(x => x.k === 'c'), 'exchange with Camille', 'exchanges with Camille')].filter(Boolean).join(' · ');
-}
-const ssRun = () => { const r = S.sess && S.sess.run; return r && r.d === todayStr() ? r : null; };
+const ssRun = () => { if (!UI.ss) return crsRun(); const r = S.sess && S.sess.run; return r && r.d === todayStr() ? r : null; };
 const ssCur = () => { const r = ssRun(); return r && r.items[r.i]; };
 function ssWeek(){ let n = 0; const d = new Date(), back = (d.getDay() + 6) % 7; for (let i = 0; i <= back; i++) n += SE().log[addDays(-i)] || 0; return n; }
 function ssPrep(it){
-  if (it.ready) return it; it.ready = 1; it.ok = null; it.given = '';
+  if (it.ready) { it.out = it.out || []; return it; } it.ready = 1; it.ok = null; it.given = ''; it.out = [];
+  if (it.k === 'b') { const w = bWords(it); it.tiles = [w[0], ...shuffle(w.slice(1))]; it.sel = [0]; }
+  if (it.k === 'h') { const d = CMAP[it.id].d; it.opts = shuffle([d[it.n][3], ...shuffle(d.filter((x, n) => n !== it.n)).slice(0, 3).map(x => x[3])]); }
+  if (it.k === 'd') it.opts = shuffle(CMAP[it.id].dq[it.n][1]);
   if (it.k === 'v') { it.p = Math.floor(Math.random() * 6); it.sub = pick(SUBS[it.p]); }
   if (it.k === 'x') { const q = exSet(it.id).it[it.n]; it.opts = q.o ? shuffle(q.o) : null; }
   if (it.k === 'q' && it.m === 'ans') it.opts = qOptions(QA_MAP[it.id]);
   if (it.k === 'w') {
     const e = S.vocab[it.w]; if (!e) return it;
-    if ((e.b || 0) < 2) { const pool = [...new Set([...Object.values(S.vocab).map(x => x.en), ...QA_THEMES.flatMap(t => t.w.map(w => w[1]))])].filter(x => x && x !== e.en); it.opts = shuffle([e.en, ...shuffle(pool).slice(0, 3)]); }
+    if (it.cl ? !it.ty : (e.b || 0) < 2) { const pool = [...new Set(it.cl ? CMAP[it.cl].w.map(w => w[1]) : [...Object.values(S.vocab).map(x => x.en), ...QA_THEMES.flatMap(t => t.w.map(w => w[1]))])].filter(x => x && x !== e.en); it.opts = shuffle([e.en, ...shuffle(pool).slice(0, 3)]); }
   }
   return it;
 }
-const ssValid = it => it.k === 'v' ? !!VMAP[it.i] : it.k === 'w' ? !!S.vocab[it.w] : it.k === 'x' ? !!(exSet(it.id) && exSet(it.id).it[it.n]) : it.k === 'q' || it.k === 'c' ? !!QA_MAP[it.id] : it.k === 'e' ? !!EAR_MAP[it.id] : IDEAS.some(d => d.id === it.id);
+const ssValid = it => it.k === 'v' ? !!VMAP[it.i] : it.k === 'w' ? !!S.vocab[it.w] : it.k === 'x' ? !!(exSet(it.id) && exSet(it.id).it[it.n]) && (hearOK() || !CO.includes(exSet(it.id))) : it.k === 'q' || it.k === 'c' ? !!QA_MAP[it.id] : it.k === 'e' ? !!EAR_MAP[it.id] && hearOK() : it.k === 'n' ? IDEAS.some(d => d.id === it.id) : !!CMAP[it.id];
 /* prompt and right answer, for the result line and the summary */
 function ssKey(it){
   if (it.k === 'v') return {p:`${it.sub}, ${it.i}, ${TENSES[it.t].toLowerCase()}`, a: withPron(it.p, conj(VMAP[it.i], it.t)[it.p], it.sub)};
@@ -3087,6 +3365,9 @@ function ssKey(it){
   if (it.k === 'x') { const q = exSet(it.id).it[it.n]; return {p:q.q, a: q.o ? q.o[0] : q.a[0]}; }
   if (it.k === 'q') { const q = QA_MAP[it.id]; return it.m === 'ans' ? {p: qShow(qForms(q, 't')[1]), a:q.a[0]} : {p:q.en, a: qShow(qForms(q, 't')[1])}; }
   if (it.k === 'e') return {p: EAR_MAP[it.id][2], a: EAR_MAP[it.id][1]};
+  if (it.k === 'b') return {p: CMAP[it.id].b[it.n][1], a: CMAP[it.id].b[it.n][0]};
+  if (it.k === 'h') return {p: CMAP[it.id].d[it.n][2], a: CMAP[it.id].d[it.n][3]};
+  if (it.k === 'd') return {p: CMAP[it.id].dq[it.n][0], a: CMAP[it.id].dq[it.n][1][0]};
   return {p:'', a:''};
 }
 
@@ -3110,24 +3391,25 @@ const noFrVoice = () => { if (SND.api) return false; try { const v = speechSynth
 /* ---------- Short sessions: grading and flow ---------- */
 function ssStart(mode){
   const s = SE(), items = sessPlan(mode); if (!items.length) return;
-  s.run = {d: todayStr(), mode, items, i:0, c:0, n:0, miss:[]}; UI.ss = true; UI.tab = 'today'; UI.ssHint = false; ssPrep(items[0]); save();
+  s.run = {d: todayStr(), mode, items, i:0, c:0, n:0, miss:[]}; ssLeave(); UI.ss = true; UI.all = UI.vl = false; UI.tab = 'today'; ssPrep(items[0]); save();
 }
 function ssGrade(it, ok){
-  const r = ssRun(); it.ok = ok; r.n++; if (ok) r.c++;
+  const r = ssRun(); r.n++; if (ok) r.c++;
   if (!it.retry) {
     if (it.k === 'v') { recordAttempt(it.i, ok, it.t); S.drill.a++; if (ok) S.drill.c++; else S.srs[it.i + '|' + it.t].due = addDays(1); }
     if (it.k === 'w') { gradeWord(it.w, ok); if (!ok) S.vocab[it.w].due = addDays(1); }
     if (it.k === 'q') { qGrade(it.id, it.m, ok); if (!ok) S.qa.srs[it.id + '|' + it.m].due = addDays(1); }
     if (it.k === 'x') { const k = it.id + '|' + it.n; exR()[k] = step(exR()[k], ok); }
     if (it.k === 'e') earS()[it.id] = step(earS()[it.id], ok);
-    if (!ok) { r.miss.push(ssKey(it)); const again = {k:it.k, i:it.i, t:it.t, w:it.w, id:it.id, n:it.n, m:it.m, retry:1}, at = r.items.findIndex((x, n) => n > r.i && x.k === 'c'); r.items.splice(at < 0 ? r.items.length : at, 0, again); }
+    if (!ok) r.miss.push(ssKey(it));
   }
   save();
 }
 function ssNext(){
   const r = ssRun(), it = ssCur(); if (!r || !it) return;
   if (it.k === 'n') SE().ideas[it.id] = todayStr();
-  micStop(); UI.ssHint = false; r.i++;
+  if (it.k === 'cw') crsWords(it.id);
+  ssLeave(); r.i++;
   while (r.i < r.items.length && !ssValid(r.items[r.i])) r.i++;
   if (r.i >= r.items.length) ssDone(r); else ssPrep(r.items[r.i]);
   save(); render('ss-in'); window.scrollTo({top:0});
@@ -3135,38 +3417,65 @@ function ssNext(){
 }
 function ssDone(r){
   if (r.done) return; r.done = 1; const s = SE(), t = todayStr();
+  if (r.crs) { const c = CS(), p = c.done[r.crs]; c.done[r.crs] = {d:t, c:r.c, n:r.n, t:((p && p.t) || 0) + 1}; c.last = r.crs; }
   s.log[t] = (s.log[t] || 0) + 1; for (const k in s.log) if (k < addDays(-60)) delete s.log[k];
   if (S.lastDone !== t) { S.streak = S.lastDone === yesterdayStr() ? S.streak + 1 : 1; S.lastDone = t; }
 }
 
 /* ---------- Short sessions: views ---------- */
-function sessHero(){
-  const s = SE(), r = ssRun(), due = dueAll().length, wk = ssWeek(), open = r && !r.done, plan = sessPlan(s.len);
-  return `<section class="ss-hero"><p class="eyebrow">Start here</p><h2>${open ? 'Finish your session' : `Your ${s.len} minutes`}</h2>
-    <p>${open ? `${r.items.length - r.i} steps left.` : esc(planText(plan))}</p>
-    ${open ? `<div class="row"><button class="btn" data-act="ssResume">Continue</button><button class="ss-l" data-act="ssDrop">Start a new one</button></div>`
-      : `<div class="row"><div class="seg" role="group" aria-label="Session length">${[2, 5, 10].map(n => `<button class="${s.len === n ? 'on' : ''}" aria-pressed="${s.len === n}" data-act="ssLen" data-n="${n}">${n} min</button>`).join('')}</div><button class="btn" data-act="ssGo">Start</button></div>`}
-    <div class="row">${due ? `<button class="ss-l" data-act="ssMode" data-m="rev">Reviews only (${due} due)</button>` : '<span class="ss-s">Nothing due for review</span>'}${ttsOK ? `<button class="ss-l" data-act="ssMode" data-m="ear">Ear training, 5 lines</button>` : ''}</div>
-    <p class="ss-s">${wk ? `${wk} ${wk === 1 ? 'session' : 'sessions'} this week` : 'No sessions yet this week'}</p></section>`;
-}
-const ssOpts = (it, right) => `<div class="opts">${it.opts.map((o, n) => `<button class="opt ${it.ok !== null ? (o === right ? 'right' : n === it.pick ? 'wrong' : '') : ''}" data-act="ssPick" data-n="${n}" ${it.ok !== null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+const ssOpts = (it, right) => `<div class="opts">${it.opts.map((o, n) => { const out = (it.out || []).includes(n) || (it.ok === false && n === it.pick); return `<button class="opt ${it.ok !== null && o === right ? 'right' : out ? 'wrong' : ''}" data-act="ssPick" data-n="${n}" ${it.ok !== null || out ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>`;
 const ssInput = (ph, label) => `<div class="dl-a"><input id="ss-in" class="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${ph}" data-enter="ssType" aria-label="${label}"><button class="btn" data-act="ssType">Check</button></div>`;
-const KIND = {v:'Verb', w:'Word', q:'Question', x:'Class book', e:'Ear training', n:'New idea', c:'Camille'};
+const KIND = {v:'Verb', w:'Word', q:'Question', x:'Class book', e:'Ear training', n:'New idea', c:'Camille', cw:'New words', cg:'How it works', b:'Build the sentence', h:'Listening', d:'Conversation', me:'Your turn'};
+const kindOf = (it, r) => (it.k === 'h' && !hearOK() ? 'Reading' : r.crs && it.k === 'x' && it.fresh ? 'Practice' : KIND[it.k]) + (r.crs && !it.fresh && !it.cl && 'vwxq'.includes(it.k) ? ' · from earlier' : '');
 function ssItemHTML(it){
   const key = ssKey(it), nxt = l => `<div><button class="btn" id="ss-next" data-act="ssNext">${l || 'Next'}</button></div>`;
-  const fb = why => it.ok === null ? '' : `<div class="fb ${it.ok ? 'ok' : 'no'}">${it.ok ? 'Correct.' : `Not quite.${it.given ? ` You wrote "${esc(it.given)}".` : ''}`} <b>${esc(key.a)}</b> ${it.ok && it.given ? accNote(it.given, key.a) : ''}</div>${why ? `<p class="foot-note">${esc(why)}</p>` : ''}${nxt()}`;
-  if (it.k === 'n') { const d = IDEAS.find(x => x.id === it.id); return `<p class="big">${esc(d.ti)}</p><p style="font-size:17px">${esc(d.t)}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${nb(d.ex)}</p><p class="q-en">${esc(d.en)}</p>${ttsOK ? `<div><button class="link" data-act="say" data-say="${esc(d.ex)}">Listen</button></div>` : ''}</div>${nxt('Got it, try it')}`; }
-  if (it.k === 'v') { const v = VMAP[it.i]; return `<p class="big">${esc(it.sub)} <span class="inf">${esc(v.i)}</span></p><p class="muted">${esc(v.en)} · ${TENSES[it.t]}</p>${it.ok === null ? ssInput(it.t === 'pc' ? 'e.g. ai parlé' : it.t === 'fp' ? 'e.g. vais parler' : 'verb form', 'Verb form') : fb()}`; }
-  if (it.k === 'w') { const e = S.vocab[it.w]; return it.opts ? `<p class="big">${esc(it.w)}</p>${ssOpts(it, e.en)}${it.ok === null ? '' : `<p class="foot-note">${esc(e.ex || '')}</p>${nxt()}`}` : `<p class="muted">Say it in French</p><p class="big">${esc(e.en)}</p>${it.ok === null ? ssInput('type the French word', 'French word') : fb(e.ex)}`; }
-  if (it.k === 'q') { const q = QA_MAP[it.id]; return it.m === 'ans' ? `<p class="muted">Someone asks you:</p><p class="big">${nb(key.p)}</p>${ssOpts(it, key.a)}${it.ok === null ? '' : nxt()}` : `<p class="muted">Ask a friend in French:</p><p class="big">${esc(q.en)}</p>${it.ok === null ? ssInput('any natural form', 'Your question') : fb() }`; }
-  if (it.k === 'x') { const st = exSet(it.id), q = st.it[it.n]; return `${CE.includes(st) ? `<div class="ex-doc">${esc(st.tx)}</div>` : ''}${CO.includes(st) ? `<div><button class="btn sm ghost" data-act="ssPlay">Play the recording</button></div>` : ''}<p class="ex-q">${nb(q.q)}</p>${q.o ? ssOpts(it, q.o[0]) + (it.ok === null ? '' : `<p class="foot-note">${esc(q.w)}</p>${nxt()}`) : it.ok === null ? ssInput('missing word', 'Missing word') : fb(q.w)}`; }
+  const listen = t => ttsOK ? `<button class="link sm-l" data-act="say" data-say="${esc(t)}">Listen</button>` : '';
+  const moving = UI.mv === it ? `<p class="foot-note">Moving on in a few seconds. <button class="link" data-act="ssStay">Stay here</button></p>` : '';
+  /* after a wrong try, before the answer is shown */
+  const again = typed => it.ok === null && it.tr ? `<p class="fb no" role="status">Not quite. ${3 - it.tr === 1 ? 'One more try.' : 'Try again.'}${typed && it.tr > 1 ? ` Hint: <b>${esc(mask(key.a))}</b>` : ''}</p>` : '';
+  const late = it.ok && it.tr > 1 ? ' It comes back tomorrow, so it sticks.' : '';
+  const fb = why => it.ok === null ? '' : `<div class="fb ${it.ok ? 'ok' : 'no'}" role="status">${it.ok ? 'Correct.' : `Here is the answer.${it.given ? ` You wrote "${esc(it.given)}".` : ''}`} <b>${esc(key.a)}</b> ${it.ok && it.given ? accNote(it.given, key.a) : ''}</div>${why ? `<p class="foot-note">${esc(why)}</p>` : ''}${moving}${nxt()}`;
+  const end = why => it.ok === null ? '' : `${it.ok ? '' : `<div class="fb no" role="status">Here is the answer: <b>${esc(key.a)}</b></div>`}${why ? `<p class="foot-note">${esc(why)}</p>` : ''}${moving}${nxt()}`;
+  const type = (ph, label) => it.ok === null ? again(true) + ssInput(ph, label) : '';
+  const cant = `<button class="link" data-act="quiet">Can't listen now</button>`;
+  if (it.k === 'cw') { const l = CMAP[it.id]; return `<h1 style="margin:0">${esc(l.ti)}</h1><p class="lede">After this lesson you can ${esc(l.can)}.</p><div class="tscroll"><table><tbody>${l.w.map(w => `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td style="text-align:right">${listen(w[0])}</td></tr>`).join('')}</tbody></table></div>${nxt()}`; }
+  if (it.k === 'cg') { const g = CMAP[it.id].g; return `<p class="big">${esc(g[0])}</p><p style="font-size:17px">${esc(g[1])}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${nb(g[2])}</p><p class="q-en">${esc(g[3])}</p>${ttsOK ? `<div>${listen(g[2])}</div>` : ''}</div>${nxt()}`; }
+  if (it.k === 'b') {
+    const b = CMAP[it.id].b[it.n], used = new Set(it.sel);
+    return `<p class="muted">Tap the words in order.</p><p class="ex-q">${esc(b[1])}</p>
+      ${it.ok === null ? `${again()}<div class="b-line" aria-label="Your sentence">${it.sel.map((n, k) => `<button class="chip" ${k ? `data-act="bDel" data-n="${k}"` : 'disabled'}>${esc(it.tiles[n])}</button>`).join('')}</div><div class="chips b-pool">${it.tiles.map((w, n) => used.has(n) ? '' : `<button class="chip" data-act="bAdd" data-n="${n}">${esc(w)}</button>`).join('')}</div>`
+        : `<div class="fb ${it.ok ? 'ok' : 'no'}" role="status">${it.ok ? 'Correct.' : 'Here is the answer.'} <b>${esc(it.ok ? it.sel.map(n => it.tiles[n]).join(' ') : key.a)}</b> ${listen(key.a)}</div>${moving}${nxt()}`}`;
+  }
+  if (it.k === 'h') {
+    const x = CMAP[it.id].d[it.n], hear = hearOK();
+    return `<p class="muted">${hear ? 'Listen. What does it mean?' : 'Read. What does it mean?'}</p>${hear ? `<div class="row"><button class="btn ${it.ok === null ? '' : 'ghost'}" data-act="crsPlay">Play</button>${it.ok === null ? cant : ''}</div>` : ''}
+      ${!hear || it.ok !== null ? `<p class="ex-q">${nb(x[2])}</p>` : ''}${again()}${ssOpts(it, key.a)}${end()}`;
+  }
+  if (it.k === 'd') {
+    const l = CMAP[it.id], hear = hearOK(), show = !hear || UI.dt || it.ok !== null;
+    return `${hear ? `<div class="row"><button class="btn ${it.ok === null ? '' : 'ghost'}" data-act="crsPlay">Play the conversation</button>${it.ok === null ? `<button class="link" data-act="crsText">${UI.dt ? 'Hide the text' : 'Show the text'}</button>${cant}` : ''}</div>` : ''}
+      ${show ? `<div class="ex-doc" style="display:grid;gap:8px">${l.d.map(x => `<div><span class="lbl">${esc(x[1])}</span>${nb(x[2])}${UI.den ? `<div class="tk-en">${esc(x[3])}</div>` : ''}</div>`).join('')}</div><div><button class="link" data-act="crsEn">${UI.den ? 'Hide English' : 'Show English'}</button></div>` : ''}
+      <p class="ex-q">${nb(key.p)}</p>${again()}${ssOpts(it, key.a)}${end(l.dq[it.n][2])}`;
+  }
+  if (it.k === 'me') {
+    const l = CMAP[it.id], t = CS().mine[it.id] || '', tips = UI.dt && t.trim() ? talkTips(t) : [];
+    return `<p class="ex-q">${nb(l.me[0])}</p><p class="q-en">Say it aloud or type it. Nothing is marked.</p>
+      <textarea rows="4" data-cme="${it.id}" spellcheck="false" placeholder="Écrivez ici. Accents are optional." aria-label="Your answer">${esc(t)}</textarea>
+      ${UI.dt ? `${tips.length ? `<p class="foot-note">${esc(tips.join(' '))}</p>` : ''}<div class="takeaway"><p class="eyebrow">One possible answer</p><p style="font:400 18px/1.5 var(--display)">${nb(l.me[1])}</p>${ttsOK ? `<div>${listen(l.me[1])}</div>` : ''}</div>` : ''}
+      <div class="row"><button class="btn" id="ss-next" data-act="ssNext">Next</button><button class="link" data-act="crsModel">${UI.dt ? 'Hide the example' : 'Show an example'}</button></div>`;
+  }
+  if (it.k === 'n') { const d = IDEAS.find(x => x.id === it.id); return `<p class="big">${esc(d.ti)}</p><p style="font-size:17px">${esc(d.t)}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${nb(d.ex)}</p><p class="q-en">${esc(d.en)}</p>${ttsOK ? `<div><button class="link" data-act="say" data-say="${esc(d.ex)}">Listen</button></div>` : ''}</div>${nxt()}`; }
+  if (it.k === 'v') { const v = VMAP[it.i]; return `<p class="big">${esc(it.sub)} <span class="inf">${esc(v.i)}</span></p><p class="muted">${esc(v.en)} · ${TENSES[it.t]}</p>${type(it.t === 'pc' ? 'e.g. ai parlé' : it.t === 'fp' ? 'e.g. vais parler' : 'verb form', 'Verb form')}${fb()}`; }
+  if (it.k === 'w') { const e = S.vocab[it.w]; return it.opts ? `<p class="big">${esc(it.w)}</p>${again()}${ssOpts(it, e.en)}${end(e.ex)}` : `<p class="muted">Say it in French</p><p class="big">${esc(e.en)}</p>${type('type the French word', 'French word')}${fb(e.ex)}`; }
+  if (it.k === 'q') { const q = QA_MAP[it.id]; return it.m === 'ans' ? `<p class="muted">Someone asks you:</p><p class="big">${nb(key.p)}</p>${again()}${ssOpts(it, key.a)}${end()}` : `<p class="muted">Ask a friend in French:</p><p class="big">${esc(q.en)}</p>${type('any natural form', 'Your question')}${fb()}`; }
+  if (it.k === 'x') { const st = exSet(it.id), q = st.it[it.n]; return `${CE.includes(st) ? `<div class="ex-doc">${esc(st.tx)}</div>` : ''}${CO.includes(st) ? `<div class="row"><button class="btn sm ghost" data-act="ssPlay">Play the recording</button>${it.ok === null ? cant : ''}</div>` : ''}<p class="ex-q">${nb(q.q)}</p>${q.o ? again() + ssOpts(it, q.o[0]) + end(q.w) : type('missing word', 'Missing word') + fb(q.w)}`; }
   if (it.k === 'e') {
-    const e = EAR_MAP[it.id], c = it.ok === null ? null : earCheck(it.given, e[1]);
-    return `<p class="muted">Listen, then type what you hear. Play it as often as you like.</p><div class="row"><button class="btn ${it.ok === null ? '' : 'ghost'}" data-act="ssEar">Play</button><button class="btn ghost" data-act="ssEar" data-slow="1">Slower</button></div>
+    const e = EAR_MAP[it.id], c = it.given ? earCheck(it.given, e[1]) : null, open = it.ok === null;
+    return `<p class="muted">Listen, then type what you hear. Play it as often as you like.</p><div class="row"><button class="btn ${open ? '' : 'ghost'}" data-act="ssEar">Play</button><button class="btn ghost" data-act="ssEar" data-slow="1">Slower</button>${open ? cant : ''}</div>
       ${noFrVoice() ? `<p class="err">This device has no French voice installed, so the line may sound wrong. Add French under the device's speech or language settings.</p>` : ''}
-      ${!c ? ssInput('Écrivez la phrase', 'What you hear') : `<p class="ear-l">${c.words.map(([w, s]) => `<span class="${s === 2 ? '' : s === 1 ? 'sp' : 'ms'}">${esc(w)}</span>`).join(' ')}</p>
+      ${open ? `${it.tr && c ? `<p class="fb no" role="status">You caught ${c.heard} of ${c.total} words. ${it.tr > 1 ? 'One more try.' : 'Try again.'}</p><p class="ear-l">${c.words.map(([w, s]) => s ? esc(w) : `<span class="ms">${esc(it.tr > 1 ? mask(w) : '···')}</span>`).join(' ')}</p>` : ''}${ssInput('Écrivez la phrase', 'What you hear')}` : `<p class="ear-l">${c.words.map(([w, s]) => `<span class="${s === 2 ? '' : s === 1 ? 'sp' : 'ms'}">${esc(w)}</span>`).join(' ')}</p>
       <p class="q-en">${esc(e[2])}</p><p><b>${c.ok ? 'You heard every word.' : `You caught ${c.heard} of ${c.total} words.`}</b> <span class="muted">${c.ok ? '' : `You wrote "${esc(it.given)}".`}</span></p>
-      ${c.ok && !c.spell ? '' : `<p class="foot-note">${!c.ok && c.heard < c.total ? '<span class="ear-k ms">Red</span> words were missed. ' : ''}${c.spell ? '<span class="ear-k sp">Dotted</span> words sound right but are spelled differently.' : ''}</p>`}${nxt()}`}`;
+      ${c.ok && !c.spell ? '' : `<p class="foot-note">${!c.ok && c.heard < c.total ? '<span class="ear-k ms">Red</span> words were missed. ' : ''}${c.spell ? '<span class="ear-k sp">Dotted</span> words sound right but are spelled differently.' : ''}</p>`}${moving}${nxt()}`}`;
   }
   /* Camille: she asks, you answer, you ask back, she answers */
   const q = QA_MAP[it.id], b = (w, h) => `<div class="tk-m ${w}">${h}</div>`, l = t => ttsOK ? `<div class="tk-x"><button class="link sm-l" data-act="say" data-say="${esc(t)}">Listen</button></div>` : '';
@@ -3176,42 +3485,44 @@ function ssItemHTML(it){
   if (it.err) h += b('u', `<p>${nb(it.err)}</p>`) + b('c', `<p>Pardon, je n'ai pas compris. Tu peux répéter ?</p>`);
   if (it.ph > 1) h += b('u', `<p>${nb(it.a2)}</p>${note('Full question', it.mod)}${note('', it.tip2)}`) + b('c', `<p>${nb(it.r[0])}</p><p class="tk-en">${esc(it.r[1])}</p>${l(it.r[0])}`);
   h += '</div>';
-  if (it.ph > 1) return h + nxt('Finish');
+  if (it.ph > 1) return h + nxt();
   return h + `<p class="tlabel">${it.ph ? 'Your turn: ask Camille a question' : 'Your turn: answer'}</p><div class="dl-a"><input id="tk-in" class="ans" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${it.ph ? 'Posez une question' : 'Écrivez votre réponse'}" data-enter="ssTalk" aria-label="${it.ph ? 'Your question' : 'Your answer'}"><button class="btn" data-act="ssTalk">Send</button></div>
     <div class="row">${micOK() ? `<button class="btn sm ghost" id="tk-mic" data-act="tkMic">Speak</button>` : ''}<button class="link" data-act="ssHint">${UI.ssHint ? 'Hide help' : 'Help me'}</button><button class="link" data-act="ssNext">Skip</button><span class="src" id="tk-micn"></span></div>
     ${UI.ssHint ? `<div class="takeaway">${it.ph ? qFormsHTML(q, 't') : `<p style="font:400 18px/1.5 var(--display)">${esc(q.a[0])}</p>`}</div>` : ''}`;
 }
 function viewSess(){
-  const r = ssRun();
+  const r = ssRun(), l = r.crs && CMAP[r.crs];
   if (r.done) {
-    const m = [...new Map(r.miss.map(x => [x.p + x.a, x])).values()], left = dueAll().length;
-    return `<div class="page"><section class="sec"><p class="eyebrow">Session done</p><h1>${r.n ? `${r.c} of ${r.n} right` : 'Bien joué'}</h1>
-      <p class="lede">${m.length ? `${m.length} ${m.length === 1 ? 'item comes' : 'items come'} back tomorrow. The rest return later, just before you would forget them.` : 'Nothing missed. Everything returns later, just before you would forget it.'}</p>
-      ${m.length ? `<div class="exhibit"><p class="ex-cap">Look again<b>What to remember</b></p><ol class="sbs">${m.map(x => `<li><span class="en">${esc(x.p)}</span><span class="fr">${nb(x.a)}</span></li>`).join('')}</ol></div>` : ''}
-      <div class="row"><button class="btn" data-act="ssClose">Done for now</button><button class="btn ghost" data-act="ssGo">Another ${SE().len} minutes</button>${left ? `<button class="link" data-act="ssMode" data-m="rev">Reviews only (${left} due)</button>` : ''}</div></section></div>`;
+    const m = [...new Map(r.miss.map(x => [x.p + x.a, x])).values()], left = dueAll().length, look = m.length ? `<div class="exhibit"><p class="ex-cap">Look again<b>What to remember</b></p><ol class="sbs">${m.map(x => `<li><span class="en">${esc(x.p)}</span><span class="fr">${nb(x.a)}</span></li>`).join('')}</ol></div>` : '';
+    const back = m.length ? `${m.length} ${m.length === 1 ? 'item comes' : 'items come'} back tomorrow. The rest return later, just before you would forget them.` : 'Nothing missed. Everything returns later, just before you would forget it.';
+    if (l) {
+      const nx = CMAP[crsNextId()], vl = S.current && !S.current.completed;
+      return `<div class="page"><section class="sec"><p class="eyebrow">Lesson done · ${esc(l.u.fr)} ${l.n} of ${l.u.l.length}</p><h1>You can now ${esc(l.can)}.</h1>
+        <p class="lede">${r.n ? `${r.c} of ${r.n} right first time. ${back}` : 'You skipped the questions this time. The words come back in your reviews.'}</p>
+        <div class="row"><button class="btn" id="ss-next" data-act="crsNext">Next: ${esc(nx.ti)}</button></div>
+        <div class="row"><button class="link" data-act="crsAll">All topics</button>${vl ? `<button class="link" data-act="vlOpen">Verb lesson ${S.current.n}</button>` : ''}</div>${look}</section></div>`;
+    }
+    return `<div class="page"><section class="sec"><p class="eyebrow">Practice done</p><h1>${r.n ? `${r.c} of ${r.n} right` : 'On to the next'}</h1><p class="lede">${r.n ? back : 'Skipped for now. Nothing was counted against you.'}</p>
+      <div class="row"><button class="btn" id="ss-next" data-act="ssClose">Next: your lesson</button>${left ? `<button class="link" data-act="ssMode" data-m="rev">More reviews (${left} due)</button>` : ''}</div>${look}</section></div>`;
   }
-  const it = ssPrep(ssCur());
-  return `<div class="page"><section class="sec"><div class="tk-top"><span class="tlabel">${KIND[it.k]}${it.retry ? ' · second try' : ''}</span><button class="link" style="padding:0" data-act="ssClose">Pause</button></div>
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.items.length}" aria-valuenow="${r.i}" aria-label="Session progress"><i style="width:${Math.round(100 * r.i / r.items.length)}%"></i></div>
-    <div class="ss-card">${ssItemHTML(it)}</div></section></div>`;
+  const it = ssPrep(ssCur()), ask = it.ok === null && !['cw', 'cg', 'n', 'me', 'c'].includes(it.k);
+  return `<div class="page"><section class="sec"><div class="tk-top"><span class="tlabel">${l ? `${esc(l.u.fr)} ${l.n} of ${l.u.l.length} · ` : ''}${kindOf(it, r)}</span>${ttsOK ? `<button class="link" style="padding:0;flex:none" aria-pressed="${quietOn}" data-act="quiet">${quietOn ? 'Sound is off' : 'Sound is on'}</button>` : ''}</div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.items.length}" aria-valuenow="${r.i}" aria-label="Lesson progress"><i style="width:${Math.round(100 * r.i / r.items.length)}%"></i></div>
+    <div class="ss-card">${ssItemHTML(it)}</div>
+    <div class="row ss-foot"><button class="link" data-act="${l ? 'crsAll' : 'ssClose'}">${l ? 'All topics' : 'Back to your lesson'}</button>${ask ? `<button class="link" data-act="ssSkip">Skip</button>` : ''}</div></section></div>`;
 }
 Object.assign(ACT, {
-  ssLen: el => { SE().len = +el.dataset.n; save(); render(); },
-  ssGo: () => { ssStart(SE().len); ssOpen(); },
   ssMode: el => { ssStart(el.dataset.m); ssOpen(); },
-  ssResume: () => { UI.ss = true; ssOpen(); },
-  ssDrop: () => { SE().run = null; save(); render(); },
-  ssClose: () => { micStop(); sndStop(); const r = ssRun(); if (r && r.done) SE().run = null; UI.ss = false; save(); render(); window.scrollTo({top:0}); },
+  ssClose: () => { ssLeave(); const r = ssRun(); if (r && r.done) SE().run = null; UI.ss = false; save(); render(); window.scrollTo({top:0}); },
   ssNext: () => ssNext(),
   ssHint: () => { UI.ssHint = !UI.ssHint; render('tk-in'); },
   ssPlay: () => sayLines(exSet(ssCur().id).l),
   ssEar: el => { earSay(EAR_MAP[ssCur().id][1], el.dataset.slow); const i = document.getElementById('ss-in'); if (i) i.focus(); },
-  ssPick: el => { const it = ssCur(); if (!it || it.ok !== null) return; it.pick = +el.dataset.n; ssGrade(it, it.opts[it.pick] === (it.k === 'w' ? S.vocab[it.w].en : ssKey(it).a)); render('ss-next'); },
+  ssPick: el => { const it = ssCur(); if (!it || it.ok !== null) return; const n = +el.dataset.n, ok = it.opts[n] === (it.k === 'w' ? S.vocab[it.w].en : ssKey(it).a); if (it.out.includes(n)) return; if (!ok) it.out.push(n); ssTry(it, ok); },
   ssType: () => {
     const it = ssCur(), i = document.getElementById('ss-in'), g = i ? i.value.trim() : ''; if (!it || it.ok !== null) return; if (!g) { i && i.focus(); return; }
     it.given = g;
-    ssGrade(it, it.k === 'v' ? judge(g, VMAP[it.i], it.t, it.p).ok : it.k === 'w' ? bare(g) === bare(it.w) : it.k === 'q' ? qMatch(g, QA_MAP[it.id], 't') : it.k === 'e' ? earCheck(g, EAR_MAP[it.id][1]).ok : exSet(it.id).it[it.n].a.some(a => norm(a) === norm(g)));
-    render('ss-next');
+    ssTry(it, it.k === 'v' ? judge(g, VMAP[it.i], it.t, it.p).ok : it.k === 'w' ? bare(g) === bare(it.w) : it.k === 'q' ? qMatch(g, QA_MAP[it.id], 't') : it.k === 'e' ? earCheck(g, EAR_MAP[it.id][1]).ok : exSet(it.id).it[it.n].a.some(a => norm(a) === norm(g)));
   },
   ssTalk: () => {
     const it = ssCur(), i = document.getElementById('tk-in'), g = i ? i.value.trim().slice(0, 400) : ''; if (!it || it.k !== 'c') return; if (!g) { i && i.focus(); return; }
@@ -3219,13 +3530,105 @@ Object.assign(ACT, {
     if (it.ph === 0) { it.a1 = g; it.tip1 = looksEnglish(g) ? 'Try it in French next time.' : talkTips(g).join(' '); it.ph = 1; }
     else {
       const f = findQuestion(g, q.th, it.id);
-      if (!f) { it.err = g; UI.ssHint = true; }
+      if (!f) {
+        it.er = (it.er || 0) + 1; it.err = g; UI.ssHint = true;
+        if (it.er > 2) { it.err = ''; it.a2 = g; it.mod = qShow(qForms(q, 't')[1]); it.tip2 = ''; it.r = ["Ce n'est pas grave, on continue !", "No problem, let's carry on!"]; it.ph = 2; }
+      }
       else { it.err = ''; it.a2 = g; it.r = camSays(f.q.id); it.tip2 = [f.how === 'short' ? `In an exam, ask the whole question: ${qShow(qForms(f.q, 't')[1])}` : f.how === 'vous' ? 'Correct and formal. With a friend, use tu.' : '', ...talkTips(g)].filter(Boolean).join(' '); it.mod = f.how === 'near' ? qShow(qForms(f.q, 't')[1]) : ''; if (f.how === 'ok' || f.how === 'vous') qGrade(f.q.id, 'ask', true); it.ph = 2; }
     }
     save(); render(it.ph > 1 ? 'ss-next' : 'tk-in');
   },
 });
 function ssOpen(){ UI.tab = 'today'; render('ss-in'); window.scrollTo({top:0}); const c = ssCur(); if (c && c.k === 'e' && c.ok === null) earSay(EAR_MAP[c.id][1]); }
+
+/* ---------- Topic course: engine ----------
+   One flow with no start or finish: the page opens on the current card, Next moves on, and the last card completes the lesson.
+   S.course: done {id: date, right, asked, times}, last, cur, runs {id: cards in progress}, mine {id: your text}. It is saved only when you act, so an untouched lesson never outranks synced progress. */
+function CS(){ const c = S.course || (S.course = {}); c.done = c.done || {}; c.runs = c.runs || {}; c.mine = c.mine || {}; return c; }
+function crsNextId(){
+  const c = CS(), i = CLS.findIndex(l => l.id === c.last) + 1, order = [...CLS.slice(i), ...CLS.slice(0, i)];
+  return (order.find(l => !c.done[l.id]) || order.sort((a, b) => c.done[a.id].d < c.done[b.id].d ? -1 : c.done[a.id].d > c.done[b.id].d ? 1 : 0)[0]).id;
+}
+function crsBuild(id){
+  const l = CMAP[id], ws = shuffle(l.w), mc = ws.slice(0, 3), ty = ws.slice(3).sort((a, b) => a[0].length - b[0].length).slice(0, 2);
+  const say = shuffle(l.d.map((x, n) => n).filter(n => wc(l.d[n][2]) > 3)).slice(0, 2);
+  const due = dueAll().filter(x => x.k !== 'e' && !(x.k === 'x' && (x.id === id || CO.includes(exSet(x.id)))) && !(x.k === 'w' && l.w.some(w => w[0] === x.w))).slice(0, 3);
+  return {crs:id, i:0, c:0, n:0, miss:[], items:[{k:'cw', id}, ...mc.map(w => ({k:'w', w:w[0], cl:id})), ...ty.map(w => ({k:'w', w:w[0], cl:id, ty:1})), {k:'cg', id}, ...l.x.map((q, n) => ({k:'x', id, n, fresh:1})),
+    {k:'b', id, n:0}, ...say.map(n => ({k:'h', id, n})), {k:'d', id, n:0}, {k:'d', id, n:1}, {k:'b', id, n:1}, ...due, {k:'me', id}]};
+}
+function crsRun(){
+  const c = CS(); if (!CMAP[c.cur]) c.cur = crsNextId();
+  const r = c.runs[c.cur] || (c.runs[c.cur] = crsBuild(c.cur));
+  if (!r.done) { while (r.i < r.items.length && !ssValid(r.items[r.i])) r.i++; if (r.i >= r.items.length) ssDone(r); }
+  return r;
+}
+function crsGo(id){
+  const c = CS(); for (const k in c.runs) if (c.runs[k].done || (!c.runs[k].i && k !== id)) delete c.runs[k];
+  c.cur = id; ssLeave(); UI.ss = UI.all = UI.vl = false; UI.tab = 'today'; save(); render(); window.scrollTo({top:0});
+}
+function crsWords(id){ CMAP[id].w.forEach(w => { if (!S.vocab[w[0]]) S.vocab[w[0]] = {en:w[1], pos:w[2], d:todayStr(), b:0, due:addDays(1), ex:''}; }); }
+const lcf = s => s.charAt(0).toLowerCase() + s.slice(1);
+const bWords = it => lcf(CMAP[it.id].b[it.n][0]).split(' ');
+
+/* ---------- Answers: up to three tries, then the answer is shown and the lesson moves on. Only the first try counts for reviews ---------- */
+function ssTry(it, ok){
+  it.tr = (it.tr || 0) + 1; if (it.tr === 1) ssGrade(it, ok);
+  if (ok) it.ok = true;
+  else if (it.tr >= 3 || (it.opts && it.opts.length - it.out.length < 2)) {
+    it.ok = false; clearTimeout(UI.mvT); UI.mv = it;
+    UI.mvT = setTimeout(() => { if (UI.mv !== it) return; UI.mv = null; if (UI.tab === 'today' && !UI.all && !UI.vl && ssCur() === it) ssNext(); }, 6000);
+  }
+  save(); render(it.ok === null ? 'ss-in' : 'ss-next');
+}
+function ssLeave(){ clearTimeout(UI.mvT); UI.mv = null; UI.dt = false; UI.den = false; UI.ssHint = false; micStop(); sndStop(); const i = document.getElementById('ss-in'); if (i) i.value = ''; }
+const mask = a => String(a).replace(/\p{L}+/gu, w => w[0] + '·'.repeat(w.length - 1));
+
+/* ---------- Topic course: the list of topics and other practice ---------- */
+function viewAll(){
+  const c = CS(), cur = c.cur || crsNextId(), n = CLS.filter(l => c.done[l.id]).length, due = dueAll().length, s = SE(), wk = ssWeek(), v = S.current;
+  const chip = l => c.done[l.id] ? `<span class="stat-chip m">Done</span>` : c.runs[l.id] && c.runs[l.id].i ? `<span class="stat-chip t">Started</span>` : l.id === cur ? '<span class="stat-chip t">Next</span>' : '<span class="stat-chip">New</span>';
+  const row = (act, a, b, extra) => `<div class="vrow"><button class="vbtn" data-act="${act}"${extra || ''}><span class="vinf">${a}</span><span class="ven">${b}</span></button></div>`;
+  return `<div class="page"><section class="sec"><div><button class="link" data-act="crsBack">Back to your lesson</button></div><p class="eyebrow">All topics</p><h1>French for everyday life</h1>
+    <p class="lede">${n} of ${CLS.length} lessons done. Tap any lesson to open it. Your place in the others is kept.</p></section>
+    ${UNITS.map((u, k) => `<section class="sec"><div class="sec-head"><span class="sec-num">${pad(k + 1)}</span><h2>${esc(u.fr)}</h2><p class="sec-sub">${esc(u.en)} · goes with Inspire 1, ${/ /.test(u.bk) ? 'lessons' : 'lesson'} ${u.bk}</p></div>
+      <div>${u.l.map(l => `<div class="vrow"><button class="vbtn" data-act="crsOpen" data-id="${l.id}"><span class="vinf">${esc(l.ti)}</span><span class="ven">${esc(l.can.charAt(0).toUpperCase() + l.can.slice(1))}</span></button>${chip(l)}</div>`).join('')}</div></section>`).join('')}
+    <section class="sec"><div class="sec-head"><span class="sec-num">+</span><h2>More practice</h2><p class="sec-sub">Each one opens straight away. ${wk ? `${wk} ${wk === 1 ? 'lesson or session' : 'lessons and sessions'} finished this week.` : ''}</p></div><div>
+      ${row('vlOpen', 'Verb lesson ' + v.n, v.completed ? 'Done for today' : 'Five verbs, a short text, gaps and grammar')}
+      ${due ? row('ssMode', 'Reviews', `${due} due, up to 15 at a time`, ' data-m="rev"') : ''}
+      ${hearOK() ? row('ssMode', 'Ear training', 'Type what you hear, 5 lines', ' data-m="ear"') : ''}
+      <div class="vrow"><div class="vbtn" style="cursor:default"><span class="vinf">Quick mix</span><span class="ven">Reviews, one class book point and a chat with Camille</span></div>
+        <div class="seg" role="group" aria-label="Quick mix length">${[2, 5, 10].map(m => `<button data-act="ssMix" data-n="${m}">${m} min</button>`).join('')}</div></div></div></section></div>`;
+}
+Object.assign(ACT, {
+  crsAll: () => { ssLeave(); UI.all = true; UI.ss = false; render(); window.scrollTo({top:0}); },
+  crsBack: () => { UI.all = UI.vl = UI.ss = false; render(); window.scrollTo({top:0}); },
+  crsOpen: el => crsGo(el.dataset.id),
+  crsNext: () => { const id = crsNextId(); crsGo(id); },
+  crsText: () => { UI.dt = !UI.dt; render(); },
+  crsEn: () => { UI.den = !UI.den; render(); },
+  crsPlay: () => { const it = ssCur(), l = CMAP[it.id]; it.k === 'h' ? sndPlay([[l.d[it.n][0], l.d[it.n][2]]], 0.9) : sayLines(l.d.map(x => [x[0], x[2]])); },
+  crsModel: () => { UI.dt = !UI.dt; render(); },
+  bAdd: el => { const it = ssCur(); if (it.ok === null) { it.sel.push(+el.dataset.n); if (it.sel.length === it.tiles.length) bCheck(it); else { save(); render(); } } },
+  bDel: el => { const it = ssCur(); if (it.ok === null) { it.sel.splice(+el.dataset.n, 1); save(); render(); } },
+  quiet: () => {
+    quietOn = !quietOn; try { localStorage.setItem('vdj-quiet', quietOn ? '1' : '0'); } catch (e) {} sndStop();
+    if (UI.tab === 'today' && !UI.all && !UI.vl) { const it = ssCur(); if (it && it.ok === null && !ssValid(it)) { ssNext(); return; } }
+    render();
+  },
+  ssSkip: () => ssNext(),
+  ssStay: () => { clearTimeout(UI.mvT); UI.mv = null; render('ss-next'); },
+  ssMix: el => { SE().len = +el.dataset.n; ssStart(SE().len); ssOpen(); },
+  vlOpen: () => { ssLeave(); UI.all = UI.ss = false; UI.vl = true; render(); window.scrollTo({top:0}); },
+  vlNext: () => { const c = S.current; UI.sheet = null; if ((c.step || 0) < 5) { c.step = (c.step || 0) + 1; save(); render(); window.scrollTo({top:0}); } else completeLesson(); },
+  vlPrev: () => { const c = S.current; UI.sheet = null; c.step = Math.max(0, (c.step || 0) - 1); save(); render(); window.scrollTo({top:0}); },
+});
+/* the last word placed checks the sentence. After a miss, the words that are right so far stay in place */
+function bCheck(it){
+  const b = CMAP[it.id].b[it.n], got = it.sel.map(n => it.tiles[n]), want = bWords(it), ok = got.join(' ') === want.join(' ') || (!!b[2] && got.join(' ') === lcf(b[2]));
+  if (!ok && (it.tr || 0) < 2) { let k = 0; while (got[k] === want[k]) k++; it.sel = it.sel.slice(0, Math.max(1, k)); }
+  ssTry(it, ok);
+}
+document.addEventListener('input', e => { const id = e.target.dataset && e.target.dataset.cme; if (id) { CS().mine[id] = e.target.value; save(); } });
 
 /* ---------- Standalone: keeping progress when the file is replaced ---------- */
 /* 1 same browser: localStorage under one fixed key. 2 linked progress file (Chrome, Edge on a computer). 3 a copy of the app with the progress inside. */
