@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-page="french">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-po1E6UeQfrOcEbF9UssWjcM3Spzi+MRqONLejo1efsg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YLWpbANJ2fNG1HkWNso2jB91nCK//NKhbAZZvvs2BGI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -164,6 +164,7 @@ button.w{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;
 button.w.gl{color:var(--accent);font-weight:500;border-bottom:2px solid var(--accent)}
 button.w.vb{border-bottom:1px dashed var(--ink-2)}
 button.w.pl:hover{background:var(--surface)}
+.nw{white-space:nowrap}
 .loading{display:flex;align-items:center;gap:12px;color:var(--ink-2)}
 .spin{width:18px;height:18px;border:2px solid var(--rule);border-top-color:var(--accent);border-radius:50%;animation:sp 0.9s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -1450,6 +1451,12 @@ function renderSheet(){
     el.innerHTML = `${close}<span class="tlabel">New word${g.pos ? ' · ' + esc(g.pos) : ''}</span>
       <div class="sh-w">${esc(g.fr)}</div><p style="font-size:17px">${esc(g.en)}</p>${g.base && g.base.toLowerCase() !== g.fr.toLowerCase() ? `<p class="src">Dictionary form: ${esc(g.base)}</p>` : ''}
       <div class="row">${listen(g.base || g.fr)}<span class="src">${saved ? 'In your words' : 'Saved to your words when you complete the lesson'}</span></div>`;
+  } else if (s.type === 't') {
+    const ms = lxLook(s.w), saved = ms[0] && !!S.vocab[ms[0].b], one = ms.length === 1;
+    el.innerHTML = `${close}<span class="tlabel">Word</span><div class="sh-w">${esc(s.w)}</div>
+      ${ms.map(m => `<div><p style="font-size:17px">${one ? '' : `<b>${esc(m.b)}</b> · `}${esc(m.en)}</p>${m.n || (one && m.b.toLowerCase() !== s.w.toLowerCase()) ? `<p class="src">${one && m.b.toLowerCase() !== s.w.toLowerCase() ? `Dictionary form: ${esc(m.b)}${m.n ? '. ' : ''}` : ''}${m.n ? `Verb: ${esc(m.n)}` : ''}</p>` : ''}</div>`).join('')}
+      ${s.en ? `<p style="font-size:15px">This sentence: ${esc(s.en)}</p>` : ''}
+      <div class="row">${listen(s.w)}${/['’]$/.test(s.w) ? '' : saved ? '<span class="src">In your words</span>' : `<button class="btn sm" data-act="tapAdd">Add to my words</button>`}</div>`;
   } else if (s.type === 'v') {
     const allowed = allowedVerbs();
     const hits = (FORMS.get(s.w) || []).filter(h => allowed.has(h.i));
@@ -3452,7 +3459,7 @@ function ssPrep(it){
   if (it.k === 'q' && it.m === 'ans') it.opts = qOptions(QA_MAP[it.id]);
   if (it.k === 'w') {
     const e = S.vocab[it.w]; if (!e) return it;
-    if (it.cl ? !it.ty : (e.b || 0) < 2) { const pool = [...new Set(it.cl ? CMAP[it.cl].w.map(w => w[1]) : [...Object.values(S.vocab).map(x => x.en), ...QA_THEMES.flatMap(t => t.w.map(w => w[1]))])].filter(x => x && x !== e.en); it.opts = shuffle([e.en, ...shuffle(pool).slice(0, 3)]); }
+    if (it.ty ? false : it.cl ? true : (e.b || 0) < 2) { const pool = [...new Set(it.cl ? CMAP[it.cl].w.map(w => w[1]) : [...Object.values(S.vocab).map(x => x.en), ...QA_THEMES.flatMap(t => t.w.map(w => w[1]))])].filter(x => x && x !== e.en); it.opts = shuffle([e.en, ...shuffle(pool).slice(0, 3)]); }
   }
   return it;
 }
@@ -3494,8 +3501,9 @@ function ssStart(mode){
   s.run = {d: todayStr(), mode, items, i:0, c:0, n:0, miss:[]}; ssLeave(); UI.ss = true; UI.all = UI.vl = false; UI.tab = 'today'; ssPrep(items[0]); save();
 }
 function ssGrade(it, ok){
+  if (it.retry) return; /* a word asked once more is practice, not scored */
   const r = ssRun(); r.n++; if (ok) r.c++;
-  if (!it.retry) {
+  {
     if (it.k === 'v') { if (it.cl) CS().vb[it.i + '|' + it.t] = 1; recordAttempt(it.i, ok, it.t); S.drill.a++; if (ok) S.drill.c++; else S.srs[it.i + '|' + it.t].due = addDays(1); }
     if (it.k === 'w') { gradeWord(it.w, ok); if (!ok) S.vocab[it.w].due = addDays(1); }
     if (it.k === 'q') { qGrade(it.id, it.m, ok); if (!ok) S.qa.srs[it.id + '|' + it.m].due = addDays(1); }
@@ -3522,11 +3530,629 @@ function ssDone(r){
   if (S.lastDone !== t) { S.streak = S.lastDone === yesterdayStr() ? S.streak + 1 : 1; S.lastDone = t; }
 }
 
+/* ---------- Tap a word: dictionary for the lessons ----------
+   forms > dictionary form > English. Words not listed here are looked up as verb forms, then in DICT. */
+const LX = new Map();
+`à>à>to, at, in
+où>où>where
+là>là>there, here
+sûr,sûre>sûr>sure
+j'>je>I
+l'>le, la>the (before a vowel sound); also him, her or it before a verb
+d'>de>of, from; some or any after a negative
+n'>ne>first half of not, with pas, jamais, rien or plus
+c'>ce>it, this, that
+s'>se>himself, herself, themselves; before il, it means if
+m'>me>me, to me, myself
+t'>te>you, to you, yourself
+qu'>que>that, which, than; what in a question
+jusqu',jusque>jusqu'à>until, up to
+quelqu'un>quelqu'un>someone
+aujourd'hui>aujourd'hui>today
+y>y>there, to that place
+en>en>in, by; before a verb: some, some of it
+abord>d'abord>first (d'abord)
+accord>d'accord>agreed, OK (d'accord)
+addition>l'addition>bill
+ah>ah>ah, oh
+aller-retour>l'aller-retour>return ticket
+allergique,allergiques>allergique>allergic
+ancien,ancienne>ancien>former, old
+anglais,anglaise>anglais>English
+animaux,animal>l'animal>animal
+anorak>l'anorak>anorak
+appartement,appartements>l'appartement>flat, apartment
+application>l'application>app
+après-midi>l'après-midi>afternoon
+assez>assez>enough, quite
+ascenseur>l'ascenseur>lift
+au-dessus>au-dessus>above
+automne>l'automne>autumn
+autre,autres>autre>other
+avion>l'avion>plane
+avis>l'avis>opinion, review
+avocat,avocate>l'avocat>lawyer
+aîné,aînée>aîné>older (brother or sister)
+bain,bains>le bain>bath (salle de bains: bathroom)
+banque>la banque>bank
+barbe>la barbe>beard
+basket>le basket>basketball
+bateau>le bateau>boat
+belgique>la Belgique>Belgium
+belle,belles,beau,beaux>beau>beautiful, nice
+besoin>le besoin>need (avoir besoin de: to need)
+bibliothèque>la bibliothèque>library
+bientôt>bientôt>soon (à bientôt: see you soon)
+bienvenue>bienvenue>welcome
+bisous>le bisou>kiss (bisous at the end of a message: love)
+blanc,blanche,blancs,blanches>blanc>white
+bleu,bleue,bleus>bleu>blue
+boisson>la boisson>drink
+bonnet>le bonnet>hat, cap
+bonsoir>bonsoir>good evening
+bord>le bord>edge, side (au bord de: beside)
+bouger>bouger>to move, to be active
+boulangère>la boulangère>baker (woman)
+bouteille>la bouteille>bottle
+bretagne>la Bretagne>Brittany
+brouillard>le brouillard>fog
+brun,bruns>brun>brown
+bruxelles>Bruxelles>Brussels
+bruyante,bruyant>bruyant>noisy
+bruit>le bruit>noise
+budget>le budget>budget
+bébé>le bébé>baby
+cabine>la cabine>fitting room
+camping>le camping>campsite
+canada>le Canada>Canada
+canard,canards>le canard>duck
+caractère>le caractère>personality
+carotte,carottes>la carotte>carrot
+cause>la cause>cause (à cause de: because of)
+celui,celle>celui>the one, that one
+ceux,celles>ceux>the ones, those
+celui-ci>celui-ci>this one (masculine)
+celui-là>celui-là>that one (masculine)
+celle-ci>celle-ci>this one (feminine)
+celle-là>celle-là>that one (feminine)
+celles-là>celles-là>those ones (feminine)
+chacun,chacune>chacun>each one, everyone
+chambre,chambres>la chambre>bedroom, hotel room
+chance>la chance>luck (avoir de la chance: to be lucky)
+chaud,chaude>chaud>hot, warm
+chaussure,chaussures>la chaussure>shoe
+chemise>la chemise>shirt
+cheveux>les cheveux>hair
+chic>chic>smart, elegant
+chose,choses>la chose>thing (quelque chose: something)
+chute>la chute>fall
+cher,chère,chers,chères>cher>expensive; dear
+cinquante>cinquante>fifty
+clair,claire>clair>bright, light
+club>le club>club
+clé>la clé>key
+collègue,collègues>le collègue>colleague
+colocation>la colocation>flat share
+commander,commandé>commander>to order
+commandent,commande>commander>they order, he or she orders
+commandez>commander>you order
+commun>commun>common (en commun: in common)
+compartiment>le compartiment>compartment
+compliqué,compliquée>compliqué>complicated
+compris,comprise>compris>included; understood
+complet,complète,complets>complet>full, complete
+concert,concerts>le concert>concert
+conseil,conseils>le conseil>advice, tip
+conseiller>conseiller>to advise
+correspondance>la correspondance>connection (between trains)
+couleur,couleurs>la couleur>colour
+court,courts,courte>court>short
+courses>les courses>shopping (faire les courses)
+couverture>la couverture>blanket
+cuillère>la cuillère>spoon
+cuit,cuite>cuit>cooked
+cuisine>la cuisine>kitchen; cooking
+curry>le curry>curry
+cv>le CV>CV, résumé
+célibataire>célibataire>single, not married
+côté>le côté>side (à côté de: next to)
+dame>la dame>lady
+date>la date>date
+degrés,degré>le degré>degree
+demie,demi>demi>half (et demie: half past)
+dent,dents>la dent>tooth
+dernier,dernière>dernier>last
+dessert,desserts>le dessert>dessert
+dessiner>dessiner>to draw
+destination>la destination>destination
+deuxième>deuxième>second
+différent,différente,différentes,différents>différent>different
+direct>direct>direct
+divorcé,divorcée>divorcé>divorced
+dix-sept>dix-sept>seventeen
+dix-huit>dix-huit>eighteen
+dix-neuf>dix-neuf>nineteen
+dos>le dos>back
+dossier,dossiers>le dossier>file
+double>double>double
+douze>douze>twelve
+droit>droit>straight (tout droit: straight on)
+droite>la droite>right (à droite: on the right)
+drôle>drôle>funny
+début>le début>beginning
+délicieux,délicieuse>délicieux>delicious
+départ>le départ>departure
+dépend>dépendre>it depends (ça dépend)
+dépense,dépenser>dépenser>spends (money)
+désirez>désirer>you would like (vous désirez ?)
+désolé,désolée>désolé>sorry
+déteste,détester>détester>hate, hates
+e-mail,e-mails>l'e-mail>email
+entraîne,entraîner>s'entraîner>to train, to work out
+entreprise>l'entreprise>company
+entretien>l'entretien>job interview
+entrée>l'entrée>starter; entrance
+environ>environ>about, around
+espagne>l'Espagne>Spain
+espagnol,espagnole>espagnol>Spanish
+espèces>les espèces>cash (en espèces: in cash)
+excusez-moi>excusez-moi>excuse me
+exposition>l'exposition>exhibition
+facteur>le facteur>postman
+farine>la farine>flour
+fatigant,fatigante>fatigant>tiring
+fatigué,fatiguée,fatigués>fatigué>tired
+faut>il faut>it is necessary, you need to
+fera>faire>will do; will be (weather)
+fermier>le fermier>farmer
+fermé,fermée>fermé>closed
+festival>le festival>festival
+fille,filles>la fille>daughter, girl
+fini,finie>fini>finished, over
+fin>la fin>end
+fièvre>la fièvre>fever
+fois>la fois>time (une fois: once)
+fond>le fond>back, bottom (au fond: at the back)
+foot>le foot>football
+forme>la forme>shape (en forme: fit)
+forêt>la forêt>forest
+frais,fraîche>frais>fresh; cool
+france>la France>France
+frigo>le frigo>fridge
+frites>les frites>chips, fries
+froid,froide>froid>cold
+fromage>le fromage>cheese
+fruit,fruits>le fruit>fruit
+fumer>fumer>to smoke
+fêtons,fêter,fête>fêter>to celebrate; la fête: party
+gagner>gagner>to win, to earn
+garçon>le garçon>boy
+gauche>la gauche>left (à gauche: on the left)
+gazeuse>gazeux>sparkling (eau gazeuse)
+genou>le genou>knee
+gentil,gentille,gentils,gentilles>gentil>kind
+glace>la glace>ice cream; ice
+gorge>la gorge>throat
+goûter>goûter>to taste
+gratuit,gratuite,gratuites>gratuit>free (no cost)
+grave>grave>serious (ce n'est pas grave: never mind)
+gros,grosse>gros>big, fat
+habitant,habitants>l'habitant>inhabitant
+heureusement>heureusement>luckily
+hôpital>l'hôpital>hospital
+idée>l'idée>idea
+infirmier,infirmière>l'infirmier>nurse
+informatique>l'informatique>IT, computing
+ingénieur>l'ingénieur>engineer
+inquiète,inquiéter>s'inquiéter>worries (ne t'inquiète pas: don't worry)
+intéressant,intéressante>intéressant>interesting
+intérieur>l'intérieur>inside
+italie>l'Italie>Italy
+italien,italienne>italien>Italian
+jambon>le jambon>ham
+janvier>janvier>January
+mars>mars>March
+mai>mai>May
+juin>juin>June
+juillet>juillet>July
+japon>le Japon>Japan
+jeu,jeux>le jeu>game
+joli,jolie>joli>pretty
+journée>la journée>day (toute la journée: all day)
+jus>le jus>juice
+juste>juste>just; right
+kilo>le kilo>kilo
+kilomètre,kilomètres>le kilomètre>kilometre
+laine>la laine>wool
+lait>le lait>milk
+langue,langues>la langue>language; tongue
+lecture>la lecture>reading
+lessive>la lessive>laundry
+lettre,lettres>la lettre>letter
+librairie>la librairie>bookshop
+libre,libres>libre>free, available
+lieu>le lieu>place
+livre,livres>le livre>book
+loisir,loisirs>le loisir>hobby, leisure
+long,longs,longue>long>long
+loyer>le loyer>rent
+lunettes>les lunettes>glasses
+léger,légère>léger>light
+madame>madame>madam, Mrs
+mesdames>madame>ladies
+magasin,magasins>le magasin>shop
+magnifique,magnifiques>magnifique>beautiful, magnificent
+mal>le mal>badly; pain (avoir mal à: to have a pain in)
+malade>malade>ill
+mari>le mari>husband
+mariage>le mariage>wedding, marriage
+marié,mariée,mariés,mariées>marié>married
+maroc>le Maroc>Morocco
+matin,matins>le matin>morning
+mauvais,mauvaise>mauvais>bad
+meilleur,meilleure,meilleurs,meilleures>meilleur>better, best
+menu>le menu>set menu
+mercredi,mercredis>mercredi>Wednesday
+message,messages>le message>message
+monsieur>monsieur>gentleman, sir, Mr
+messieurs>monsieur>gentlemen
+moins>moins>less
+moment>le moment>moment (en ce moment: at the moment)
+monde>le monde>world (tout le monde: everybody)
+montagne,montagnes>la montagne>mountain
+municipale,municipal>municipal>run by the town
+médicament>le médicament>medicine
+médecin>le médecin>doctor
+mélangez,mélanger>mélanger>mix
+ménage>le ménage>housework, cleaning
+métier>le métier>job, trade
+météo>la météo>weather forecast
+même,mêmes>même>same; even
+natation>la natation>swimming
+nature>la nature>nature
+neige>la neige>snow; il neige: it's snowing
+neigera>neiger>it will snow
+neuf,neufs,neuve>neuf>nine; brand new
+neveu>le neveu>nephew
+noir,noire,noirs>noir>black
+noix>la noix>nut, walnut
+nom>le nom>name, surname
+nord>le nord>north
+sud>le sud>south
+est>être; l'est>is; as a noun, l'est: east
+nouveautés>la nouveauté>new thing, novelty
+nouveau,nouvel,nouvelle,nouveaux>nouveau>new
+nuit,nuits>la nuit>night
+numéro>le numéro>number
+obligatoire>obligatoire>required
+occasion>l'occasion>chance; d'occasion: second-hand
+occupé,occupée>occupé>busy
+oiseau,oiseaux>l'oiseau>bird
+oncle>l'oncle>uncle
+onze>onze>eleven
+opinion>l'opinion>opinion
+ordonnance>l'ordonnance>prescription
+organisation>l'organisation>organisation
+organise>organiser>organises
+panier>le panier>basket
+panne>la panne>breakdown (tomber en panne: to break down)
+pantalon>le pantalon>trousers
+pardon>pardon>sorry, excuse me
+parfait,parfaite>parfait>perfect
+parfois>parfois>sometimes
+parking>le parking>car park
+partie>partir; la partie>left (from partir); la partie: part
+partis,parti>partir>left (from partir)
+partiel>partiel>part (à temps partiel: part time)
+partout>partout>everywhere
+patience>la patience>patience
+patient>patient>patient
+patron>le patron>owner, boss
+pause>la pause>break
+pays>le pays>country
+pays-bas>les Pays-Bas>the Netherlands
+personne,personnes>la personne>person; ne … personne: nobody
+personnel>le personnel>staff
+petit-déjeuner>le petit-déjeuner>breakfast
+pharmacie>la pharmacie>pharmacy
+physique>le physique>looks, appearance
+piano>le piano>piano
+pied>le pied>foot (à pied: on foot)
+piscine>la piscine>swimming pool
+pizza,pizzas>la pizza>pizza
+pièce,pièces>la pièce>room; coin
+place>la place>square; seat; space
+plage>la plage>beach
+plaisir>le plaisir>pleasure (avec plaisir: with pleasure)
+planning>le planning>rota, schedule
+planète>la planète>planet
+plat,plats>le plat>dish
+plate>plat>flat (eau plate: still water)
+pleut>pleuvoir>it's raining
+pleuvra>pleuvoir>it will rain
+plu>pleuvoir>rained
+plus>plus>more; ne … plus: no longer
+plutôt>plutôt>rather, instead
+poisson>le poisson>fish
+pomme,pommes>la pomme>apple
+pont>le pont>bridge
+port>le port>harbour
+portugais,portugaise>portugais>Portuguese
+portugal>le Portugal>Portugal
+pose,poser>poser>to put; to ask (a question)
+posez>poser>ask (a question)
+possible>possible>possible
+poubelle,poubelles>la poubelle>bin
+poulet>le poulet>chicken
+pourboire>le pourboire>tip
+poêle>le poêle; la poêle>stove (le poêle); frying pan (la poêle)
+premier,première,premières,premiers>premier>first
+presque>presque>almost
+printemps>le printemps>spring
+prix>le prix>price
+problème>le problème>problem
+produit,produits>le produit>product
+professeur,professeure>le professeur>teacher
+projet>le projet>project, plan
+promotion>la promotion>special offer (en promotion: on sale)
+propose,proposer>proposer>to suggest, suggests
+propre,propres>propre>clean; own
+préféré,préférée>préféré>favourite
+prénom>le prénom>first name
+puis>puis>then
+pâtes>les pâtes>pasta
+quantité,quantités>la quantité>quantity
+quarante>quarante>forty
+quart>le quart>quarter
+quartier>le quartier>neighbourhood
+quatorze>quatorze>fourteen
+quatre-vingt-cinq>quatre-vingt-cinq>eighty-five
+quatre-vingts>quatre-vingts>eighty
+quatrième>quatrième>fourth
+quel,quelle,quels,quelles>quel>which, what
+quelque,quelques>quelque>some, a few
+question,questions>la question>question
+quinze>quinze>fifteen
+raison>la raison>reason (avoir raison: to be right)
+randonnée>la randonnée>hike, hiking
+rapide>rapide>fast
+raté,ratée>raté>failed, spoiled
+rendez-vous>le rendez-vous>appointment, meeting
+rentrée,rentrés>rentrer>came home (from rentrer)
+repas>le repas>meal
+retraite>la retraite>retirement (à la retraite: retired)
+retrouve,retrouvent>se retrouver>meet up
+retrouver>retrouver>to find again; se retrouver: to meet up
+rhume>le rhume>cold (illness)
+rivière>la rivière>river
+riz>le riz>rice
+robe>la robe>dress
+rouge,rouges>rouge>red
+roulez>rouler>you ride, you drive
+réservation>la réservation>booking, reservation
+réunion>la réunion>meeting
+réveil>le réveil>alarm clock
+saison>la saison>season
+salade>la salade>salad, lettuce
+salaire>le salaire>salary
+sale,sales>sale>dirty
+salle>la salle>room, hall
+salon>le salon>living room
+salut>salut>hi; bye
+salé,salée>salé>salty
+samedi,samedis>samedi>Saturday
+santé>la santé>health
+seize>seize>sixteen
+sel>le sel>salt
+semaine,semaines>la semaine>week
+service>le service>service, department
+siège>le siège>seat
+simple,simples>simple>simple; un aller simple: a single ticket
+social>social>social
+société>la société>company; society
+soirée>la soirée>evening, evening party
+soixante>soixante>sixty
+soleil>le soleil>sun
+sombre>sombre>dark
+sonne,sonner>sonner>rings
+sortie,sorties>la sortie>outing; exit
+soupe>la soupe>soup
+sport>le sport>sport
+stage>le stage>internship
+station>la station>station, stand
+stressé,stressée>stressé>stressed
+studio>le studio>studio flat
+suite>la suite>rest (tout de suite: right away)
+super>super>great
+supermarché>le supermarché>supermarket
+sympa,sympas>sympa>nice, friendly
+séance>la séance>screening, session
+séjour>le séjour>stay
+séparément>séparément>separately
+sœur,sœurs>la sœur>sister
+table,tables>la table>table
+taille>la taille>size
+tante>la tante>aunt
+tarte>la tarte>tart
+température,températures>la température>temperature
+tennis>le tennis>tennis
+terrasse>la terrasse>terrace
+théâtre>le théâtre>theatre
+timide,timides>timide>shy
+tomate,tomates>la tomate>tomato
+trajet>le trajet>journey
+tranche,tranches>la tranche>slice
+treize>treize>thirteen
+trente>trente>thirty
+télé>la télé>TV
+téléchargez,télécharger>télécharger>download
+télétravail>le télétravail>working from home
+tête>la tête>head
+unique>unique>only, single (fils unique: only child)
+vaisselle>la vaisselle>dishes (faire la vaisselle)
+vendeur,vendeuse>le vendeur>shop assistant
+vent>le vent>wind
+ventre>le ventre>stomach, belly
+versez,verser>verser>pour
+vert,verte,verts>vert>green
+veste>la veste>jacket
+viande>la viande>meat
+vidéo>la vidéo>video
+vie>la vie>life
+vingt-cinq>vingt-cinq>twenty-five
+vingt-trois>vingt-trois>twenty-three
+vingt-huit>vingt-huit>twenty-eight
+voici>voici>here is, here are
+voie>la voie>platform, track
+voilà>voilà>there you are, here it is
+voisin,voisins>le voisin>neighbour
+voisine,voisines>la voisine>neighbour (woman)
+vol>le vol>flight; theft
+vraiment>vraiment>really
+vue>la vue>view
+végétarien,végétarienne>végétarien>vegetarian
+vélo>le vélo>bike
+vêtement,vêtements>le vêtement>item of clothing
+yeux>les yeux>eyes (one eye: un œil)
+ça>ça>that, it
+échecs>les échecs>chess
+économise>économiser>saves (money)
+étude,études>les études>studies
+étudiant,étudiante,étudiants>l'étudiant>student
+éviter,évitez>éviter>to avoid
+œuf,œufs>l'œuf>egg
+escalier>l'escalier>stairs
+été>l'été; être>summer (l'été); been (from être)
+ajouter,ajoutez>ajouter>to add, add
+patiente>patient>patient
+frère,frères>le frère>brother
+étage>l'étage>floor, storey
+entre>entre>between
+tout,toute,tous,toutes>tout>all, every, everything
+on>on>we; one, people
+ces>ces>these, those
+leur,leurs>leur>their; before a verb: to them
+lui>lui>him; before a verb: to him, to her
+offert,offerte>offrir>offered, given free
+marche>la marche>walk; step; il marche: he walks, it works
+porte>la porte>door; il porte: he wears, he carries
+sors,sort,sortent>sortir>go out, take out
+montre>la montre>watch; il montre: he shows
+suis>être>am (je suis)
+sommes>être>are (nous sommes)
+as>avoir>have (tu as)
+vas,va,vont,vais>aller>go, goes; before a verb: going to
+fais,fait,font>faire>do, does, make; il fait froid: it's cold
+lit,lits>le lit; lire>bed (le lit); he or she reads (il lit)
+cours>le cours; courir>class, lesson (le cours); run (je cours)
+douche>la douche; se doucher>shower; elle se douche: she takes a shower
+téléphone>le téléphone; téléphoner>phone; il téléphone: he phones
+ferme>fermer; la ferme>closes; as a noun, la ferme: farm
+part,parts>partir; la part>leaves (il part); as a noun, la part: slice, share
+voyages>le voyage; voyager>trips; tu voyages: you travel
+montrer>montrer>to show
+le>le>the; before a verb: him, it
+la>la>the; before a verb: her, it
+les>les>the; before a verb: them
+un>un>a, an, one
+une>une>a, an, one
+vôtre,vôtres>le vôtre>yours
+fleur,fleurs>la fleur>flower
+carte,cartes>la carte>card, map, menu
+vieux,vieil,vieille>vieux>old
+parce>parce que>because (parce que)
+revoir>au revoir>goodbye (au revoir)
+adore,adorent,adores,adorer>adorer>to love, to really like
+skier>skier>to ski
+skient>skier>they ski
+baisser,baisseront>baisser>to go down, to drop
+gâteau,gâteaux>le gâteau>cake
+jardin>le jardin>garden
+lac>le lac>lake
+rapport>le rapport>report
+route>la route>road
+village>le village>village
+fenêtre,fenêtres>la fenêtre>window
+gare>la gare>station
+rue>la rue>street
+musée>le musée>museum
+cinéma>le cinéma>cinema
+musique>la musique>music
+mer>la mer>sea
+campagne>la campagne>countryside
+vacances>les vacances>holidays
+mois>le mois>month
+an,ans>l'an>year
+année,années>l'année>year
+chien>le chien>dog
+pain>le pain>bread
+gens>les gens>people
+logement>le logement>place to live, housing
+poste>la poste>post office
+surprise>la surprise>surprise
+depuis>depuis>for, since
+enfin>enfin>finally
+maintenant>maintenant>now
+seul,seule>seul>alone
+seulement>seulement>only
+vingt>vingt>twenty
+difficile,difficiles>difficile>difficult
+prochain,prochaine>prochain>next
+ouvert,ouverte>ouvert>open
+content,contente,contents>content>happy, pleased
+eau>l'eau>water
+jour,jours>le jour>day
+heure,heures>l'heure>hour, o'clock, time
+maison>la maison>house
+école>l'école>school
+famille>la famille>family
+voiture>la voiture>car
+travail>le travail>work, job
+ville>la ville>town, city
+soir>le soir>evening
+parc>le parc>park
+train>le train>train
+ami,amis>l'ami>friend
+amie,amies>l'amie>friend (woman)
+enfant,enfants>l'enfant>child
+four>le four>oven
+h>heure>o'clock (20 h: 8 pm)
+oh>oh>oh
+prix-là>le prix>price`.split('\n').forEach(r => { const [f, base, en] = r.split('>'); f.split(',').forEach(w => LX.set(w, [base, en])); });
+/* words taught in the lessons and question themes, without their article */
+[...CLS, ...QA_THEMES].forEach(l => l.w.forEach(w => { const k = w[0].toLowerCase().replace(/^(le |la |les |l'|un |une )/, ''); if (!LX.has(k)) LX.set(k, [w[0], w[1]]); }));
+/* meanings of one word as it is written, likeliest first: {b: dictionary form, en, n: verb note} */
+function lxLook(raw){
+  const w = raw.toLowerCase().replace(/’/g, "'"), hits = FORMS.get(w) || (LX.has(w) ? [] : (FORMS.get(w.replace(/e?s$|e$/, '')) || []).filter(h => h.t === 'pp')), l = LX.get(w), out = l ? [{b:l[0], en:l[1], n:''}] : [];
+  for (const i of [...new Set(hits.map(h => h.i))].slice(0, 2)) {
+    const hs = hits.filter(h => h.i === i), n = [...new Set(hs.map(h => h.t))].slice(0, 2).map(t => t === 'pp' ? 'past participle' : t === 'inf' ? 'infinitive' : hs.filter(h => h.t === t).map(h => PRON_ROWS[h.k]).join(', ') + ', ' + TENSES[t].toLowerCase()).join('; ');
+    const o = out.find(o => o.b.split('; ').includes(i)); o ? o.n = n : out.push({b:i, en:VMAP[i].en, n});
+  }
+  if (!out.length && Object.hasOwn(DICT, norm(w))) out.push({b:w, en:DICT[norm(w)], n:''});
+  return out;
+}
+/* French text with every known word tappable; en is the whole sentence in English, when it may be shown */
+function tap(text, en){
+  const one = w => lxLook(w).length ? `<button class="w pl" data-act="tapW" data-w="${esc(w)}">${esc(w)}</button>` : esc(w);
+  const word = t => !t.includes('-') || lxLook(t).length ? one(t) : t.split('-').map(p => p === 't' ? p : one(p)).join('-');
+  return `<span data-fr="${esc(text)}" data-en="${esc(en || '')}">${String(text).replace(/ ([?!:;»])/g, '\u00a0$1').split(/([ \n]+)/).map((c, k) => k % 2 ? c : `<span class="nw">${c.split(/(aujourd['’]hui|quelqu['’]un|\p{L}+(?:-\p{L}+)*(?:['’](?=\p{L}))?)/iu).map((t, n) => n % 2 ? word(t) : esc(t)).join('')}</span>`).join('')}</span>`;
+}
+/* a gap sentence: instructions before the colon and hints in brackets stay plain */
+function tapGap(t){
+  if (!t.includes('___')) return nb(t);
+  const c = t.indexOf(': '), at = c >= 0 && c < t.indexOf('___') && /^(To|Tell|Say|Ask) /.test(t) ? c + 2 : 0;
+  return nb(t.slice(0, at)) + t.slice(at).split(/(\([^)]*\))/).map((p, n) => n % 2 ? nb(p) : tap(p)).join('');
+}
+Object.assign(ACT, {
+  tapW: el => { const s = el.closest('[data-fr]'); UI.sheet = {type:'t', w:el.dataset.w, fr:s.dataset.fr, en:s.dataset.en}; renderSheet(); },
+  tapAdd: () => { const s = UI.sheet, m = s && lxLook(s.w)[0]; if (!m || S.vocab[m.b]) return; S.vocab[m.b] = {en:m.en, pos:'', d:todayStr(), b:0, due:addDays(1), ex:s.fr.length < 120 && !s.fr.includes('___') ? s.fr : ''}; save(); renderSheet(); }
+});
+
 /* ---------- Short sessions: views ---------- */
 const ssOpts = (it, right) => `<div class="opts">${it.opts.map((o, n) => { const out = (it.out || []).includes(n) || (it.ok === false && n === it.pick); return `<button class="opt ${it.ok !== null && o === right ? 'right' : out ? 'wrong' : ''}" data-act="ssPick" data-n="${n}" ${it.ok !== null || out ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>`;
 const ssInput = (ph, label) => `<div class="dl-a"><input id="ss-in" class="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${ph}" data-enter="ssType" aria-label="${label}"><button class="btn" data-act="ssType">Check</button></div>`;
 const KIND = {v:'Verb', w:'Word', q:'Question', x:'Class book', e:'Ear training', n:'New idea', c:'Camille', cw:'New words', cg:'Grammar', vt:'Conjugation', r:'Reading', b:'Build the sentence', h:'Listening', d:'Conversation', me:'Your turn'};
-const kindOf = (it, r) => (it.k === 'h' && !hearOK() ? 'Reading' : it.k === 'v' && it.cl ? 'Conjugation' : r.crs && it.k === 'x' && it.fresh ? 'Practice' : KIND[it.k]) + (r.crs && !it.fresh && !it.cl && 'vwxq'.includes(it.k) ? ' · from earlier' : '');
+const kindOf = (it, r) => it.retry ? 'Word · once more' : (it.k === 'h' && !hearOK() ? 'Reading' : it.k === 'v' && it.cl ? 'Conjugation' : r.crs && it.k === 'x' && it.fresh ? 'Practice' : KIND[it.k]) + (r.crs && !it.fresh && !it.cl && 'vwxq'.includes(it.k) ? ' · from earlier' : '');
 function ssItemHTML(it){
   const key = ssKey(it), nxt = l => `<div><button class="btn" id="ss-next" data-act="ssNext">${l || 'Next'}</button></div>`;
   const listen = t => ttsOK ? `<button class="link sm-l" data-act="say" data-say="${esc(t)}">Listen</button>` : '';
@@ -3539,43 +4165,43 @@ function ssItemHTML(it){
   const type = (ph, label) => it.ok === null ? again(true) + ssInput(ph, label) : '';
   const cant = `<button class="link" data-act="quiet">Can't listen now</button>`;
   if (it.k === 'cw') { const l = CMAP[it.id]; return `<h1 style="margin:0">${esc(l.ti)}</h1><p class="lede">After this lesson you can ${esc(l.can)}. You also practise the verb <b>${esc(l.v[0])}</b> and read a short text.</p><div class="tscroll"><table><tbody>${l.w.map(w => `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td style="text-align:right">${listen(w[0])}</td></tr>`).join('')}</tbody></table></div>${nxt()}`; }
-  if (it.k === 'cg') { const g = it.g === 2 ? CMAP[it.id].g2 : CMAP[it.id].g; return `<p class="big">${esc(g[0])}</p><p style="font-size:17px">${esc(g[1])}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${nb(g[2])}</p><p class="q-en">${esc(g[3])}</p>${ttsOK ? `<div>${listen(g[2])}</div>` : ''}</div>${nxt()}`; }
+  if (it.k === 'cg') { const g = it.g === 2 ? CMAP[it.id].g2 : CMAP[it.id].g; return `<p class="big">${esc(g[0])}</p><p style="font-size:17px">${esc(g[1])}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${tap(g[2], g[3])}</p><p class="q-en">${esc(g[3])}</p>${ttsOK ? `<div>${listen(g[2])}</div>` : ''}</div>${nxt()}`; }
   if (it.k === 'vt') { const [i, t] = CMAP[it.id].v, v = VMAP[i], key = 'crs|' + it.id; return `<p class="big">${esc(i)}</p><p class="lede">${esc(v.en)}. Look at the forms, then try three from memory.</p>${conjTable(v, UI.vt[key] || t, key)}${nxt()}`; }
   if (it.k === 'r') {
     const x = CMAP[it.id].r;
-    return `<p class="big">${esc(x.ti)}</p><div class="ex-doc" style="white-space:normal">${UI.den ? x.t.map(p => `<div style="margin-bottom:8px">${nb(p[0])}<div class="tk-en">${esc(p[1])}</div></div>`).join('') : nb(x.t.map(p => p[0]).join(' '))}</div>
+    return `<p class="big">${esc(x.ti)}</p><div class="ex-doc" style="white-space:normal">${UI.den ? x.t.map(p => `<div style="margin-bottom:8px">${tap(p[0], p[1])}<div class="tk-en">${esc(p[1])}</div></div>`).join('') : x.t.map(p => tap(p[0], p[1])).join(' ')}</div>
       <div class="row"><button class="link" data-act="crsEn">${UI.den ? 'Hide English' : 'Show English'}</button>${hearOK() ? '<button class="link" data-act="crsRead">Listen to the text</button>' : ''}</div>
-      <p class="tlabel">Question ${it.n + 1} of ${x.q.length}</p><p class="ex-q">${nb(key.p)}</p>${again()}${ssOpts(it, key.a)}${end(x.q[it.n][2])}`;
+      <p class="tlabel">Question ${it.n + 1} of ${x.q.length}</p><p class="ex-q">${tap(key.p)}</p>${again()}${ssOpts(it, key.a)}${end(x.q[it.n][2])}`;
   }
   if (it.k === 'b') {
     const b = CMAP[it.id].b[it.n], used = new Set(it.sel);
     return `<p class="muted">Tap the words in order.</p><p class="ex-q">${esc(b[1])}</p>
       ${it.ok === null ? `${again()}<div class="b-line" aria-label="Your sentence">${it.sel.map((n, k) => `<button class="chip" ${k ? `data-act="bDel" data-n="${k}"` : 'disabled'}>${esc(it.tiles[n])}</button>`).join('')}</div><div class="chips b-pool">${it.tiles.map((w, n) => used.has(n) ? '' : `<button class="chip" data-act="bAdd" data-n="${n}">${esc(w)}</button>`).join('')}</div>`
-        : `<div class="fb ${it.ok ? 'ok' : 'no'}" role="status">${it.ok ? 'Correct.' : 'Here is the answer.'} <b>${esc(it.ok ? it.sel.map(n => it.tiles[n]).join(' ') : key.a)}</b> ${listen(key.a)}</div>${moving}${nxt()}`}`;
+        : `<div class="fb ${it.ok ? 'ok' : 'no'}" role="status">${it.ok ? 'Correct.' : 'Here is the answer.'} <b>${tap(it.ok ? it.sel.map(n => it.tiles[n]).join(' ') : key.a, b[1])}</b> ${listen(key.a)}</div>${moving}${nxt()}`}`;
   }
   if (it.k === 'h') {
     const x = CMAP[it.id].d[it.n], hear = hearOK();
     return `<p class="muted">${hear ? 'Listen. What does it mean?' : 'Read. What does it mean?'}</p>${hear ? `<div class="row"><button class="btn ${it.ok === null ? '' : 'ghost'}" data-act="crsPlay">Play</button>${it.ok === null ? cant : ''}</div>` : ''}
-      ${!hear || it.ok !== null ? `<p class="ex-q">${nb(x[2])}</p>` : ''}${again()}${ssOpts(it, key.a)}${end()}`;
+      ${!hear || it.ok !== null ? `<p class="ex-q">${tap(x[2], it.ok === null ? '' : x[3])}</p>` : ''}${again()}${ssOpts(it, key.a)}${end()}`;
   }
   if (it.k === 'd') {
     const l = CMAP[it.id], hear = hearOK(), show = !hear || UI.dt || it.ok !== null;
     return `${hear ? `<div class="row"><button class="btn ${it.ok === null ? '' : 'ghost'}" data-act="crsPlay">Play the conversation</button>${it.ok === null ? `<button class="link" data-act="crsText">${UI.dt ? 'Hide the text' : 'Show the text'}</button>${cant}` : ''}</div>` : ''}
-      ${show ? `<div class="ex-doc" style="display:grid;gap:8px">${l.d.map(x => `<div><span class="lbl">${esc(x[1])}</span>${nb(x[2])}${UI.den ? `<div class="tk-en">${esc(x[3])}</div>` : ''}</div>`).join('')}</div><div><button class="link" data-act="crsEn">${UI.den ? 'Hide English' : 'Show English'}</button></div>` : ''}
-      <p class="ex-q">${nb(key.p)}</p>${again()}${ssOpts(it, key.a)}${end(l.dq[it.n][2])}`;
+      ${show ? `<div class="ex-doc" style="display:grid;gap:8px">${l.d.map(x => `<div><span class="lbl">${esc(x[1])}</span>${tap(x[2], x[3])}${UI.den ? `<div class="tk-en">${esc(x[3])}</div>` : ''}</div>`).join('')}</div><div><button class="link" data-act="crsEn">${UI.den ? 'Hide English' : 'Show English'}</button></div>` : ''}
+      <p class="ex-q">${tap(key.p)}</p>${again()}${ssOpts(it, key.a)}${end(l.dq[it.n][2])}`;
   }
   if (it.k === 'me') {
     const l = CMAP[it.id], t = CS().mine[it.id] || '', tips = UI.dt && t.trim() ? talkTips(t) : [];
-    return `<p class="ex-q">${nb(l.me[0])}</p><p class="q-en">Say it aloud or type it. Nothing is marked.</p>
+    return `<p class="ex-q">${tap(l.me[0])}</p><p class="q-en">Say it aloud or type it. Nothing is marked.</p>
       <textarea rows="4" data-cme="${it.id}" spellcheck="false" placeholder="Écrivez ici. Accents are optional." aria-label="Your answer">${esc(t)}</textarea>
-      ${UI.dt ? `${tips.length ? `<p class="foot-note">${esc(tips.join(' '))}</p>` : ''}<div class="takeaway"><p class="eyebrow">One possible answer</p><p style="font:400 18px/1.5 var(--display)">${nb(l.me[1])}</p>${ttsOK ? `<div>${listen(l.me[1])}</div>` : ''}</div>` : ''}
+      ${UI.dt ? `${tips.length ? `<p class="foot-note">${esc(tips.join(' '))}</p>` : ''}<div class="takeaway"><p class="eyebrow">One possible answer</p><p style="font:400 18px/1.5 var(--display)">${tap(l.me[1])}</p>${ttsOK ? `<div>${listen(l.me[1])}</div>` : ''}</div>` : ''}
       <div class="row"><button class="btn" id="ss-next" data-act="ssNext">Next</button><button class="link" data-act="crsModel">${UI.dt ? 'Hide the example' : 'Show an example'}</button></div>`;
   }
-  if (it.k === 'n') { const d = IDEAS.find(x => x.id === it.id); return `<p class="big">${esc(d.ti)}</p><p style="font-size:17px">${esc(d.t)}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${nb(d.ex)}</p><p class="q-en">${esc(d.en)}</p>${ttsOK ? `<div><button class="link" data-act="say" data-say="${esc(d.ex)}">Listen</button></div>` : ''}</div>${nxt()}`; }
+  if (it.k === 'n') { const d = IDEAS.find(x => x.id === it.id); return `<p class="big">${esc(d.ti)}</p><p style="font-size:17px">${esc(d.t)}</p><div class="takeaway"><p style="font:400 20px/1.45 var(--display)">${tap(d.ex, d.en)}</p><p class="q-en">${esc(d.en)}</p>${ttsOK ? `<div><button class="link" data-act="say" data-say="${esc(d.ex)}">Listen</button></div>` : ''}</div>${nxt()}`; }
   if (it.k === 'v') { const v = VMAP[it.i]; return `<p class="big">${esc(it.sub)} <span class="inf">${esc(v.i)}</span></p><p class="muted">${esc(v.en)} · ${TENSES[it.t]}</p>${type(it.t === 'pc' ? 'e.g. ai parlé' : it.t === 'fp' ? 'e.g. vais parler' : 'verb form', 'Verb form')}${fb()}`; }
-  if (it.k === 'w') { const e = S.vocab[it.w]; return it.opts ? `<p class="big">${esc(it.w)}</p>${again()}${ssOpts(it, e.en)}${end(e.ex)}` : `<p class="muted">Say it in French</p><p class="big">${esc(e.en)}</p>${type('type the French word', 'French word')}${fb(e.ex)}`; }
-  if (it.k === 'q') { const q = QA_MAP[it.id]; return it.m === 'ans' ? `<p class="muted">Someone asks you:</p><p class="big">${nb(key.p)}</p>${again()}${ssOpts(it, key.a)}${end()}` : `<p class="muted">Ask a friend in French:</p><p class="big">${esc(q.en)}</p>${type('any natural form', 'Your question')}${fb()}`; }
-  if (it.k === 'x') { const st = exSet(it.id), q = st.it[it.n]; return `${CE.includes(st) ? `<div class="ex-doc">${esc(st.tx)}</div>` : ''}${CO.includes(st) ? `<div class="row"><button class="btn sm ghost" data-act="ssPlay">Play the recording</button>${it.ok === null ? cant : ''}</div>` : ''}<p class="ex-q">${nb(q.q)}</p>${q.o ? again() + ssOpts(it, q.o[0]) + end(q.w) : type('missing word', 'Missing word') + fb(q.w)}`; }
+  if (it.k === 'w') { const e = S.vocab[it.w]; return it.opts ? `<p class="big">${esc(it.w)}</p>${again()}${ssOpts(it, e.en)}${end(e.ex)}` : `<p class="muted">Say it in French</p><p class="big">${esc(e.en)}</p>${type('type the French word', 'French word')}${fb(it.ok === false && !it.retry ? "You'll be asked this word once more." : e.ex)}`; }
+  if (it.k === 'q') { const q = QA_MAP[it.id]; return it.m === 'ans' ? `<p class="muted">Someone asks you:</p><p class="big">${tap(key.p, q.en)}</p>${again()}${ssOpts(it, key.a)}${end()}` : `<p class="muted">Ask a friend in French:</p><p class="big">${esc(q.en)}</p>${type('any natural form', 'Your question')}${fb()}`; }
+  if (it.k === 'x') { const st = exSet(it.id), q = st.it[it.n]; return `${CE.includes(st) ? `<div class="ex-doc">${tap(st.tx)}</div>` : ''}${CO.includes(st) ? `<div class="row"><button class="btn sm ghost" data-act="ssPlay">Play the recording</button>${it.ok === null ? cant : ''}</div>` : ''}<p class="ex-q">${tapGap(q.q)}</p>${q.o ? again() + ssOpts(it, q.o[0]) + end(q.w) : type('missing word', 'Missing word') + fb(q.w)}`; }
   if (it.k === 'e') {
     const e = EAR_MAP[it.id], c = it.given ? earCheck(it.given, e[1]) : null, open = it.ok === null;
     return `<p class="muted">Listen, then type what you hear. Play it as often as you like.</p><div class="row"><button class="btn ${open ? '' : 'ghost'}" data-act="ssEar">Play</button><button class="btn ghost" data-act="ssEar" data-slow="1">Slower</button>${open ? cant : ''}</div>
@@ -3587,10 +4213,10 @@ function ssItemHTML(it){
   /* Camille: she asks, you answer, you ask back, she answers */
   const q = QA_MAP[it.id], b = (w, h) => `<div class="tk-m ${w}">${h}</div>`, l = t => ttsOK ? `<div class="tk-x"><button class="link sm-l" data-act="say" data-say="${esc(t)}">Listen</button></div>` : '';
   const note = (a, t) => t ? `<p class="tk-n">${a ? `<span class="lbl">${a}</span>` : ''}${esc(t)}</p>` : '';
-  let h = `<div class="tk-log">${b('c', `<p>${nb(tkQ(q))}</p><p class="tk-en">${esc(q.en)}</p>${l(tkQ(q))}`)}`;
+  let h = `<div class="tk-log">${b('c', `<p>${tap(tkQ(q), q.en)}</p><p class="tk-en">${esc(q.en)}</p>${l(tkQ(q))}`)}`;
   if (it.ph > 0) h += b('u', `<p>${nb(it.a1)}</p>${note('', it.tip1)}${note('Example', q.a[0])}`) + b('c', `<p>${nb("D'accord ! Et toi, pose-moi une question.")}</p>`);
   if (it.err) h += b('u', `<p>${nb(it.err)}</p>`) + b('c', `<p>Pardon, je n'ai pas compris. Tu peux répéter ?</p>`);
-  if (it.ph > 1) h += b('u', `<p>${nb(it.a2)}</p>${note('Full question', it.mod)}${note('', it.tip2)}`) + b('c', `<p>${nb(it.r[0])}</p><p class="tk-en">${esc(it.r[1])}</p>${l(it.r[0])}`);
+  if (it.ph > 1) h += b('u', `<p>${nb(it.a2)}</p>${note('Full question', it.mod)}${note('', it.tip2)}`) + b('c', `<p>${tap(it.r[0], it.r[1])}</p><p class="tk-en">${esc(it.r[1])}</p>${l(it.r[0])}`);
   h += '</div>';
   if (it.ph > 1) return h + nxt();
   return h + `<p class="tlabel">${it.ph ? 'Your turn: ask Camille a question' : 'Your turn: answer'}</p><div class="dl-a"><input id="tk-in" class="ans" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${it.ph ? 'Posez une question' : 'Écrivez votre réponse'}" data-enter="ssTalk" aria-label="${it.ph ? 'Your question' : 'Your answer'}"><button class="btn" data-act="ssTalk">Send</button></div>
@@ -3612,10 +4238,10 @@ function viewSess(){
     return `<div class="page"><section class="sec"><p class="eyebrow">Practice done</p><h1>${r.n ? `${r.c} of ${r.n} right` : 'On to the next'}</h1><p class="lede">${r.n ? back : 'Skipped for now. Nothing was counted against you.'}</p>
       <div class="row"><button class="btn" id="ss-next" data-act="ssClose">Next: your lesson</button>${left ? `<button class="link" data-act="ssMode" data-m="rev">More reviews (${left} due)</button>` : ''}</div>${look}</section></div>`;
   }
-  const it = ssPrep(ssCur()), ask = it.ok === null && !['cw', 'cg', 'vt', 'n', 'me', 'c'].includes(it.k);
+  const it = ssPrep(ssCur()), card = ssItemHTML(it), ask = it.ok === null && !['cw', 'cg', 'vt', 'n', 'me', 'c'].includes(it.k);
   return `<div class="page"><section class="sec"><div class="tk-top"><span class="tlabel">${l ? `${esc(l.u.fr)} ${l.n} of ${l.u.l.length} · ` : ''}${kindOf(it, r)}</span>${ttsOK ? `<button class="link" style="padding:0;flex:none" aria-pressed="${quietOn}" data-act="quiet">${quietOn ? 'Sound is off' : 'Sound is on'}</button>` : ''}</div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.items.length}" aria-valuenow="${r.i}" aria-label="Lesson progress"><i style="width:${Math.round(100 * r.i / r.items.length)}%"></i></div>
-    <div class="ss-card">${ssItemHTML(it)}</div>
+    ${card.includes('data-act="tapW"') ? '<p class="src">Tap any word to see what it means.</p>' : ''}<div class="ss-card">${card}</div>
     <div class="row ss-foot"><button class="link" data-act="${l ? 'crsAll' : 'ssClose'}">${l ? 'All topics' : 'Back to your lesson'}</button>${ask ? `<button class="link" data-act="ssSkip">Skip</button>` : ''}</div></section></div>`;
 }
 Object.assign(ACT, {
@@ -3687,12 +4313,19 @@ function crsWords(id){ CMAP[id].w.forEach(w => { if (!S.vocab[w[0]]) S.vocab[w[0
 const lcf = s => s.charAt(0).toLowerCase() + s.slice(1);
 const bWords = it => lcf(CMAP[it.id].b[it.n][0]).split(' ');
 
-/* ---------- Answers: up to three tries, then the answer is shown and the lesson moves on. Only the first try counts for reviews ---------- */
+/* ---------- Answers: up to three tries, then the answer is shown and the lesson moves on. Only the first try counts for reviews.
+   A word you type gets one try: the answer shows at once, the word is asked once more after the other words, and then the lesson moves on ---------- */
+const oneTry = it => it.k === 'w' && !it.opts;
+function askAgain(it){
+  const r = ssRun(); let n = r.i + 1;
+  if (r.crs) while (r.items[n] && r.items[n].k === 'w') n++; else n = Math.min(n + 2, r.items.length);
+  r.items.splice(n, 0, {k:'w', w:it.w, ...(it.cl ? {cl:it.cl} : {}), ty:1, retry:1});
+}
 function ssTry(it, ok){
   it.tr = (it.tr || 0) + 1; if (it.tr === 1) ssGrade(it, ok);
   if (ok) it.ok = true;
-  else if (it.tr >= 3 || (it.opts && it.opts.length - it.out.length < 2)) {
-    it.ok = false; clearTimeout(UI.mvT); UI.mv = it;
+  else if (it.tr >= 3 || oneTry(it) || (it.opts && it.opts.length - it.out.length < 2)) {
+    it.ok = false; if (oneTry(it) && !it.retry) askAgain(it); clearTimeout(UI.mvT); UI.mv = it;
     UI.mvT = setTimeout(() => { if (UI.mv !== it) return; UI.mv = null; if (UI.tab === 'today' && !UI.all && !UI.vl && ssCur() === it) ssNext(); }, 6000);
   }
   save(); render(it.ok === null ? 'ss-in' : 'ss-next');
