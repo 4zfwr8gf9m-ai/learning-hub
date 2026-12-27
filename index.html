@@ -24,8 +24,8 @@ a p{margin:5px 0 0;font-size:14px;position:relative}
 a svg{flex:1 1 0;contain:size;height:0;min-height:76px;width:100%;margin-top:8px;display:block}
 .last{align-self:flex-start;margin-top:8px;padding:3px 9px;border-radius:99px;background:var(--t);color:var(--c);font-size:13px;font-weight:600;position:relative}
 .last[hidden]{display:none}
-@media(min-width:760px){nav{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(260px,1fr)}
-nav a:last-child:nth-child(odd){grid-column:auto}nav a:last-child:nth-child(4n+3){grid-column:span 2}
+@media(min-width:760px){nav{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(230px,1fr)}
+nav a:last-child:nth-child(odd){grid-column:auto}nav a:last-child:nth-child(3n+2){grid-column:span 2}
 nav a{padding:20px}h2{font-size:26px}a p{font-size:16px}}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;font-size:14px;color:var(--soft)}
 .foot button,dialog button,.btn{font:500 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--soft);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
@@ -57,6 +57,8 @@ dialog [hidden]{display:none}
 <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M30 6v92" stroke="#051c2c" stroke-width="5" stroke-linecap="round"/><path d="M33 12c20-9 38 9 58 2s30-5 41-1v52c-11-4-21-6-41 1s-38-11-58-2z" fill="#fff"/><path d="M33 29c20-9 38 9 58 2s30-5 41-1v18c-11-4-21-6-41 1s-38-11-58-2z" fill="#2251ff"/><path d="m82 24 4.500 10 10.500 1-8 7.500 2.500 10.500-9.500-5.500-9.500 5.500 2.500-10.500-8-7.500 10.500-1z" fill="#ffc62e"/></svg></a>
 <a id="motors" style="--c:light-dark(#e6e9ec,#d3dae0);--t:#051c2c" href="./motors/"><h2>Electric motors</h2><p>Inverter pairing and shafts</p><span class="last" hidden>Last opened</span>
 <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M104 40h52v20h-52z" fill="#4c5b67"/><path d="M134 44h22M134 50h22M134 56h22" stroke="#fff" stroke-width="2"/><circle cx="70" cy="50" r="46" fill="#051c2c"/><circle cx="70" cy="50" r="34.5" fill="none" stroke="#c98548" stroke-width="13" stroke-dasharray="9 9.06"/><circle cx="70" cy="50" r="25" fill="#fff"/><path d="M70 50 52.3 32.3a25 25 0 0 1 35.4 0zM70 50l17.7 17.7a25 25 0 0 1-35.4 0z" fill="#e2000f"/><path d="M70 50 87.7 32.3a25 25 0 0 1 0 35.4zM70 50 52.3 67.7a25 25 0 0 1 0-35.4z" fill="#2251ff"/><circle cx="70" cy="50" r="10" fill="#051c2c"/></svg></a>
+<a id="politics" style="--c:#a93a12;--t:#fff" href="./politics/"><h2>Governments</h2><p>How six countries are run, and their leaders</p><span class="last" hidden>Last opened</span>
+<svg viewBox="0 0 160 100" aria-hidden="true"><path d="M80 4v14" stroke="#fff" stroke-width="2.500"/><path d="M80 4h16l-4 4 4 4H80z" fill="#ffc62e"/><path d="M56 42a24 24 0 0 1 48 0z" fill="#fff"/><path d="M80 18a24 24 0 0 1 24 24H88c0-12-3-20-8-24z" fill="#d3dae0"/><path d="M50 42h60v7H50z" fill="#051c2c"/><path d="M14 58 80 48l66 10v5H14z" fill="#fff"/><g fill="#fff"><path d="M22 66h9v20h-9zM43 66h9v20h-9zM64 66h9v20h-9zM87 66h9v20h-9zM108 66h9v20h-9zM129 66h9v20h-9z"/></g><path d="M14 86h132v5H14zM6 91h148v6H6z" fill="#051c2c"/></svg></a>
 </nav>
 <div class="foot"><span data-sync="off" aria-live="polite">Sync is off on this device</span><button id="opensync">Sync and backup</button></div>
 <dialog id="syncbox" aria-labelledby="syncttl"><h2 id="syncttl">Sync and backup</h2>
@@ -70,7 +72,7 @@ dialog [hidden]{display:none}
 <h3>Good to know</h3><p>The key stays on this device and can only reach your gists. An unlisted gist is hidden from search, but anyone with its exact address could read it.</p><p>Never share the key or paste it anywhere else. If you lose a device or think someone has seen the key, <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">delete it on GitHub</a>. It stops working everywhere at once.</p>
 <div class="row"><button id="s-close">Close</button></div></dialog>
 </div>
-<script src="app.js?v=59c8b25772"></script>
+<script src="app.js?v=82ad193b9d"></script>
 <script>
 {
 const K='hubLast',tiles=[...document.querySelectorAll('nav a')];

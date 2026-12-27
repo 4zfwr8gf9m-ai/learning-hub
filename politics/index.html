@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-page="politics">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' ; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How governments work</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#051c2c"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c151c);--ink:light-dark(#051c2c,#eaf0f4);--mut:light-dark(#52606b,#a5b3be);--line:light-dark(#d9dfe4,#2a3741);--panel:light-dark(#f3f5f7,#14212b);--rust:#a93a12;--act:light-dark(#a93a12,#ff9466);--navy:light-dark(#051c2c,#24455c);--ok:light-dark(#0b6b57,#4fc3a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+h4{font-size:17px;font-weight:700;line-height:1.3;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #2b8fd9;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.fine{font-size:14px;color:var(--mut);margin:10px 0 0}
+.band{background:var(--rust);color:#fff;padding:26px 0 22px}
+.band h1{font-size:clamp(32px,4.6vw,50px);max-width:34ch}.band p{margin:10px 0 0;font-size:17px}
+.jump{display:flex;gap:20px;margin-top:12px;flex-wrap:wrap}.jump a{min-height:44px;display:flex;align-items:center;font-weight:600}
+section{padding:30px 0 36px;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(26px,3.2vw,36px)}.lede{color:var(--mut);margin:8px 0 18px;font-size:17px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.tabs button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600;font-size:15px;text-align:left;line-height:1.2}
+.tabs [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.flag{width:28px;height:21px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0003;display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+.two h3{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}.kind{color:var(--act);font-weight:600;margin:0 0 4px}
+.map{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;font:600 15px Inter,system-ui,sans-serif}
+.map text{fill:var(--ink)}.map .sm{font-size:12.5px;font-weight:400}
+.map .node{cursor:pointer}.map .node rect{fill:var(--panel);stroke:var(--mut)}.map .node:hover rect{stroke-width:2.5}.map .node:focus-visible{outline:none}.map .node:focus-visible rect{stroke:#2b8fd9;stroke-width:4}
+.map .on rect{fill:var(--navy);stroke:var(--navy)}.map .on text{fill:#fff}
+.map .vot rect{fill:var(--rust);stroke:var(--rust)}.map .vot text{fill:#fff}
+.map .ln{fill:none;stroke:var(--mut);stroke-width:2}.map .v{stroke:var(--act);stroke-width:3.5}.map .p{stroke-dasharray:6 5}
+.how{border-top:3px solid var(--ink);margin-top:14px;padding-top:12px}
+dl{margin:0 0 12px;display:grid;gap:10px}dt{font-weight:700}dd{margin:0;max-width:66ch}.how dl{gap:8px}.how dt{font-size:14px;color:var(--mut);font-weight:500}
+.now{display:grid;gap:0;margin:0 0 14px}.now>div{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px}.now dt{font-weight:500;color:var(--mut);font-size:15px}.now b{display:block}.now small{font-size:14px;color:var(--mut)}
+.hemi{display:block;width:100%;max-width:440px;margin:6px auto 4px;font:700 26px "Source Serif 4",Georgia,serif}.hemi text{fill:var(--ink)}.hemi .sm{font:400 13px Inter,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:0;padding:0;font-size:14px;justify-content:center}.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+select{width:100%;max-width:560px;min-height:48px;padding:8px 10px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);font-size:16px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:18px}.cmp>div{border-top:1px solid var(--line);padding:14px 0 16px}
+.cmp header{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:6px;line-height:1.2}.cmp header small{display:block;font-weight:400;color:var(--mut);font-size:14px}.cmp p{margin:8px 0 0;font-size:15px}
+.lv{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:14px;border:2px solid var(--act)}.lv2{background:var(--rust);border-color:var(--rust);color:#fff}.lv1{color:var(--act)}.lv0{border-color:var(--mut);color:var(--mut)}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.filt button{min-height:44px;padding:6px 14px;border:1px solid var(--mut);border-radius:99px;background:none;font-weight:600;font-size:15px}.filt [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+.ppl article{border-top:2px solid var(--ink);padding:12px 0 22px}.ppl header{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}.ppl .flag{margin-top:4px}
+.ppl h4{margin:0;font:600 21px/1.15 "Source Serif 4",Georgia,serif}.ppl small{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}.ppl p{font-size:15px;margin:0 0 6px}.ppl .cur{color:var(--act);font-weight:700}
+#learnbox{scroll-margin-top:8px}
+#learnbox h3{font-size:clamp(23px,2.8vw,30px);margin:0 0 12px;max-width:30ch;outline:none}
+#learnbox ul:not(.llist),#learnbox ol:not(.llist){margin:0 0 12px;padding-left:22px;max-width:66ch}#learnbox li{margin:6px 0}
+.lk{color:var(--act);font-weight:600;font-size:15px;margin:0 0 6px}
+.lhome{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;align-items:start}
+.lprog i{display:block;height:10px;background:var(--line);margin-top:6px}.lprog u,.bars u{display:block;height:100%;background:var(--rust)}
+.lacts,.lnav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.lacts.col{flex-direction:column;align-items:flex-start}
+.lbtn{border:1px solid var(--ink);background:var(--bg);border-radius:6px;padding:10px 16px;min-height:48px;font-weight:600;text-align:left}.lbtn.pri{background:var(--rust);border-color:var(--rust);color:#fff}
+#learnbox .llist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}#learnbox .llist li{margin:0;border-bottom:1px solid var(--line)}
+.llist button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:8px 4px;border:0;background:none;text-align:left}
+.llist button:hover b{text-decoration:underline}.llist b,.llist small{display:block;line-height:1.3}.llist small{color:var(--mut);font-size:14px}.llist em{font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.llist .ok em{color:var(--ok)}
+.llist .n{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}.llist .ok .n{background:#0b6b57;border-color:#0b6b57;color:#fff}
+.lgrp{margin:24px 0 8px;font-size:18px}.lgrp:first-child{margin-top:0}
+.lfinal{background:var(--panel);padding:16px 18px;margin-top:20px}
+.ltop{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mut);font-size:15px}.lback{border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--ink)}
+.lsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:2px 0 24px}.lsteps button{border:0;border-top:5px solid var(--line);background:none;padding:8px 0;min-height:48px;font-size:14px;font-weight:500;color:var(--mut);text-align:left;line-height:1.15}.lsteps .past{border-color:var(--ink)}.lsteps [aria-current]{border-color:var(--rust);color:var(--ink);font-weight:700}
+.lbody{min-height:260px;font-size:17px}.lab{background:var(--panel);padding:18px}
+.lab label{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-top:10px}.lab output{font-weight:700}.lab input{width:100%;height:44px;margin:0;accent-color:var(--rust)}
+.bars{display:grid;gap:10px;margin:6px 0 14px;font-size:15px}.bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.bars i{grid-column:1/-1;height:16px;background:var(--line);margin-top:3px}
+.g{border-top:1px solid var(--line);padding:12px 0}.g:first-of-type{border:0;padding-top:0}.g p{margin:8px 0 0;font-size:15px}.g b{font-weight:600}.g .o{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.g .o button{min-height:44px;padding:6px 12px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);font-size:15px;font-weight:500}.g .o button:disabled{cursor:default;opacity:.55}.g .o .right{border:2px solid var(--ok);color:var(--ok);font-weight:700;opacity:1}.g .o .wrong{border:2px solid var(--act);color:var(--act);text-decoration:line-through;opacity:1}
+.lopts{display:grid;gap:8px;max-width:760px}.lopts button{border:1px solid var(--mut);background:var(--bg);border-radius:6px;padding:12px 14px;min-height:54px;text-align:left;line-height:1.35}.lopts button:not(:disabled):hover{border-color:var(--ink);background:var(--panel)}.lopts button:disabled{cursor:default;color:var(--ink)}
+.lopts em{display:block;font-style:normal;font-size:14px;font-weight:700}.lopts .right{border:2px solid var(--ok)}.lopts .right em,.lwhy.ok b{color:var(--ok)}.lopts .wrong{border:2px solid var(--act)}.lopts .wrong em,.lwhy b{color:var(--act)}
+.lwhy{max-width:760px;margin-top:14px;padding:12px 16px;background:var(--panel)}.lwhy p{margin:2px 0 0}
+.lkey{background:var(--navy);color:#fff;padding:14px 16px;max-width:760px}
+@media(max-width:860px){.two,.lhome{grid-template-columns:minmax(0,1fr);gap:22px}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lsteps button{font-size:13px}.lnav .pri{flex:1}}
+@media(max-width:560px){.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body><script src="../app.js?v=82ad193b9d"></script>
+<header class="band"><div class="wrap">
+<h1>Who holds power, who gave it to them, and who can take it away</h1>
+<p>Six democracies, the rules that run them, and the people who shaped them.</p>
+<nav class="jump" aria-label="On this page"><a href="#lessons">Lessons</a><a href="#compare">Compare powers</a><a href="#people">Leaders</a></nav>
+</div></header>
+<section id="explore"><div class="wrap">
+<h2>Pick a country and trace the power</h2>
+<p class="lede">Tap any box to see who chooses it, what it can do and who can remove it.</p>
+<div class="tabs" id="tabs"></div>
+<div id="country"></div>
+</div></section>
+<section id="lessons"><div class="wrap">
+<h2>Learn it in 13 short lessons</h2>
+<p class="lede">Each takes about five minutes and ends with five questions. Four right answers pass the lesson.</p>
+<div id="learnbox"></div>
+</div></section>
+<section id="compare"><div class="wrap">
+<h2>The same power looks different in each country</h2>
+<p class="lede">Can the leader do this? Choose a power and compare the president, prime minister or chancellor.</p>
+<label for="act" class="fine" style="display:block;margin-bottom:4px">Power to compare</label>
+<select id="act"></select>
+<div class="cmp" id="cmp" aria-live="polite"></div>
+</div></section>
+<section id="people"><div class="wrap">
+<h2>Leaders to know, now and in history</h2>
+<p class="lede">What each one did, and what is criticised or still argued over. The choice of names is a starting point, not a ranking.</p>
+<div class="filt" id="filt"></div>
+<div class="ppl" id="ppl"></div>
+<p class="fine" id="checked"></p>
+<p class="fine">Personal study page. Ranks come from the 2021 C-SPAN survey of 142 historians, so later terms are not included. Sources are linked in each lesson.</p>
+</div></section>
+<script src="flags.js"></script>
+<script src="data.js"></script>
+<script src="lessons.js"></script>
+<script src="learn.js"></script>
+</body>
+</html>
