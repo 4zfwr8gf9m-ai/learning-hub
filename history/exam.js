@@ -1,6 +1,6 @@
 // University-style practice. id is the key saved answers use: never rename one, change its type, or reorder its options or items.
 // src is a list of [name, link]. type is missing for multiple choice, where ok is the index of the right option. Other types:
-//   date   year typed as an exact year or a range. y is the year, tol (optional) the years of leeway
+//   date   one year is typed. y is the right year, and any answer within 10 years counts. tol (optional) allows more
 //   order  items in the order shown, each [text, sortable date, date shown]
 //   multi  o are the options, ok the indexes of every right one
 //   match  l is [name, index of its statement in m], m the lettered statements
