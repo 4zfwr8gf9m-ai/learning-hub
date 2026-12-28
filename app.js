@@ -6,16 +6,16 @@
 if (window.top !== window.self) { document.documentElement.style.display = 'none'; return; }
 const BASE = new URL('.', document.currentScript.src), PAGE = document.documentElement.dataset.page, HUB = PAGE === 'hub';
 const API = 'https://api.github.com', PRE = 'learning-hub.', MARK = PRE + 'json';
-const KEYS = ['vdj-state-v1', 'tlOff', 'tlAll', 'tlScore', 'tlExam', 'geoProgress', 'emLesson', 'emChecks', 'fst', 'fstHist', 'peLearn', 'flagQuiz', 'motLearn', 'govLearn', 'hubLast'];
+const KEYS = ['vdj-state-v1', 'tlOff', 'tlAll', 'tlScore', 'tlExam', 'geoProgress', 'emLesson', 'emChecks', 'fst', 'fstHist', 'peLearn', 'flagQuiz', 'motLearn', 'govLearn', 'mathSci', 'hubLast'];
 /* items each page keeps in memory while it is open */
-const OWN = {french: ['vdj-state-v1'], history: ['tlOff', 'tlAll', 'tlScore', 'tlExam'], geography: ['geoProgress'], machines: ['emLesson', 'emChecks'], finance: ['fst', 'fstHist'], power: ['peLearn'], flags: ['flagQuiz'], motors: ['motLearn'], politics: ['govLearn']}[PAGE] || [];
+const OWN = {french: ['vdj-state-v1'], history: ['tlOff', 'tlAll', 'tlScore', 'tlExam'], geography: ['geoProgress'], machines: ['emLesson', 'emChecks'], finance: ['fst', 'fstHist'], power: ['peLearn'], flags: ['flagQuiz'], motors: ['motLearn'], politics: ['govLearn'], school: ['mathSci']}[PAGE] || [];
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } };
 const parse = s => { try { return JSON.parse(s); } catch { return null; } };
 
 /* ---- merging, used only when both devices changed the same item since they last met. a = this device, b = the other ---- */
 const union = (a, b) => ({...b, ...a});
-/* pages built on the lesson engine (power, motors, politics) */
+/* pages built on the lesson engine (power, motors, politics, school) */
 const lessons = (a, b) => {
   /* the place in the lessons comes from the copy used last, but never from one with nothing done yet */
   const did = x => Object.keys(x.a || {}).length + Object.keys(x.seen || {}).length > 0;
@@ -28,7 +28,7 @@ const MERGE = {
   tlScore: (a, b) => (b.total || 0) > (a.total || 0) ? b : a,
   tlExam: union, emChecks: union,
   fstHist: (a, b) => { const o = {...b}; for (const k in a) if (!o[k] || a[k].n >= o[k].n) o[k] = a[k]; return o; },
-  peLearn: lessons, motLearn: lessons, govLearn: lessons,
+  peLearn: lessons, motLearn: lessons, govLearn: lessons, mathSci: lessons,
   flagQuiz: (a, b) => {
     const f = {...a.f}; for (const k in b.f || {}) if (!f[k] || b.f[k].t > f[k].t) f[k] = b.f[k];
     const t = new Map([...(a.rounds || []), ...(b.rounds || [])].map(x => [x.t, x]));
