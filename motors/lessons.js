@@ -1,5 +1,6 @@
 /* Focus lessons for the electric motors page. Content only; learn.js draws it.
    parts: [heading, [[small picture or "", name, text], ...]]. pic: picture on the first screen. lab: the slider model on the design screen.
+   fig: side-by-side drawings from FIG in learn.js, by screen number (0 idea, 1 parts, 2 use, 3 design).
    Each question: [id, question, [right answer, wrong, wrong], explanation]. The right answer is always first here and is shuffled on screen.
    Never rename an id: saved answers are kept by id. */
 const GROUPS=[[0,"How a motor works"],[6,"Pairing the motor with its inverter"],[10,"Shafts: getting the torque out"]];
@@ -21,15 +22,15 @@ md:["Machine Design: shaft connections, written by a supplier","https://www.mach
 wet:["Parker: greased and wet splines compared (PDF)","https://www.parker.com/content/dam/Parker-com/Divisions-2011/Hydraulic-Pump-and-Power-Systems-Division/Support/hps_infographic_wet-spline-comparison.pdf"],
 };
 const LESSONS=[
-{id:"spin",t:"How a motor turns",sub:"A moving magnetic field",pic:"end",
+{id:"spin",t:"How a motor turns",sub:"A moving magnetic field",pic:"end",fig:{1:"wave",2:"lag",3:"poles"},
 layer:["A motor is a magnet chasing another magnet",
-"<p>The outer part, the <b>stator</b>, holds coils that do not move. Three alternating currents flow through them, each a third of a cycle behind the last. Together they make a magnetic field that travels around in a circle.</p><p>The inner part, the <b>rotor</b>, is magnetic too. It is pulled along by the travelling field. Nothing in the stator moves except the magnetism.</p>"],
+"<p>The outer part, the <b>stator</b>, holds coils that do not move. Three alternating currents flow through them, each a third of a cycle behind the last. Together they make a magnetic field that travels around in a circle, like a wave of raised hands going around a stadium. The people stay in their seats. Only the wave moves.</p><p>The inner part, the <b>rotor</b>, is magnetic too. Its north pole is attracted to the south pole of the travelling field, so it is pulled along and turns the shaft.</p>"],
 parts:["Three things have to work together",
-[["","Three-phase current","Three currents, evenly spaced in time. The inverter creates them."],["","Rotating field","The result of those currents. Its speed is set by the inverter's frequency."],["","Rotor magnetism","Comes from magnets, from shaped steel, or from currents in the rotor. The field needs something to pull on."],["","Load angle","The rotor trails the ideal field position a little. The harder you load the shaft, the bigger the gap."]]],
+[["","Three-phase current","Three currents, evenly spaced in time. The inverter creates them."],["","Rotating field","The result of those currents. Its speed is set by the inverter's frequency."],["","Rotor magnetism","Comes from magnets, from shaped steel, or from currents in the rotor. The field needs something to pull on."],["","Load angle","The rotor runs at the same speed as the field, but a little behind it. Think of a rubber band between them: more load stretches it further. An induction rotor is the exception, because it turns slightly slower."]]],
 use:["The inverter sets the speed, the current sets the torque",
 "<ul><li><b>Faster:</b> the inverter raises the frequency, so the field turns faster.</li><li><b>Stronger:</b> it pushes more current, so the pull is harder.</li><li><b>Backwards:</b> it swaps the order of two phases.</li><li><b>Braking:</b> it lets the rotor lead the field. The motor becomes a generator and charges the battery.</li></ul><p>This is why an electric motor and its inverter are really one machine in two boxes.</p>"],
 design:["More magnetic poles means a slower shaft at the same frequency",
-"<p>Magnets come in pairs, north and south. In each electrical cycle the field moves past one <b>pole pair</b>, not one full turn.</p><p><b>Shaft speed in rpm = 60 × frequency ÷ pole pairs.</b></p><p>Many poles suit slow, strong motors. Few poles suit fast ones, because the inverter does not have to work at such a high frequency.</p>"],
+"<p>Magnets come in pairs, one north and one south. That is a <b>pole pair</b>. In each electrical cycle the field moves on by one pair. With one pair, that is a full turn. With three pairs, it is only a third of a turn.</p><p><b>Shaft speed in rpm = 60 × frequency ÷ pole pairs.</b></p><p>Many poles suit slow, strong motors. Few poles suit fast ones, because the inverter does not have to work at such a high frequency.</p>"],
 lab:"spin",key:"Three currents make a field that rotates. The rotor follows it. Frequency sets speed, current sets torque.",
 q:[["spin-1","What actually rotates in the stator?",["The magnetic field","The copper coils","The steel core"],"The stator stands still. Three currents, spaced in time, make its field travel around in a circle."],
 ["spin-2","An inverter supplies 200 Hz to a motor with 4 pole pairs. How fast does the rotor turn?",["3,000 rpm","12,000 rpm","48,000 rpm"],"60 × 200 ÷ 4 = 3,000 rpm."],
@@ -38,9 +39,9 @@ q:[["spin-1","What actually rotates in the stator?",["The magnetic field","The c
 ["spin-5","Two motors get the same frequency. Motor A has 2 pole pairs and motor B has 6. Which turns faster?",["Motor A, three times as fast","Motor B, three times as fast","Neither, they turn at the same speed"],"Speed = 60 × frequency ÷ pole pairs. A third of the poles gives three times the speed."]],
 src:["mit"]},
 
-{id:"inside",t:"What is inside a motor",sub:"Stator, rotor and the air gap",pic:"end",
+{id:"inside",t:"What is inside a motor",sub:"Stator, rotor and the air gap",pic:"end",fig:{1:"sheets",2:"slots",3:"size"},
 layer:["Two steel cylinders, some copper, and a very thin gap",
-"<p>Steel carries magnetism, copper carries current, and magnets supply a permanent field. All the force crosses the <b>air gap</b> between stator and rotor, usually about a millimetre wide or less.</p><p>Air resists magnetism far more than steel does. A small, even gap gives a strong field. It also means the bearings and housing must hold the rotor very precisely.</p>"],
+"<p>Steel carries magnetism, copper carries current, and magnets supply a permanent field. All the force crosses the <b>air gap</b> between stator and rotor, usually about a millimetre wide or less.</p><p>Think of holding a magnet to a fridge: with a thick book in between, it barely pulls. Air weakens a field in the same way, so a small, even gap gives a strong pull. It also means the bearings and housing must hold the rotor very precisely.</p>"],
 parts:["Each part has one main job",
 [["","Stator core","Hundreds of thin insulated steel sheets. Thin sheets block the stray currents that would heat solid steel."],["","Windings","Copper in the slots. <b>Hairpin</b> bars fill up to about 80% of the slot, which means less resistance than loose round wire."],["","Rotor","Steel sheets with magnets, bars or coils. It must survive the forces at top speed."],["","Bearings and shaft","Hold the gap even and carry the torque out."],["","Housing and cooling","A water jacket around the stator, or oil sprayed on the copper."],["","Position and heat sensors","Tell the inverter where the rotor is and how hot the copper is."]]],
 use:["The winding choice depends on the speed",
@@ -55,11 +56,11 @@ q:[["inside-1","Why is the stator core made of thin insulated sheets?",["To bloc
 ["inside-5","What limits how hard the field can grip the rotor for long periods?",["How well the motor is cooled","How long the shaft is","How many bolts hold the housing"],"More current gives more grip, but also more heat. Better cooling allows a higher continuous shear stress."]],
 src:["mit","hair"]},
 
-{id:"torque",t:"Torque, speed and power",sub:"The three numbers that size a motor",pic:"curve",
+{id:"torque",t:"Torque, speed and power",sub:"The three numbers that size a motor",pic:"curve",fig:{1:"lever",2:"jobs",3:"twins"},
 layer:["Torque is how hard, speed is how fast, power is both together",
-"<p><b>Torque</b> is twisting force, in newton metres (Nm). It lifts the bucket. <b>Speed</b> is in rpm. <b>Power</b> is torque times speed, in kilowatts.</p><p>A handy version: <b>kW = Nm × rpm ÷ 9,550</b>.</p><p>Two motors can have the same power and be completely different machines. One is slow and strong, the other fast and small.</p>"],
+"<p><b>Torque</b> is twisting force, in newton metres (Nm). It decides whether the bucket lifts at all. <b>Speed</b> is in turns per minute (rpm). <b>Power</b> is torque times speed, in kilowatts. It decides how fast the full bucket goes up.</p><p>A handy version: <b>kW = Nm × rpm ÷ 9,550</b>.</p><p>Two motors can have the same power and be completely different machines. One is slow and strong, the other fast and small.</p>"],
 parts:["Read a data sheet with these four words",
-[["","Continuous rating","What the motor can deliver for hours without overheating."],["","Peak rating","What it can deliver for seconds or a few minutes, using the time it takes to heat up."],["","Base speed","The speed up to which full torque is available. Above it, power is the limit."],["","Maximum speed","A mechanical limit, set by rotor strength and bearings."]]],
+[["","Continuous rating","What the motor can deliver for hours without overheating."],["","Peak rating","What it can deliver for seconds or a few minutes, before it gets too hot. A data sheet should state how long."],["","Base speed","The speed up to which full torque is available. Above it, power is the limit."],["","Maximum speed","A mechanical limit, set by rotor strength and bearings."]]],
 use:["Different jobs ask for different corners of the map",
 "<ul><li><b>Wheel drive:</b> very high torque to start and climb, then low torque at travel speed.</li><li><b>Hydraulic pump:</b> steady speed, with torque that jumps as pressure changes.</li><li><b>Fan or cooling pump:</b> little torque at low speed, much more at high speed.</li></ul><p>Always ask for torque and speed over the whole work cycle, not only the peak power.</p>"],
 design:["Torque makes a motor big. Speed makes it small",
@@ -72,11 +73,11 @@ q:[["torque-1","A motor gives 300 Nm at 3,000 rpm. What is its power?",["About 9
 ["torque-5","Which question best helps you choose a motor for a machine?",["What torque and speed does it need through the work cycle?","What is the highest power that it reaches for one moment?","What voltage does the nearest similar machine use?"],"A single power number hides whether the job needs torque, speed or endurance."]],
 src:["mit"]},
 
-{id:"types",t:"The main motor types",sub:"Magnets, steel or coils in the rotor",pic:"types",
+{id:"types",t:"The main motor types",sub:"Magnets, steel or coils in the rotor",pic:"types",fig:{1:"pulls"},
 layer:["The stators look alike. The rotor makes the difference",
 "<p>Every type has the same goal: a rotor that the travelling field can pull. There are two kinds of pull.</p><ul><li><b>Magnet torque:</b> a north pole pulls a south pole.</li><li><b>Reluctance torque:</b> steel turns to line up with a field, like an iron nail turning towards a magnet. It needs no magnets.</li></ul><p>The best modern motors combine both.</p>"],
 parts:["Six types worth knowing",
-[["spm","Surface magnet","Magnets on the outside of the rotor. Simple, with magnet torque only. Weak at high speed."],["ipm","Interior magnet (IPM)","Magnets buried in the steel. Gets both kinds of torque. The most common type in EVs."],["srpm","Magnet-assisted reluctance (SRPM)","Mostly reluctance torque, plus some magnets. Used in some drives for heavy machines."],["im","Induction","Metal bars instead of magnets. The field creates current in them. Rugged and free of rare earths, but the rotor heats up."],["eesm","Wound rotor (EESM)","Copper coils in the rotor, fed with a small current. The field can be turned up or down. Needs a way to feed a spinning part."],["axial","Axial flux","Flat discs instead of a cylinder. Very short, with high torque for its weight. Harder to cool and to build."]]],
+[["spm","Surface magnet","Magnets on the outside of the rotor. Simple, but it uses only magnet torque and is weak at high speed."],["ipm","Interior magnet (IPM)","Magnets buried in the steel, often in a V. The steel between them adds reluctance torque. The most common type in EVs."],["srpm","Magnet-assisted reluctance (SRPM)","Slots shape the steel so that it does most of the work. A few magnets help. The mirror image of the IPM balance. Used in some drives for heavy machines."],["im","Induction","Metal bars instead of magnets. The field creates current in them. Rugged and free of rare earths, but the rotor heats up."],["eesm","Wound rotor (EESM)","Copper coils in the rotor, fed with a small current. The field can be turned up or down. Needs a way to feed a spinning part."],["axial","Axial flux","Flat discs instead of a cylinder. Very short, with high torque for its weight. Harder to cool and to build."]]],
 use:["No type wins everywhere",
 "<ul><li><b>Long work cycles on battery:</b> interior magnet or SRPM, for the best efficiency.</li><li><b>Often coasting, as a second axle:</b> induction, because there is no drag when it is switched off.</li><li><b>Avoiding rare earths:</b> induction, wound rotor or pure reluctance.</li><li><b>Very short space:</b> axial flux.</li></ul><p>In one like-for-like study, the interior magnet motor had the lowest losses in every condition tested.</p>"],
 design:["Magnets are never switched off",
@@ -89,7 +90,7 @@ q:[["types-1","What is reluctance torque?",["Steel turning to line up with a mag
 ["types-5","A magnet motor is being towed with its inverter switched off. What should you expect?",["It still generates voltage at its terminals","It gives no voltage, because no current is supplied","It loses its magnetism until it is powered again"],"Turning magnets always induce voltage. This matters for towing and service safety."]],
 src:["ieee","polito","axial"]},
 
-{id:"loss",t:"Losses, heat and efficiency",sub:"Where the missing energy goes",pic:"map",
+{id:"loss",t:"Losses, heat and efficiency",sub:"Where the missing energy goes",pic:"map",fig:{2:"heat"},
 layer:["Every loss in a motor turns into heat",
 "<p>A good motor converts about 96% of its electrical energy into motion at its best point. The other 4% heats the copper, the steel, the magnets and the bearings.</p><p>That sounds small. At 150 kW it is about 6 kW of heat, similar to three electric kettles, and it has to be removed all the time.</p>"],
 parts:["Four losses with four different causes",
@@ -106,7 +107,7 @@ q:[["loss-1","Torque doubles at the same speed. What happens to copper loss?",["
 ["loss-5","You fit a motor three times larger than the job needs. What is the likely result?",["It runs mostly at light load, where efficiency is lower","It runs mostly at full load, where efficiency is lower","It always runs at its peak efficiency, so energy use falls"],"Iron and mechanical losses are larger in the big motor and do not disappear at light load."]],
 src:["cool"]},
 
-{id:"speed",t:"Base speed and field weakening",sub:"Why torque drops at high speed",pic:"curve",
+{id:"speed",t:"Base speed and field weakening",sub:"Why torque drops at high speed",pic:"curve",fig:{1:"emf"},
 layer:["A spinning motor pushes back with its own voltage",
 "<p>Any turning magnetic motor also acts as a generator. The voltage it makes is called <b>back-EMF</b>, and it rises with speed.</p><p>The inverter has to push current against it. At <b>base speed</b>, the inverter's voltage is used up. To go faster, something has to give.</p>"],
 parts:["Two regions, one trick",

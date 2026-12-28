@@ -23,7 +23,7 @@ function motorEnd(cx,cy,k,{pp=2,field=null,rot=0}={}){
  const slots=24,w=TAU/slots;let h=`<circle cx="${cx}" cy="${cy}" r="${140*k}" fill="${ST}"/>`;
  for(let i=0;i<slots;i++){const a=i*w,b=field===null?0:Math.cos(pp*a-field);
   h+=wedge(cx,cy,92*k,122*k,a+w*.24,a+w*.76,CU,'stroke="var(--panel)" stroke-width="1"');
-  if(field!==null)h+=wedge(cx,cy,92*k,122*k,a-w*.24,a+w*.24,b>0?N:SO,`opacity="${Math.abs(b).toFixed(2)}"`)}
+  if(field!==null)h+=wedge(cx,cy,92*k,122*k,a-w*.24,a+w*.24,b>0?SO:N,`opacity="${Math.abs(b).toFixed(2)}"`)}
  h+=`<circle cx="${cx}" cy="${cy}" r="${91*k}" fill="var(--panel)"/><g transform="rotate(${(rot*360/TAU).toFixed(1)} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${85*k}" fill="var(--rot)"/>`;
  for(let i=0;i<2*pp;i++){const a=i*TAU/(2*pp),d=TAU/(2*pp)*.36;h+=wedge(cx,cy,62*k,79*k,a-d,a+d,i%2?SO:N,'stroke="#fff" stroke-width="1.5"')}
  return h+`<circle cx="${cx}" cy="${cy}" r="${26*k}" fill="var(--shaft)"/>${R(cx-5*k,cy-30*k,10*k,10*k,"var(--shaft)")}</g>`}
@@ -81,6 +81,36 @@ const PIC={end,chain,types:()=>grid([["spm","Surface magnet"],["ipm","Interior m
  ends:()=>grid([["key","Keyed"],["spline","Splined"],["taper","Tapered"],["shrink","Clamped"],["hollow","Hollow"],["through","Through-shaft"]],"Six shaft connections, side and end view"),
  curve:()=>curveSvg(4000,300),map:()=>mapSvg(),hyd:()=>mount("hyd"),mech:()=>mount("mech")};
 
+/* ---------- Side-by-side drawings: FIG[name] = [heading, [[svg, title, caption], ...]]. A lesson places them with fig:{screen number: name} ---------- */
+const box1=(s,w=120,h=110)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}</svg>`,rad=d=>d*Math.PI/180;
+const arrow=(x1,y1,x2,y2,c,w=4)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.6;return `<path d="M${x1} ${y1}L${(x2-h*.7*Math.cos(a)).toFixed(1)} ${(y2-h*.7*Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" fill="none"/><path d="M${x2} ${y2}L${pt(x2,y2,h,a+Math.PI-.45)}L${pt(x2,y2,h,a+Math.PI+.45)}z" fill="${c}"/>`};
+/* one bar magnet inside a ring. f = where the field pulls, r = where the red end points, both in degrees */
+const mini=(f,r)=>{const a=rad(f),b=rad(r),lo=Math.min(a,b),hi=Math.max(a,b);return `<circle cx="60" cy="55" r="46" fill="none" stroke="${ST}" stroke-width="14"/>${wedge(60,55,39,53,a-.42,a+.42,SO)}${wedge(60,55,39,53,a+Math.PI-.42,a+Math.PI+.42,N)}${wedge(60,55,0,34,lo,hi,"#E07B00",'opacity=".55"')}<g transform="rotate(${r} 60 55)">${R(60,47,32,16,N,3)}${R(28,47,32,16,SO,3)}</g><circle cx="60" cy="55" r="5" fill="#fff"/>`};
+/* three coil pairs around a ring; k = strongest pair; the arrow is the field */
+const coils=k=>{let h=`<circle cx="60" cy="55" r="46" fill="none" stroke="${ST}" stroke-width="14"/>`;["A","B","C"].forEach((n,i)=>{for(const s of[0,180]){const [x,y]=pt(60,55,46,rad(-90+i*120+s)).split(" ").map(Number);h+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${i===k?N:"var(--panel)"}" stroke="${i===k?N:"var(--mut)"}" stroke-width="1.5"/>${T(x,y+4.5,n,"middle",`font-weight="700" font-size="12" style="fill:${i===k?"#fff":"var(--mut)"}"`)}`}});const a=rad(-90+k*120),[x,y]=pt(60,55,32,a).split(" "),[u,v]=pt(60,55,28,a+Math.PI).split(" ");return h+arrow(+u,+v,+x,+y,"var(--ink)",5)};
+const axes=(d,c="var(--red)")=>box1(`<path d="M12 6V96H114" fill="none" stroke="var(--mut)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linejoin="round"/>`);
+const sideRotor=(w,h)=>box1(R(60-w/2-10,50,w+20,10,"var(--shaft)")+R(60-w/2,55-h/2,w,h,"var(--rot)",2)+R(60-w/2+2,55-h/2+2,w-4,4,N)+R(60-w/2+2,55+h/2-6,w-4,4,SO));
+/* same drawing as the lesson picture, with the copper or the steel glowing */
+const hot=cu=>{let h=`<circle cx="60" cy="55" r="52" fill="${cu?ST:"#E2000F"}"/>`;for(let i=0;i<16;i++){const a=i*TAU/16;h+=wedge(60,55,34,46,a+.1,a+.3,cu?"#E2000F":CU,'stroke="var(--panel)" stroke-width=".8"')}return box1(h+`<circle cx="60" cy="55" r="33" fill="var(--panel)"/><circle cx="60" cy="55" r="30" fill="var(--rot)"/><circle cx="60" cy="55" r="9" fill="var(--shaft)"/>`)};
+const slot=(f)=>box1(R(14,4,92,102,ST,3)+R(36,4,48,90,"var(--panel)")+f);
+const volts=(e,c)=>box1(`<path d="M8 22H112" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`+R(36,104-e,48,e,c,2)+`<path d="M8 104H112" stroke="var(--mut)" stroke-width="1.5"/>`);
+let wires="";for(let j=0;j<8;j++)for(let i=0;i<(j%2?4:5);i++)wires+=`<circle cx="${41+i*9.5+(j%2?4.75:0)}" cy="${13+j*10.2}" r="3.9" fill="${CU}"/>`;
+const eddy=(x,y,w,h)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="none" stroke="#E2000F" stroke-width="2.5"/>`;
+const FIG={
+wave:["How three still coils make a turning field",[[box1(coils(0)),"Moment 1","Coils A are strongest"],[box1(coils(1)),"Moment 2","B takes over, the field has turned"],[box1(coils(2)),"Moment 3","C takes over, it turns again"]],"The arrow is the magnetic field. No part of the ring has moved."],
+lag:["What load looks like inside the motor",[[box1(mini(-90,-102)),"Light load","Small gap, small pull"],[box1(mini(-90,-145)),"Heavy load","Wider gap, harder pull"],[box1(mini(-90,-58)),"Braking","Rotor is ahead of the field"]],"The field turns clockwise. Opposite colours attract, so the red end chases the blue pole. Orange is the gap between them."],
+poles:["Same 100 Hz, different speed",[[box1(motorEnd(60,55,.38,{pp:1})),"1 pole pair","6,000 rpm: one full turn per cycle"],[box1(motorEnd(60,55,.38,{pp:3})),"3 pole pairs","2,000 rpm: a third of a turn per cycle"]]],
+sheets:["Why the steel is sliced",[[box1(R(14,14,92,82,ST,2)+eddy(60,55,36,31)+eddy(60,55,20,16)),"Solid steel","Large stray currents, a lot of heat"],[box1([0,1,2,3,4,5,6].map(i=>R(14+i*13.4,14,11.6,82,ST,1)+eddy(19.8+i*13.4,55,2.8,18)).join("")),"Thin sheets","Tiny loops, little heat"]],"Red shows the stray currents. The insulation between sheets blocks them."],
+slots:["The same slot, filled two ways",[[slot(wires),"Round wire","Gaps between wires, but thin strands suit high frequency"],[slot([0,1,2,3].map(i=>R(40,8+i*21.5,40,18.5,CU,2)).join("")),"Hairpin bars","More copper and better cooling, but more loss at high frequency"]]],
+size:["Where extra size pays most",[[sideRotor(32,32),"Start","1 times the torque"],[sideRotor(64,32),"Twice as long","2 times the torque"],[sideRotor(32,64),"Twice as wide","4 times the torque"]]],
+lever:["Torque is push times distance",[[box1(`<circle cx="24" cy="72" r="13" fill="var(--shaft)"/>`+R(24,67,36,10,"var(--gear)",3)+arrow(56,18,56,62,"#E2000F",5)),"Short lever","100 N at 0.5 m = 50 Nm"],[box1(`<circle cx="24" cy="72" r="13" fill="var(--shaft)"/>`+R(24,67,80,10,"var(--gear)",3)+arrow(100,18,100,62,"#E2000F",5)),"Long lever","100 N at 1 m = 100 Nm"]],"The push is the same. This is also why a wide rotor beats a long one."],
+jobs:["Three jobs, three torque shapes",[[axes("M12 18H44Q62 72 112 84"),"Wheel drive","Strong at the start, light at speed"],[axes("M70 96V24H90V96"),"Hydraulic pump","One speed band, torque jumps"],[axes("M12 95Q76 90 110 18"),"Fan","Almost nothing until it is fast"]],"Up is torque, right is speed."],
+twins:["Both motors give 100 kW",[[sideRotor(76,76),"Slow: 1,500 rpm","Needs 637 Nm"],[sideRotor(48,48),"Fast: 6,000 rpm","Needs 159 Nm"]],"A quarter of the torque needs about a quarter of the active volume."],
+pulls:["The two kinds of pull",[[box1(`<path d="M8 24H44V86H8z" fill="${SO}"/>${T(26,61,"S","middle",'font-weight="800" style="fill:#fff"')}<g transform="rotate(-24 84 58)">${R(58,48,26,20,N,2)}${R(84,48,26,20,SO,2)}</g><circle cx="84" cy="58" r="4" fill="#fff"/>`+`<path d="M62 92Q50 88 48 76" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M47 69l-5 10h11z" fill="var(--ink)"/>`),"Magnet torque","A north pole swings to a south pole. It can also be pushed away."],[box1(`<path d="M8 24H44V86H8z" fill="${SO}"/>${T(26,61,"S","middle",'font-weight="800" style="fill:#fff"')}<g transform="rotate(-24 84 58)">${R(56,50,56,16,ST,2)}</g><circle cx="84" cy="58" r="4" fill="#fff"/>`+`<path d="M62 92Q50 88 48 76" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M47 69l-5 10h11z" fill="var(--ink)"/>`),"Reluctance torque","Plain steel swings into line. It is only ever pulled, never pushed."]]],
+heat:["Where the heat appears",[[hot(true),"Slow and pulling hard","The copper heats up: lots of current"],[hot(false),"Fast and lightly loaded","The steel heats up: rapid magnetising"]],"Red marks the hottest material."],
+emf:["The voltage race",[[volts(34,SO),"Half of base speed","Plenty of voltage left to push current"],[volts(80,"#E2000F"),"At base speed","Nothing left"],[volts(72,"#E07B00"),"Above it, weakened","Field turned down to make room"]],"Dashed line: the most the inverter can give. Bar: voltage the motor makes itself."]};
+const fig=k=>{if(!k)return"";const [h,p,n]=FIG[k];return `<div class="lcmp"><h4>${h}</h4><div class="n${p.length}">${p.map(([s,t,c])=>`<figure>${s}<figcaption><b>${t}</b>${c}</figcaption></figure>`).join("")}</div>${n?`<p class="lfine">${n}</p>`:""}</div>`};
+
 /* ---------- Try-it models. Each: inputs [name, unit, min, max, step, start] or [name, [choices], start], draw(values) returns HTML ---------- */
 const bars=r=>`<div class="lbars">${r.map(([n,v,max,txt,c])=>`<div><span>${n}</span><b>${txt}</b><i><u style="width:${Math.max(1,Math.min(100,v/max*100))}%;background:${c||"var(--pas)"}"></u></i></div>`).join("")}</div>`;
 const say=(t,bad)=>`<p class="lsay${bad?" bad":""}">${t}</p>`;
@@ -91,7 +121,7 @@ function spin(){cancelAnimationFrame(spinRaf);let last=0;const step=t=>{const e=
  e.innerHTML=motorEnd(180,150,1,{pp,field:spinA,rot:(spinA-l/100*Math.PI/2)/pp});if(!calm.matches)spinRaf=requestAnimationFrame(step)};step(0)}
 const LAB={
 spin:{t:"Drive the field and watch the rotor follow",in:[["Frequency","Hz",20,400,20,100],["Pole pairs","",1,6,1,2],["Load on the shaft","%",0,100,10,30]],draw(v){spinV=v;setTimeout(spin);const [h,p,l]=v;
- return `<svg class="lpic" id="spinsvg" viewBox="0 0 360 300" role="img" aria-label="Rotor following the rotating stator field"></svg>`+say(`60 × ${h} ÷ ${p} = <b>${f(60*h/p)} rpm</b>. ${l===0?"With no load, the rotor sits right on the field.":l<100?"The rotor trails the field. More load, more lag.":"At the limit. Any more load and the rotor would lose the field."}`)+`<p class="lfine">Shown about 400 times slower than real life. Red and blue are north and south.</p>`}},
+ return `<svg class="lpic" id="spinsvg" viewBox="0 0 360 300" role="img" aria-label="Rotor following the rotating stator field"></svg>`+say(`60 × ${h} ÷ ${p} = <b>${f(60*h/p)} rpm</b>. ${l===0?"With no load, the rotor sits right on the field.":l<100?"The rotor trails the field. More load, more lag.":"At the limit. Any more load and the rotor would lose the field."}`)+`<p class="lfine">Shown about 400 times slower than real life. Opposite colours attract, so each red magnet follows a blue pole.</p>`}},
 rotor:{t:"Change the rotor and see the torque",in:[["Rotor diameter","mm",80,300,10,160],["Active length","mm",50,300,10,150],["Magnetic grip (better cooling allows more)","kPa",10,60,5,30]],draw([d,l,s]){const t=Math.PI/2*(d/1000)**2*l/1000*s*1000,w=l*.55,h=d*.55;
  return `<svg class="lpic wide" viewBox="0 0 360 184" role="img" aria-label="Rotor side view, drawn to scale">${R(180-w/2-50,82,w+100,16,"var(--shaft)",2)}${R(180-w/2,90-h/2,w,h,"var(--rot)",3)}${R(180-w/2+5,90-h/2+4,w-10,6,N)}${R(180-w/2+5,90+h/2-10,w-10,6,SO)}</svg>`+bars([["Torque",t,1300,f(t)+" Nm","var(--act)"]])+say(`At 3,000 rpm this rotor would give about <b>${f(t*3000/9550)} kW</b>. Try adding 40 mm of diameter, then 40 mm of length. Which helps more?`)}},
 power:{t:"Two motors with the same power",in:[["Power needed","kW",20,200,10,100],["Speed of motor A","rpm",500,3000,250,1500],["Speed of motor B","rpm",3000,15000,1000,9000]],draw([p,a,b]){const ta=p*9550/a,tb=p*9550/b,m=Math.max(ta,1);
@@ -133,10 +163,10 @@ function home(){const n=nextL(),done=LESSONS.filter(passed).length,m=missed().le
 function bar(i,s){return `<div class="ltop"><button type="button" class="lback" data-home>← All lessons</button><span>Lesson ${i+1} of ${LESSONS.length}</span></div><div class="lsteps">${STEPS.map((x,j)=>`<button type="button" data-step="${j}" ${j===s?'aria-current="step"':""} class="${j<s?"past":""}">${x}</button>`).join("")}</div>`}
 function lesson(i,s){const l=LESSONS[i];let h;
  const pic=()=>`<div class="lside">${PIC[l.pic](l.on)}</div>`;
- if(s===0)h=`<div class="lsplit"><div><p class="lk">${l.t}</p><h3>${l.layer[0]}</h3>${l.layer[1]}</div>${pic()}</div>`;
- if(s===1)h=`<h3>${l.parts[0]}</h3><div class="lparts">${l.parts[1].map(([p,n,t])=>`<div>${p?icon(p):""}<b>${n}</b><p>${t}</p></div>`).join("")}</div>`;
- if(s===2)h=`<h3>${l.use[0]}</h3>${l.use[1]}`;
- if(s===3)h=`<div class="lsplit"><div><h3>${l.design[0]}</h3>${l.design[1]}</div>${lab(l.lab)}</div>`;
+ if(s===0)h=`<div class="lsplit"><div><p class="lk">${l.t}</p><h3>${l.layer[0]}</h3>${l.layer[1]}</div>${pic()}</div>${fig(l.fig?.[0])}`;
+ if(s===1)h=`<h3>${l.parts[0]}</h3>${fig(l.fig?.[1])}<div class="lparts">${l.parts[1].map(([p,n,t])=>`<div>${p?icon(p):""}<b>${n}</b><p>${t}</p></div>`).join("")}</div>`;
+ if(s===2)h=`<h3>${l.use[0]}</h3>${l.use[1]}${fig(l.fig?.[2])}`;
+ if(s===3)h=`<div class="lsplit"><div><h3>${l.design[0]}</h3>${l.design[1]}${fig(l.fig?.[3])}</div>${lab(l.lab)}</div>`;
  const src=s===3&&l.src.length?`<p class="lfine">Sources: ${l.src.map(k=>S[k]).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("; ")}</p>`:"";
  return bar(i,s)+`<div class="lbody">${h}</div><div class="lnav">${s?btn("Back",`data-step="${s-1}"`):""}${btn(s===3?"Take the quiz":`Next: ${STEPS[s+1].toLowerCase()}`,`data-step="${s+1}"`,"pri")}</div>${src}`}
 function startRun(k,ids){st.run={k,at:0,qs:ids.map(id=>({id,o:shuffle([0,1,2]),p:null}))};st.cur={k:"quiz"};save();draw(true)}
