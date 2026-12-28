@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-page="power">
-<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-RdDAsGdS8daxE6coHdaT5xJB1ire62hWR1LlXvhCpT4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-zjduIaMM6WZkY8BK9uRbLZSJlXWozg876rMFJoslqAo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://gist.githubusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EV power electronics in 3D</title>
@@ -71,6 +71,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 .lopts em{display:block;font-style:normal;font-size:14px;font-weight:700}.lopts .right{border:2px solid var(--em)}.lopts .right em{color:var(--em)}.lopts .wrong{border:2px solid var(--red)}.lopts .wrong em{color:var(--redt)}
 .lwhy{max-width:760px;margin-top:14px;padding:12px 16px;background:var(--panel)}#learnbox .lwhy p{margin:2px 0 0}.lwhy b{color:var(--redt)}.lwhy.ok b{color:var(--em)}
 #learnbox .lkey{background:var(--ink);color:var(--bg);padding:14px 16px;max-width:760px}
+.ldiff{margin:0}.ldiff figcaption{font-size:16px;margin-top:10px}#learnbox .lmix{border-left:4px solid var(--redt);padding:2px 0 2px 14px;margin-top:6px}.lpic .ax{stroke:var(--mut);fill:none;stroke-width:1.5}
 #lret{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:#C4000D;color:#fff;border:2px solid #fff;border-radius:24px;padding:10px 20px;min-height:48px;font-weight:700;white-space:nowrap}#lret[hidden]{display:none}
 .lexp{padding-top:28px;padding-bottom:4px}.lexp h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}.lexp p{margin:8px 0 0;color:var(--mut);font-size:17px;max-width:70ch}
 @media(max-width:800px){.lhome,.lsplit{grid-template-columns:minmax(0,1fr);gap:20px}.lhome .lside{order:2}.lhome .lpic,.lsplit .lside .lpic{max-width:320px}.lsteps button{font-size:13px}.lnav .pri{flex:1}}
@@ -81,7 +82,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 <div id="learnbox"></div>
 </div></section>
 <button type="button" id="lret" hidden>Back to the lesson</button>
-<div class="wrap lexp"><h2>Explore the hardware in 3D</h2><p>Drag to rotate, pinch to zoom, and tap any part or symbol. The schematic below the model follows your selection.</p></div>
+<div class="wrap lexp"><h2>Build the hardware in 3D, one layer at a time</h2><p>Each step adds one layer and explains what problem it solves. Start with the board deep dive, then see how the other five units use the same layers. Drag to rotate, pinch to zoom, tap a part for detail.</p></div>
 
 <style>
 .tabs{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);max-width:1240px;margin:0 auto}
@@ -117,7 +118,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 #panel{overflow-y:auto;padding:22px 22px 30px;border-left:1px solid var(--line)}
 @media(max-width:900px){.stage{display:block;height:auto}.view{height:66vh;min-height:400px}#panel{border-left:0;padding:20px 16px 28px}.exp input{width:64px}.tools.bot .chip,.exp{padding:4px 10px;font-size:13px;gap:5px}.tools{gap:5px;padding:6px}}
 </style>
-<main class="stage">
+<style>
+.modes{max-width:1240px;margin:0 auto;padding:14px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.modes div{display:flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.modes button{border:0;background:var(--bg);padding:10px 16px;min-height:46px;font-weight:700}.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.modes button:focus-visible{outline-offset:-4px}
+.modes p{margin:0;color:var(--mut);font-size:15px;flex:1 1 260px}
+.bnav{position:absolute;left:0;right:0;bottom:0;padding:10px;display:none;gap:10px;align-items:center;background:var(--bg);border-top:1px solid var(--line)}
+.bnav .dots{flex:1;display:flex;gap:4px;align-items:center}
+.bnav .dots button{flex:1;height:44px;border:0;padding:0;background:none;display:flex;align-items:center}.bnav .dots button::before{content:"";width:100%;height:7px;background:var(--line)}
+.bnav .dots .past::before{background:var(--ink)}.bnav .dots [aria-current]::before{background:var(--red)}
+.bgo{border:1px solid var(--ink);background:var(--bg);border-radius:4px;padding:8px 14px;min-height:46px;font-weight:700}.bgo.pri{background:#C4000D;border-color:#C4000D;color:#fff}.bgo:disabled{opacity:.35;cursor:default}
+.stage.build .bnav{display:flex}.stage.build .tools{display:none}.stage.build #cv{height:calc(100% - 67px)}
+.stage.build .tag{background:none;border:0;padding:0}.stage.build .tag .num{width:28px;height:28px;font-size:16px;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+#bleg{position:absolute;left:10px;top:10px;display:none;gap:5px;pointer-events:none;font-size:14px;font-weight:600;line-height:1.25;max-width:min(270px,75%)}.stage.build #bleg{display:grid}#bleg span{display:flex;gap:7px;align-items:center}
+.num{flex:none;width:22px;height:22px;border-radius:50%;background:#C4000D;color:#fff;font-weight:800;font-size:14px;display:inline-grid;place-items:center}
+#panel .bneed{border-left:4px solid var(--line);padding-left:12px;color:var(--mut)}
+.bkey{display:grid;gap:6px;margin:14px 0}.bkey button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:9px 11px;min-height:44px}
+.bkey button:hover{border-color:var(--ink)}.bkey span:last-child{grid-column:2;color:var(--mut);font-size:15px;line-height:1.4}
+.bcmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.bcmp div{background:var(--panel);padding:10px 12px;font-size:15px;line-height:1.4}.bcmp b{display:block;font-size:16px;margin-bottom:3px}
+.bend{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#svgbox .s.new .w,#svgbox .s.new .pl,#svgbox .s.new .sym,#svgbox .s.new .ic,#svgbox .s.new .ol{stroke:var(--red)}#svgbox .s.new .f,#svgbox .s.new text{fill:var(--red)}
+@media(max-width:900px){.stage.build .view{height:56vh;min-height:360px}}
+</style>
+<div class="modes"><div role="group" aria-label="How to view the model"><button type="button" id="mBuild" aria-pressed="true">Build it up</button><button type="button" id="mAll" aria-pressed="false">Explore all parts</button></div><p id="mNote"></p></div>
+<main class="stage build">
 <div class="view" id="view">
 <canvas id="cv" aria-label="3D model, drag to rotate"></canvas>
 <div id="tags"></div>
@@ -137,6 +162,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 <button class="chip" id="lbl" aria-pressed="true">Labels</button>
 <button class="chip" id="reset">Reset view</button>
 </div>
+<div id="bleg"></div>
+<div class="bnav" id="bnav"></div>
 </div>
 <aside id="panel" aria-live="polite"></aside>
 </main>
@@ -282,6 +309,7 @@ footer{color:var(--mut);font-size:14px;padding:30px 0 40px}
 </div></section>
 <footer><div class="wrap">Figures are typical ranges for orientation, not datasheet values. Personal study page: supplier and product names are public examples, not endorsements, and no supplier produced or approved this page. Geometry is schematic, not to scale.</div></footer>
 
+<script src="layers.js"></script>
 <script src="../vendor/three-147.min.js"></script>
 <script src="../vendor/orbit-147.js"></script>
 <script>
@@ -1156,8 +1184,8 @@ inv:{n:"Main circuit",vb:"0 0 1000 650",lede:"Top half: the HV power circuit fro
  s+=G("resamp",at(960,500,-90,AMP)+W("M960 514V560")+TX(940,504,"Amp","end"),[944,484,40,60]);
  s+=G("resolver",box(930,560,62,40,"RDC","")+W("M930 595H560"));
  return s}},
-gate:{n:"Gate drive cell",vb:"0 0 1000 440",lede:"One of the six switch positions, zoomed in. A dozen small parts within a few centimetres decide switching speed, losses, EMC and short-circuit survival.",draw(){let s="";
- s+=TX(24,26,"One switch: from the MCU's PWM pin to the power chip","start","b");
+gate:{n:"Gate drive cell",vb:"0 -30 1000 470",lede:"One of the six switch positions, zoomed in. A dozen small parts within a few centimetres decide switching speed, losses, EMC and short-circuit survival.",draw(){let s="";
+ s+=TX(24,-8,"One switch: from the MCU's PWM pin to the power chip","start","b");
  s+=W("M20 150H200M20 200H200M20 250H200")+TX(24,142,"PWM from MCU","start")+TX(24,192,"Fault to MCU","start")+TX(24,242,"VCC1 (LV supply)","start");
  s+=G("isops",at(130,40,0,TR)+W("M116 20H86M116 60H86M144 20H160V30H170M144 60H160V50H170")+box(170,26,70,28,"Rectifier","")+W("M240 40H440V110")+TX(82,44,"LV in","end")+TX(340,34,"+18 V / -4 V floating rails","middle","mut"),[60,10,190,64]);
  s+=G("gd",`<rect class="ic" x="200" y="80" width="200" height="300" rx="4"/>`+TX(300,104,"Isolated gate driver IC","middle","b")+["IN","FLT","VCC1"].map((t,i)=>TX(208,155+i*50,t,"start","mut")).join("")+[["VCC2",110],["OUTH",160],["OUTL",200],["CLAMP",240],["DESAT",290],["GND2",330],["VEE2",360]].map(([t,y])=>TX(392,y+5,t,"end","mut")).join(""),[200,80,200,300]);
@@ -1245,7 +1273,7 @@ function pathCard(){const p=PATHS[path];
  <ol class="steps">${p.steps.map(([id,t])=>`<li><button data-id="${id}"><b>${C[id].n}</b><span>${t}</span></button></li>`).join("")}</ol>
  <div class="note">${p.note}</div>`;panel.scrollTop=0}
 function card(id){const c=C[id];const also=V.filter((v,i)=>i!==vi&&v.ids.has(id));const inV=V[vi].ids.has(id),al=!inV&&ALIAS[id]&&V[vi].ids.has(ALIAS[id])?ALIAS[id]:null;
- panel.innerHTML=`<div class="acts"><button class="chip" data-act="back">${path?"← Back to path":"← All parts"}</button>${THREEok&&(inV||al)?`<button class="chip" data-act="zoom">Zoom to part</button>`:""}</div>
+ panel.innerHTML=`<div class="acts"><button class="chip" data-act="back">${path?"← Back to path":bi!==null?`← Back to step ${bi+1}`:"← All parts"}</button>${THREEok&&(inV||al)?`<button class="chip" data-act="zoom">Zoom to part</button>`:""}</div>
  <p class="kick">${BD[c.b]}</p><h2>${c.n}</h2>
  <div class="meta"><span class="cls"><span class="dot" style="background:${K[c.k][1]}"></span>${K[c.k][0]}</span><span class="imp">Importance ${[1,2,3,4,5].map(i=>`<i class="${i<=c.imp?"on":""}"></i>`).join("")} ${IMPW[c.imp]}</span></div>
  ${!inV?`<p class="also">${al?`Not modelled separately in this view; highlighted as part of ${C[al].n}. See the board deep dive for the detailed part.`:"Not part of this 3D model."}</p>`:""}
@@ -1260,7 +1288,7 @@ function onUI(e){const b=e.target.closest("button,.s");if(!b)return;const d=b.da
  if(d.path)setPath(d.path);
  else if(d.id&&b.classList.contains("s"))select(d.id);
  else if(d.id){select(d.id);if(b.closest("#panel")&&innerWidth<=900&&THREEok)$("#view").scrollIntoView({behavior:"smooth",block:"start"})}
- else if(d.act==="back"){sel=null;paint();path?pathCard():brief()}
+ else if(d.act==="back"){sel=null;paint();home3d()}
  else if(d.act==="clearpath")setPath(null);
  else if(d.act==="zoom"){focus(mapId(sel));if(innerWidth<=900)$("#view").scrollIntoView({behavior:"smooth",block:"start"})}
  else if(d.act==="details")panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -1276,6 +1304,7 @@ function renderCircuit(){const v=V[vi],sh=v.sheets;if(sheet>=sh.length)sheet=0;c
  $("#circLede").textContent=S0.lede;svg.setAttribute("viewBox",S0.vb);svg.innerHTML=S0.draw();paint()}
 function readout(){if(sel){const c=C[sel];cread.innerHTML=`<div class="rd"><b>${c.n}</b> <span class="cls sm"><span class="dot" style="background:${K[c.k][1]}"></span>${K[c.k][0]}</span><p>${c.cir||c.role}</p><div class="acts">${path?`<button class="chip" data-act="back">← Back to path</button>`:""}<button class="chip" data-act="details">Full details</button></div></div>`}
  else if(path){const p=PATHS[path];cread.innerHTML=`<div class="rd"><b>${p.n}</b><p>${p.d}</p><ol class="steps mini">${p.steps.map(([id,t])=>`<li><button data-id="${id}"><b>${C[id].n}</b><span>${t}</span></button></li>`).join("")}</ol><div class="note">${p.note}</div></div>`}
+ else if(bi!==null)cread.innerHTML=`<p class="hint"><b>Step ${bi+1}: ${steps()[bi].n}.</b> Red symbols are the parts this step adds. Faded symbols come later. The drawing follows the 3D model above.</p>`;
  else cread.innerHTML=`<p class="hint">Tap a symbol to identify it, or pick a path above to trace energy and signals step by step. Selections stay in sync with the 3D model.</p>`}
 
 /* ---------- Tabs / routing ---------- */
@@ -1285,7 +1314,7 @@ addEventListener("hashchange",route);
 
 /* ---------- Scene ---------- */
 let R,S,cam,ctl,dirty=true,filt="all",mode="real",ex=.85,showTags=true;
-const EXK=3.2;
+const EXK=3.2,GREY=THREEok?new THREE.Color(0x868e95):null;let baseTags=[];
 const view=$("#view"),cv=$("#cv"),tagBox=$("#tags"),selTag=$("#selTag"),tip=$("#tip");
 if(THREEok){
  $("#load").remove();
@@ -1296,43 +1325,76 @@ if(THREEok){
  const d1=new THREE.DirectionalLight(0xffffff,.95);d1.position.set(25,45,30);S.add(d1);
  const d2=new THREE.DirectionalLight(0xffffff,.35);d2.position.set(-30,18,-25);S.add(d2);
  const grid=new THREE.GridHelper(90,45,0x8a9097,0x8a9097);grid.material.transparent=true;grid.material.opacity=.18;grid.position.y=-.02;S.add(grid);
- const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(view);
+ const ro=new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true});ro.observe(cv);
 }else{$("#load").textContent="The 3D engine could not load here. The part guide and circuit view still work."}
 
 function show(i){vi=i;sel=null;if(path&&!(V[i].paths||[]).includes(path))path=null;sheet=0;tabs.forEach((a,j)=>a.setAttribute("aria-current",j===i));
  if(THREEok){if(root){S.remove(root);root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})}
   root=new THREE.Group();parts=[];tags=[];seed=7;V[i].build();S.add(root);
-  tagBox.innerHTML=tags.map(t=>`<span class="tag">${t.text}</span>`).join("");tags.forEach((t,j)=>t.el=tagBox.children[j]);
-  applyEx();fit()}
- renderCircuit();path?pathCard():brief()}
+  baseTags=tags;applyEx()}
+ if(bi!==null)bi=0;stepNav();setTags();renderCircuit();home3d();if(THREEok)fit()}
 function applyEx(){parts.forEach(g=>g.position.y=g.userData.L*ex*EXK);dirty=true}
 function mapId(id){const ids=V[vi].ids;return ids.has(id)?id:(ALIAS[id]&&ids.has(ALIAS[id])?ALIAS[id]:id)}
+/* ---------- Build it up: layers.js holds the steps ---------- */
+let bi=0,fly=null; /* bi = current step, null = explore all parts */
+const calm=matchMedia("(prefers-reduced-motion:reduce)"),stage=$(".stage");
+const steps=()=>LAYERS[V[vi].id],stepOf=id=>steps().findIndex(s=>s.ids.includes(id));
+const boards=()=>parts.filter(g=>g.userData.id.startsWith("pcb_")&&g.userData.id!=="pcb_pwr");
+/* A part that sits on a board waits until that board has been added */
+function stepAt(g){const {id,L}=g.userData,b=(id==="gpins"||["gd","ctrl"].includes(C[id].b))&&boards().find(p=>p.userData.L===L);return Math.max(stepOf(id),b?stepOf(b.userData.id):0)}
+function stepCard(){const S=steps(),s=S[bi],last=bi===S.length-1;
+ panel.innerHTML=`<p class="kick">Step ${bi+1} of ${S.length}: ${s.n}</p><h2>${s.t}</h2>
+ <p class="bneed"><b>${bi?"Still missing":"The problem"}:</b> ${s.need}</p><p>${s.adds}</p>
+ <div class="bkey">${s.key.map(([id,t],i)=>`<button type="button" data-id="${id}"><span class="num">${i+1}</span><b>${C[id].n}</b><span>${t}</span></button>`).join("")}</div>
+ <h3>What is the difference?</h3><div class="bcmp">${s.cmp.slice(0,2).map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("")}</div><p>${s.cmp[2]}</p>
+ <div class="bend">${last?`<button type="button" class="bgo pri" data-act="all">Explore all parts</button>`:`<button type="button" class="bgo pri" data-go="${bi+1}">Next: ${S[bi+1].n.toLowerCase().replace("dc link","DC link")}</button>`}<button type="button" class="bgo" data-lesson="${s.l}">Open lesson ${s.l+1}</button></div>`;panel.scrollTop=0}
+function home3d(){path?pathCard():bi!==null?stepCard():brief()}
+function stepNav(){const S=steps();stage.classList.toggle("build",bi!==null);$("#mBuild").setAttribute("aria-pressed",bi!==null);$("#mAll").setAttribute("aria-pressed",bi===null);
+ $("#mNote").textContent=bi!==null?"Colour shows what is new in this step. Grey parts are from earlier steps.":"Every part at once, with filters, circuit paths and full details.";
+ if(bi!==null)$("#bnav").innerHTML=`<button type="button" class="bgo" data-go="${bi-1}" ${bi?"":"disabled"}>Back</button><div class="dots">${S.map((s,i)=>`<button type="button" data-go="${i}" aria-label="Step ${i+1}: ${s.n}" class="${i<bi?"past":""}" ${i===bi?'aria-current="step"':""}></button>`).join("")}</div>${bi<S.length-1?`<button type="button" class="bgo pri" data-go="${bi+1}">Next</button>`:`<button type="button" class="bgo pri" data-act="all">All parts</button>`}`}
+function setTags(){tagBox.innerHTML="";if(!THREEok)return;
+ const list=bi===null?baseTags:steps()[bi].key.map(([id],i)=>({id,text:C[id].n.replace(/ \(.*/,""),num:i+1}));
+ tags=list.map(t=>{const e=document.createElement("span");e.className="tag";if(t.num){const n=document.createElement("span");n.className="num";n.textContent=t.num;e.append(n)}else e.append(t.text);tagBox.append(e);return {...t,el:e}});
+ $("#bleg").innerHTML=bi===null?"":list.map(t=>`<span><i class="num" style="font-style:normal">${t.num}</i>${t.text}</span>`).join("")}
+function setStep(n){const S=steps();bi=n===null?null:Math.max(0,Math.min(S.length-1,n));sel=null;path=null;if(bi!==null){sheet=S[bi].sheet&&V[vi].sheets.length>1?1:0;filt="all"}
+ stepNav();setTags();renderCircuit();home3d();if(THREEok){const c=document.querySelectorAll("#filters .chip");c.forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===filt));fit(true)}}
+function onStep(e){const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.go!==undefined){setStep(+d.go);if(b.closest("#panel")&&innerWidth<=900)view.scrollIntoView({behavior:calm.matches?"auto":"smooth",block:"start"})}
+ else if(d.act==="all"){setStep(null);if(b.closest("#panel")&&innerWidth<=900)view.scrollIntoView({block:"start"})}
+ else if(d.lesson!==undefined)dispatchEvent(new CustomEvent("openlesson",{detail:+d.lesson}))}
+$("#bnav").addEventListener("click",onStep);panel.addEventListener("click",onStep);
+$("#mBuild").addEventListener("click",()=>{if(bi===null)setStep(0)});$("#mAll").addEventListener("click",()=>{if(bi!==null)setStep(null)});
 function hiSet(){if(sel)return new Set([mapId(sel)]);if(path)return new Set(PATHS[path].steps.map(s=>mapId(s[0])));return null}
 function paint(){const hs=hiSet(),ms=sel?mapId(sel):null;
  if(THREEok)parts.forEach(g=>{const id=g.userData.id,c=C[id],on=filt==="all"||c.k===filt,isH=!hs||hs.has(id);
-  g.traverse(m=>{if(!m.isMesh)return;const mt=m.material;mt.color.setHex(mode==="real"?m.userData.c:K[c.k][2]);let op=m.userData.op;
+  const at=bi===null?0:stepAt(g),old=bi!==null&&at<bi&&!sel;g.visible=bi===null||at<=bi;
+  g.traverse(m=>{if(!m.isMesh)return;const mt=m.material;mt.color.setHex(mode==="real"||bi!==null?m.userData.c:K[c.k][2]);let op=m.userData.op;
+   if(old)mt.color.lerp(GREY,.82);
    if(!on)op=Math.min(op,.07);else if(!isH)op=Math.min(op,.14);mt.opacity=op;mt.transparent=op<1;mt.depthWrite=op>=.5;
    mt.emissive.setHex(ms&&id===ms?0x6a0008:(hs&&!ms&&isH?0x400006:0));mt.needsUpdate=true})});
- svg.querySelectorAll(".s").forEach(el=>{const id=el.dataset.id,on=hs&&(id===sel||(path&&!sel&&PATHS[path].steps.some(s=>s[0]===id))||hs.has(mapId(id)));el.classList.toggle("on",!!on);el.classList.toggle("dim",!!hs&&!on)});
+ svg.querySelectorAll(".s").forEach(el=>{const id=el.dataset.id,on=hs&&(id===sel||(path&&!sel&&PATHS[path].steps.some(s=>s[0]===id))||hs.has(mapId(id)));el.classList.toggle("on",!!on);const k=bi===null?-1:stepOf(mapId(id));el.classList.toggle("new",bi!==null&&!hs&&k===bi);el.classList.toggle("dim",hs?!on:bi!==null&&(k<0||k>bi))});
  document.querySelectorAll("[data-path]").forEach(b=>{if(b.classList.contains("chip"))b.setAttribute("aria-pressed",b.dataset.path===path)});
  readout();dirty=true}
-function boxOf(id){const b=new THREE.Box3();parts.forEach(g=>{if(!id||g.userData.id===id)b.expandByObject(g)});return b}
-function fit(){const b=boxOf(),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()).length();ctl.target.copy(c);
- const dir=new THREE.Vector3(1,.9,1.25).normalize();cam.position.copy(c).addScaledVector(dir,s*(cam.aspect<1?2.15:1.45));cam.near=s/80;cam.far=s*12;cam.updateProjectionMatrix();ctl.update();dirty=true}
+function boxOf(id,f){const b=new THREE.Box3();parts.forEach(g=>{if(g.visible&&(!f||f(g))&&(!id||g.userData.id===id))b.expandByObject(g)});return b}
+function fit(move){let b=boxOf();
+ if(bi!==null){const n=boxOf(null,g=>stepAt(g)===bi);if(!n.isEmpty()){const a=n.getSize(new THREE.Vector3()).length(),z=b.getSize(new THREE.Vector3()).length();if(a<z*.72)b=n.expandByScalar((z-a)*.22)}}
+ const c=b.getCenter(new THREE.Vector3()),s=Math.max(b.getSize(new THREE.Vector3()).length(),6),dir=move?cam.position.clone().sub(ctl.target).normalize():new THREE.Vector3(1,.9,1.25).normalize();
+ const to=c.clone().addScaledVector(dir,s*(cam.aspect<1?2.15:bi===null?1.45:1.6));cam.near=s/80;cam.far=s*30;cam.updateProjectionMatrix();
+ if(move&&!calm.matches)fly={p:cam.position.clone(),t:ctl.target.clone(),to,c,k:0};else{fly=null;ctl.target.copy(c);cam.position.copy(to);ctl.update()}dirty=true}
 function focus(id){if(!id||!THREEok||!parts.some(g=>g.userData.id===id))return;const b=boxOf(id),c=b.getCenter(new THREE.Vector3()),s=Math.max(b.getSize(new THREE.Vector3()).length(),4);
  const dir=cam.position.clone().sub(ctl.target).normalize();ctl.target.copy(c);cam.position.copy(c).addScaledVector(dir,s*2.6+8);ctl.update();dirty=true}
-function select(id){sel=id;paint();if(id)card(id);else path?pathCard():brief()}
-function setPath(p){path=p&&p!==path?p:null;sel=null;paint();path?pathCard():brief()}
+function select(id){if(id&&bi!==null){const k=stepOf(mapId(id));if(k<0)setStep(null);else if(k>bi)setStep(k)}sel=id;paint();if(id)card(id);else home3d()}
+function setPath(p){if(p&&bi!==null){setStep(null)}path=p&&p!==path?p:null;sel=null;paint();home3d()}
 
 /* picking */
 const rc=THREEok?new THREE.Raycaster():null,pt=THREEok?new THREE.Vector2():null;
 function pick(e){const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(pt,cam);
- const hits=rc.intersectObjects(parts,true).filter(h=>h.object.material.opacity>.1);if(!hits.length)return null;
+ const hits=rc.intersectObjects(parts,true).filter(h=>h.object.material.opacity>.1&&h.object.parent.visible);if(!hits.length)return null;
  const h=hits.find(h=>idOf(h.object)!=="housing")||hits[0];return idOf(h.object)}
 function idOf(o){while(o&&!(o.userData&&o.userData.id))o=o.parent;return o?o.userData.id:null}
 let down=null,hoverQ=null;
 if(THREEok){
- cv.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY}});
+ cv.addEventListener("pointerdown",e=>{fly=null;down={x:e.clientX,y:e.clientY}});
  cv.addEventListener("pointerup",e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;const id=pick(e);if(id)select(id);else if(sel)select(null);else if(path)setPath(null)});
  cv.addEventListener("dblclick",e=>{const id=pick(e);if(id){select(id);focus(id)}});
  cv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")hoverQ=e});
@@ -1345,21 +1407,24 @@ document.querySelectorAll("#filters .chip").forEach(b=>b.addEventListener("click
 $("#ex").addEventListener("input",e=>{ex=+e.target.value;applyEx()});
 $("#mode").addEventListener("click",e=>{mode=mode==="real"?"class":"real";e.currentTarget.setAttribute("aria-pressed",mode==="class");paint()});
 $("#lbl").addEventListener("click",e=>{showTags=!showTags;e.currentTarget.setAttribute("aria-pressed",showTags);tagBox.style.display=showTags?"":"none"});
-$("#reset").addEventListener("click",()=>{if(THREEok){sel=null;path=null;paint();brief();fit()}});
+$("#reset").addEventListener("click",()=>{if(THREEok){sel=null;path=null;paint();home3d();fit()}});
 
 /* render loop */
 const v3=THREEok?new THREE.Vector3():null;
-function proj(x,y,z){v3.set(x,y,z).project(cam);return {x:(v3.x+1)/2*view.clientWidth,y:(1-v3.y)/2*view.clientHeight,ok:v3.z<1}}
+function proj(x,y,z){v3.set(x,y,z).project(cam);return {x:(v3.x+1)/2*view.clientWidth,y:(1-v3.y)/2*cv.clientHeight,ok:v3.z<1}}
 function draw(){
  if(hoverQ){const e=hoverQ;hoverQ=null;const id=pick(e);const r=cv.getBoundingClientRect();if(id){tip.textContent=C[id].n;tip.style.display="block";tip.style.left=(e.clientX-r.left+14)+"px";tip.style.top=(e.clientY-r.top+12)+"px";cv.style.cursor="pointer"}else{tip.style.display="none";cv.style.cursor="grab"}}
  if(!dirty)return;dirty=false;R.render(S,cam);
- if(showTags)tags.forEach(t=>{const p=proj(t.x,t.y+t.L*ex*EXK,t.z);t.el.style.display=p.ok?"":"none";t.el.style.left=p.x+"px";t.el.style.top=p.y+"px";t.el.style.opacity=(sel||path)?.3:1});
+ if(bi!==null){const put=[];tags.forEach(t=>{const g=parts.find(g=>g.visible&&g.userData.id===t.id);if(!g||sel){t.el.style.display="none";return}
+   const big=g.children.map(m=>{const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());return {b,v:s.x*s.y*s.z}}).reduce((a,m)=>m.v>=a.v*.99?m:a),b=big.b,c=b.getCenter(new THREE.Vector3()),p=proj(c.x,b.max.y,c.z);t.el.style.display=p.ok?"":"none";const w=t.el.offsetWidth/2+2,h=t.el.offsetHeight+2;
+   let x=Math.min(Math.max(p.x,w),view.clientWidth-w),y=Math.max(p.y,h+4);for(let n=0;n<8&&put.some(q=>Math.abs(q.x-x)<q.w+w&&Math.abs(q.y-y)<h);n++)y+=h;put.push({x,y,w});t.el.style.left=x+"px";t.el.style.top=y+"px";t.el.style.opacity=1})}
+ else if(showTags)tags.forEach(t=>{const p=proj(t.x,t.y+t.L*ex*EXK,t.z);t.el.style.display=p.ok?"":"none";t.el.style.left=p.x+"px";t.el.style.top=p.y+"px";t.el.style.opacity=(sel||path)?.3:1});
  const ms=sel?mapId(sel):null;
  if(ms&&parts.some(g=>g.userData.id===ms)){const b=boxOf(ms),c=b.getCenter(new THREE.Vector3());const p=proj(c.x,b.max.y,c.z);selTag.style.display=p.ok?"block":"none";selTag.style.left=Math.min(Math.max(p.x,90),view.clientWidth-90)+"px";selTag.style.top=Math.max(p.y,44)+"px";selTag.innerHTML=`${C[sel].n}<small>${K[C[sel].k][0]}${innerWidth<=900?" · details ↓":""}</small>`}else selTag.style.display="none"}
-function loop(){requestAnimationFrame(loop);if(ctl.update())dirty=true;draw()}
+function loop(){requestAnimationFrame(loop);if(fly){fly.k=Math.min(1,fly.k+.045);const e=1-(1-fly.k)**3;cam.position.lerpVectors(fly.p,fly.to,e);ctl.target.lerpVectors(fly.t,fly.c,e);if(fly.k===1)fly=null;dirty=true}if(ctl.update())dirty=true;draw()}
 route();
 if(THREEok)loop();
-window.__dbg={V,C,get parts(){return parts},select,setPath,fit,setEx:v=>{ex=v;applyEx()}};
+window.__dbg={V,C,setStep,get step(){return bi},get parts(){return parts},select,setPath,fit,setEx:v=>{ex=v;applyEx()}};
 }
 </script>
 <script src="lessons.js"></script>

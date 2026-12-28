@@ -26,6 +26,53 @@ function section(){const r=[["Bond wire","var(--mut)",0],["Chip","var(--act)",16
  ${r.slice(1).map(([n,c,h],i)=>{const w=i<2?70:[0,0,130,160,140,150,180][i],x=95-w/2,s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><path d="M${x+w} ${y+h/2}L190 ${44+i*25-4}" stroke="var(--mut)" opacity=".5"/><text x="196" y="${44+i*25}">${n}</text>`;y+=h;return s}).join("")}
  ${Array.from({length:12},(_,i)=>`<rect x="${12+i*14.4}" y="${y}" width="6" height="26" fill="#B87333"/>`).join("")}<text x="95" y="${y+44}" text-anchor="middle" class="sm">coolant around pins</text><path d="M95 ${y+52}v30" stroke="var(--red)" stroke-width="3"/><path d="M95 ${y+90}l-6 -10h12z" fill="var(--red)"/><text x="82" y="${y+78}" text-anchor="end" class="sm">heat out</text></svg>`}
 
+/* ---------- Spot the difference: one drawing per lesson, shown on "The use" ---------- */
+const T=(x,y,t,a="",c="")=>`<text x="${x}" y="${y}" ${a?`text-anchor="${a}"`:""} ${c}>${t}</text>`,R=(x,y,w,h,c,r=0,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${e}/>`;
+const H=(x,y,t,a="middle")=>T(x,y,t,a,'font-weight="800"'),M=(x,y,t,a="middle",c="")=>T(x,y,t,a,`class="sm" ${c}`),RED='style="fill:var(--redt);font-weight:700"',BLU='style="fill:var(--pas);font-weight:700"',CU="#B87333",HV="#E07B00";
+const L2=(d,c="var(--ink)",w=2.5,e="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${e}/>`;
+const arr=(x,y,x2,c="var(--ink)")=>{const s=x2>x?1:-1;return L2(`M${x} ${y}H${x2-6*s}`,c,3)+`<path d="M${x2} ${y}l${-10*s} -6v12z" fill="${c}"/>`};
+const pic=(h,l,b)=>`<svg class="lpic" viewBox="0 0 360 ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const DIFF={
+why:()=>pic(238,"Resistance turns 20 kilowatts into heat, switching well under 1 kilowatt",
+ H(85,18,"With resistance")+H(275,18,"With switching")+L2("M180 6V232","var(--line)",1.5)+L2("M10 62H45l6 -12l10 24l10 -24l10 24l10 -24l10 24l6 -12H160","var(--red)",3)+L2("M200 80V44h20V80h20V44h20V80h20V44h20V80h20V44h20V80")
+ +M(10,104,"400 V in","")+M(160,104,"200 V out","end")+M(200,104,"400 V in","")+M(350,104,"200 V average","end")+M(85,138,"Heat")+M(275,138,"Heat")+R(10,148,150,34,"var(--red)")+R(200,148,5,34,"var(--red)")+H(85,206,"20 kW")+H(200,206,"well under 1 kW","")+M(180,232,"")),
+chip:()=>pic(330,"Two graphs. When on, the IGBT starts at a fixed voltage drop while SiC starts at zero. When turning off, the IGBT current has a tail",
+ H(4,16,"While on: voltage lost","")+L2("M34 26V140H350","var(--mut)",1.5)+L2("M34 112L330 74","var(--pas)",3.5)+L2("M34 140L330 48","var(--red)",3.5)+R(34,26,110,114,"var(--em)",0,'opacity=".14"')+M(89,42,"everyday driving")+M(346,92,"IGBT","end",BLU)+M(300,46,"SiC","end",RED)+M(346,157,"more current","end")
+ +H(4,190,"While turning off: current","")+L2("M34 200V300H350","var(--mut)",1.5)+`<path d="M128 262C150 284 190 296 250 299L128 300z" fill="var(--pas)" opacity=".3"/>`+L2("M34 218H100L128 262C150 284 190 296 250 299","var(--pas)",3.5)+L2("M34 214H100L112 299","var(--red)",3.5)+M(350,268,"IGBT tail: wasted energy","end",BLU)+M(92,282,"SiC","end",RED)+M(346,318,"time (millionths of a second)","end")),
+module:()=>pic(232,"Left: bond wires and solder. Right: copper clip and sintered silver",
+ H(88,18,"Wires and solder")+H(272,18,"Clip and silver")+L2("M180 6V226","var(--line)",1.5)
+ +[0,184].map((o,i)=>R(o+38,88,64,16,"var(--act)")+R(o+38,104,64,i?5:10,i?"#C9CED3":"#7C848B")+R(o+12,i?109:114,152,13,CU)+R(o+12,i?122:127,152,16,"var(--pas)")+R(o+12,i?138:143,152,13,CU)).join("")
+ +[46,60,74].map(x=>L2(`M${x} 88C${x} 44 ${x+66} 44 ${x+66} 113`,"var(--mut)",3)).join("")+`<path d="M222 76h70l26 33h32v-10h-26l-26 -33h-76z" fill="${CU}"/>`
+ +M(88,182,"Thin wires flex, solder")+M(88,200,"cracks: shorter life",)+M(272,182,"Wide joint, hard silver:")+M(272,200,"longer life, higher cost")),
+cool:()=>pic(262,"Three cooling designs: flat base with paste, pins in the coolant, and coolant on both sides",
+ [["Paste and plate",0],["Pins in coolant",122],["Both sides",244]].map(([n,o],i)=>{const c=o+58,top=i===2?96:70;let s=T(c,18,n,"middle",'font-weight="800" style="font-size:14px"');
+  const W=y=>R(o+6,y,104,26,"var(--em)",3,'opacity=".55"');
+  if(i===2)s+=W(34)+Array.from({length:9},(_,k)=>R(o+14+k*10,40,5,20,CU)).join("")+R(o+10,60,96,9,CU)+R(o+22,69,72,8,"var(--pas)")+R(c-18,77,36,19,CU);
+  s+=R(c-22,top,44,14,"var(--act)")+R(o+22,top+14,72,8,"var(--pas)")+R(o+10,top+22,96,9,CU);let y=top+31;
+  if(i===0){s+=R(o+10,y,96,9,"#D8C25A")+R(o+6,y+9,104,10,"var(--mec)")+W(y+19);y+=45}else{s+=W(y)+Array.from({length:9},(_,k)=>R(o+14+k*10,y,5,20,CU)).join("");y+=26}
+  return s+M(c,196,"Chip runs")+H(c,215,["hottest","cooler","coolest"][i])}).join("")+R(4,234,14,12,"#D8C25A")+M(24,245,"paste","")+R(92,234,14,12,"var(--em)",0,'opacity=".55"')+M(112,245,"coolant","")+R(196,234,14,12,"var(--act)")+M(216,245,"chip","")+R(270,234,14,12,"var(--pas)")+M(290,245,"ceramic","")),
+link:()=>pic(236,"Bars far apart enclose a large loop and cause a large spike. Stacked plates enclose a small loop and cause a small spike",
+ H(88,18,"Bars far apart")+H(272,18,"Plates stacked")+L2("M180 6V230","var(--line)",1.5)+R(24,40,128,64,"var(--red)",0,'opacity=".18"')+R(24,32,128,9,CU)+R(24,104,128,9,CU)+M(88,77,"large loop","middle",RED)+R(208,72,128,3,"var(--red)")+R(208,63,128,9,CU)+R(208,75,128,9,CU)+M(272,106,"almost no loop","middle",RED)
+ +L2("M12 200H50L56 128C62 128 64 172 72 172C80 172 82 152 90 152C98 152 100 166 108 164H166")+L2("M196 200H234L240 152C246 152 248 168 256 168C264 168 266 162 274 164H350")+M(88,222,"large voltage spike")+M(272,222,"small spike")),
+gate:()=>pic(262,"Fast switching overlaps voltage and current briefly but rings. Slow switching overlaps for longer but is smooth",
+ H(88,18,"Fast switching")+H(272,18,"Slow switching")+L2("M180 6V206","var(--line)",1.5)+`<path d="M62 150L70 100L78 150z" fill="var(--red)" opacity=".45"/><path d="M226 150L264 100L302 150z" fill="var(--red)" opacity=".45"/>`
+ +L2("M10 50H62L78 150H168","var(--pas)",3)+L2("M10 150H62L80 34C86 34 88 66 96 66C104 66 106 44 114 44C122 44 126 56 134 52H168")+L2("M196 50H226L302 150H350","var(--pas)",3)+L2("M196 150H226L302 50H350")
+ +M(12,42,"current","",BLU)+M(166,82,"voltage","end")+M(200,42,"current","",BLU)+M(350,42,"voltage","end")+M(88,180,"Small heat (red area)")+M(88,198,"Spike and noise")+M(272,180,"Large heat (red area)")+M(272,198,"Smooth and quiet")+M(180,240,"One switch turning off. The red overlap is energy lost.")),
+control:()=>{const row=(y,n,c)=>H(4,y,n,"")+["Battery","Inverter","Motor"].map((t,i)=>R(4+i*130,y+10,92,40,i===1?"#C4000D":"var(--bg)",3,`stroke="${i===1?"#C4000D":"var(--ink)"}" stroke-width="1.5"`)+T(50+i*130,y+35,t,"middle",i===1?'style="fill:#fff;font-weight:700"':'font-weight="700"')).join("")+c;
+ return pic(268,"Driving: power flows from battery to motor. Braking: it flows back. Safe state: no controlled torque",row(18,"Driving",arr(98,48,132,"var(--red)")+arr(228,48,262,"var(--red)"))+row(104,"Braking",arr(132,134,98,"var(--em)")+arr(262,134,228,"var(--em)"))+row(190,"Fault: safe state",[115,245].map(x=>L2(`M${x-9} 211l18 18m0 -18l-18 18`,"var(--mut)",3)).join("")+M(180,262,"no unwanted torque")))},
+safe:()=>pic(292,"Without a filter noise returns through the vehicle body and disturbs a radio. With Y-capacitors it returns inside the box",
+ [[0,"Without a filter"],[148,"With Y-capacitors"]].map(([y,n],i)=>H(4,y+16,n,"")+R(200,y+26,110,54,"var(--bg)",4,'stroke="var(--ink)" stroke-width="1.5"')+T(255,y+58,"Inverter","middle",'font-weight="700"')+R(4,y+34,70,38,"var(--bg)",3,'stroke="var(--ink)" stroke-width="1.5"')+T(39,y+58,"Battery","middle",'font-weight="700"')+L2(`M74 ${y+46}H200M74 ${y+60}H200`,HV,3)+R(4,y+112,352,8,"var(--mec)")+M(4,y+138,"vehicle body","")
+ +(i?L2(`M176 ${y+60}V${y+84}M176 ${y+92}V${y+112}M164 ${y+84}h24M164 ${y+92}h24`)+L2(`M255 ${y+82}V${y+102}H192`,"var(--em)",3,'stroke-dasharray="6 4"')+`<path d="M186 ${y+102}l10 -6v12z" fill="var(--em)"/>`+M(356,y+138,"noise stays local","end",'style="fill:var(--em);font-weight:700"')
+ :L2(`M255 ${y+82}V${y+102}H36V${y+80}`,"var(--red)",3,'stroke-dasharray="6 4"')+`<path d="M36 ${y+73}l-6 10h12z" fill="var(--red)"/>`+M(356,y+138,"noise reaches radios","end",RED))).join("")),
+conv:()=>{const ac="M0 0q8 -24 16 0t16 0t16 0t16 0",dc=y=>`M0 ${y}H64`,w=(x,y,d,c)=>`<g transform="translate(${x} ${y})">${L2(d,c||"var(--ink)",3)}</g>`;
+ return pic(296,"Input and output of four boxes: inverter DC to AC, charger AC to DC, DC-DC high to low, distribution unit unchanged",
+ M(150,14,"in")+M(308,14,"out")+[["Inverter",dc(-10),ac,"battery DC","three-phase AC"],["Charger",ac,dc(-10),"wall AC","battery DC"],["DC-DC",dc(-14),dc(10),"400 or 800 V","12 V"],["Distribution",dc(-10),dc(-10),"battery DC","same, protected"]].map(([n,a,b,c,d],i)=>{const y=54+i*68;return (i?L2(`M0 ${y-34}H360`,"var(--line)",1.5):"")+H(4,y,n,"")+w(118,y-4,a)+arr(206,y-4,250,i===3?"var(--mut)":"var(--red)")+w(276,y-4,b)+M(150,y+27,c)+M(308,y+27,d)}).join(""))},
+system:()=>pic(262,"Separate boxes need cables and connectors. One box shares a housing and busbar but fails and is replaced as one",
+ H(88,18,"Separate boxes")+H(272,18,"X-in-1")+L2("M180 6V256","var(--line)",1.5)+L2("M40 74V150M130 74V150M62 56H108M62 160H108",HV,5)
+ +[[8,34,"Inverter"],[98,34,"Charger"],[8,140,"DC-DC"],[98,140,"PDU"]].map(([x,y,t])=>R(x,y,66,42,"var(--bg)",3,'stroke="var(--ink)" stroke-width="2"')+T(x+33,y+26,t,"middle",'class="sm" font-weight="700"')).join("")
+ +R(196,34,152,148,"var(--bg)",4,'stroke="var(--ink)" stroke-width="2"')+R(200,103,144,9,CU)+[[234,72,"Inverter"],[310,72,"Charger"],[234,148,"DC-DC"],[310,148,"PDU"]].map(([x,y,t])=>T(x,y,t,"middle",'class="sm" font-weight="700"')).join("")
+ +M(88,208,"4 housings, many cables")+M(88,226,"Replace one at a time")+M(272,208,"1 housing, no cables")+M(272,226,"Replace all at once"))
+};
 /* ---------- Try-it models. Each: inputs [name, unit, min, max, step, start], draw(values) returns HTML ---------- */
 const bars=r=>`<div class="lbars">${r.map(([n,v,max,txt,c])=>`<div><span>${n}</span><b>${txt}</b><i><u style="width:${Math.max(1,Math.min(100,v/max*100))}%;background:${c||"var(--pas)"}"></u></i></div>`).join("")}</div>`;
 const say=(t,bad)=>`<p class="lsay${bad?" bad":""}">${t}</p>`;
@@ -64,10 +111,10 @@ function home(){const n=nextL(),done=LESSONS.filter(passed).length,m=missed().le
  <div class="lfinal"><h4>Final test: 20 questions across all lessons</h4><p>${F?`Last result: <b>${F.s} of ${F.of}</b>. Questions change each time.`:"Two questions from every lesson. Best taken after you have passed most of them."}</p>${btn(F?"Take it again":"Take the final test","data-final",n<0?"pri":"")}</div></div></div>`}
 function bar(i,s){return `<div class="ltop"><button type="button" class="lback" data-home>← All lessons</button><span>Lesson ${i+1} of ${LESSONS.length}</span></div><div class="lsteps">${STEPS.map((x,j)=>`<button type="button" data-step="${j}" ${j===s?'aria-current="step"':""} class="${j<s?"past":""}">${x}</button>`).join("")}</div>`}
 function lesson(i,s){const l=LESSONS[i];let h;
- const pic=()=>`<div class="lside">${l.pic==="flow"?flow():stack(l.lay)}</div>`;
- if(s===0)h=`<div class="lsplit"><div><p class="lk">${l.sub}: ${l.t}</p><h3>${l.layer[0]}</h3>${l.layer[1]}</div>${pic()}</div>`;
+ const side=()=>`<div class="lside">${l.pic==="flow"?flow():stack(l.lay)}</div>`;
+ if(s===0)h=`<div class="lsplit"><div><p class="lk">${l.sub}: ${l.t}</p><h3>${l.layer[0]}</h3>${l.layer[1]}</div>${side()}</div>`;
  if(s===1)h=`<h3>${l.parts[0]}</h3>${l.parts[2]?`<div class="lside in">${section()}</div>`:""}<div class="lparts">${l.parts[1].map(([id,n,t,v])=>`<div><b>${n}</b><p>${t}</p><button type="button" class="l3d" data-part="${id}" data-view="${v||"board-deep-dive"}" aria-label="See ${n} in 3D">See it in 3D</button></div>`).join("")}</div>`;
- if(s===2)h=`<h3>${l.use[0]}</h3>${l.use[1]}`;
+ if(s===2)h=`<div class="lsplit"><div><h3>${l.use[0]}</h3>${l.use[1]}<p class="lmix"><b>Easy to mix up:</b> ${l.mix}</p></div><figure class="ldiff"><div class="lside"><h4>Spot the difference</h4>${DIFF[l.id]()}</div><figcaption>${l.diff}</figcaption></figure></div>`;
  if(s===3)h=`<div class="lsplit"><div><h3>${l.design[0]}</h3>${l.design[1]}</div>${lab(l.lab)}</div>`;
  const src=s===3&&l.src.length?`<p class="lfine">Sources: ${l.src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("; ")}</p>`:"";
  return bar(i,s)+`<div class="lbody">${h}</div><div class="lnav">${s?btn("Back",`data-step="${s-1}"`):""}${btn(s===3?"Take the quiz":`Next: ${STEPS[s+1].toLowerCase()}`,`data-step="${s+1}"`,"pri")}</div>${src}`}
@@ -104,5 +151,6 @@ box.addEventListener("click",e=>{const b=e.target.closest("button,.slab[data-ope
 box.addEventListener("keydown",e=>{const b=e.target.closest(".slab[data-open]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();act(b)}});
 box.addEventListener("input",e=>{if(e.target.dataset.lab)runLab(e.target.dataset.lab)});
 const ret=document.getElementById("lret");ret.addEventListener("click",()=>{ret.hidden=true;box.scrollIntoView({block:"start"})});
+addEventListener("openlesson",e=>{st.cur={l:e.detail,s:0};save();ret.hidden=true;draw();box.scrollIntoView({block:"start"})});
 draw();
 }
